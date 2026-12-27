@@ -282,7 +282,7 @@ function overlay(html) {
 }
 const ERR = [[/invalid login/i, 'Email o contraseña incorrectos.'], [/already registered/i, 'Ese email ya tiene cuenta.'],
   [/password should|weak/i, 'La contraseña es muy débil: usá al menos 8 caracteres.'], [/not confirmed/i, 'Confirmá tu email antes de entrar.'],
-  [/not.authorized|sending .*(email|mail)/i, 'No pudimos enviar el correo de confirmación a esa dirección. El envío de correos todavía no está configurado.'],
+  [/not.authorized|sending .*(email|mail)/i, 'No pudimos enviar el correo a esa dirección. El envío de correos todavía no está disponible. Si es Gmail, probá «Continuar con Google».'],
   [/rate limit|too many|over_\w+_rate|security purposes/i, 'Demasiados intentos. Esperá un rato.'], [/fetch|network/i, 'Sin conexión.']];
 const errText = e => {
   const why = (e.code || '') + ' ' + (e.message || ''), known = ERR.find(x => x[0].test(why));
