@@ -263,6 +263,7 @@ async function removeAccount() {
 document.head.insertAdjacentHTML('beforeend', `<style>
 .cta{position:fixed;inset:0;z-index:300;overflow:auto;display:flex;padding:20px;color:var(--ink);
   background:radial-gradient(circle at 12% 8%,#ffd45e 0,transparent 42%),radial-gradient(circle at 92% 18%,#ff8fc4 0,transparent 45%),radial-gradient(circle at 80% 95%,#7db4ff 0,transparent 50%),radial-gradient(circle at 8% 92%,#8fe0a6 0,transparent 45%),var(--bg)}
+.cta.recover{z-index:310}
 .cta>div{margin:auto;width:100%;max-width:390px;display:grid;gap:11px;background:var(--card);border-radius:28px;padding:26px 24px;box-shadow:0 24px 60px #00000030}
 .cta h2{margin:0;text-align:center;font-size:26px}.cta p{margin:0;text-align:center;color:var(--mut)}
 .cta input{width:100%;min-height:46px}.cta input:focus{border-color:#e8368f;outline:2px solid #e8368f55}
@@ -330,7 +331,9 @@ function loginScreen() {
   $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); };
 }
 function newPassword() {
+  if (document.querySelector('.cta.recover')) return;
   const o = overlay(`<h2>Nueva contraseña</h2><form style="display:grid;gap:10px"><input type="password" minlength="8" required autocomplete="new-password" placeholder="Contraseña (8 o más)"><button class="btn" type="submit">Guardar</button></form><div class="msg" aria-live="polite"></div>`);
+  o.classList.add('recover');
   o.querySelector('form').onsubmit = async e => {
     e.preventDefault();
     const { error } = await sb.auth.updateUser({ password: o.querySelector('input').value });
