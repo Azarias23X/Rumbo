@@ -1946,6 +1946,7 @@ const _sm=setModal;setModal=function(){_sm();const a=$('#aS');if(!a)return;const
  $('#vzs').onchange=e=>{S.rpg.voice=e.target.value;save()};$('#atk').onchange=e=>{S.rpg.autoTalk=e.target.checked;save()};$('#vzt').onclick=()=>{mute=false;vzSpeak((UN()?'Hola, '+UN()+'. ':'Hola. ')+'Soy Aldo. Así voy a sonar cuando charlemos.',()=>{})}};
 
 window.__rpgCmd=cmd;vRPG=vRPGnew;
+window.rumboAvatar=()=>defs()+avatar('radiante',{},'');
 })();
 
 /* ===== Motor de IA unificado (proxy / Gemini / local) ===== */

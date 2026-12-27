@@ -261,10 +261,20 @@ async function removeAccount() {
 
 /* ---------- Pantallas ---------- */
 document.head.insertAdjacentHTML('beforeend', `<style>
-.cta{position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--ink);overflow:auto;display:flex;padding:20px}
-.cta>div{margin:auto;width:100%;max-width:360px;display:grid;gap:10px}.cta input{width:100%}.cta h2{margin:0}
-.cta .btn{justify-content:center;width:100%;min-height:44px}.cta .msg{min-height:1.4em;font-size:13px;font-weight:600}
-.cta .lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:6px;font:inherit;font-size:13px}</style>`);
+.cta{position:fixed;inset:0;z-index:300;overflow:auto;display:flex;padding:20px;color:var(--ink);
+  background:radial-gradient(circle at 12% 8%,#ffd45e 0,transparent 42%),radial-gradient(circle at 92% 18%,#ff8fc4 0,transparent 45%),radial-gradient(circle at 80% 95%,#7db4ff 0,transparent 50%),radial-gradient(circle at 8% 92%,#8fe0a6 0,transparent 45%),var(--bg)}
+.cta>div{margin:auto;width:100%;max-width:390px;display:grid;gap:11px;background:var(--card);border-radius:28px;padding:26px 24px;box-shadow:0 24px 60px #00000030}
+.cta h2{margin:0;text-align:center;font-size:26px}.cta p{margin:0;text-align:center;color:var(--mut)}
+.cta input{width:100%;min-height:46px}.cta input:focus{border-color:#e8368f;outline:2px solid #e8368f55}
+.cta .btn{justify-content:center;width:100%;min-height:46px}
+.cta .btn:not(.ghost):not(.gbtn){background:linear-gradient(95deg,#d9480f,#c2257a);border-color:transparent;color:#fff}
+.cta .btn.ghost{border:2px solid #e8368f;color:var(--ink);background:transparent}
+.cta .gbtn{background:#fff;color:#1f1f1f;border:1px solid #c9c9c9;gap:10px;box-shadow:0 2px 8px #0000001a}
+.cta .or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px}.cta .or::before,.cta .or::after{content:'';flex:1;height:1px;background:var(--line)}
+.cta .hero{width:104px;height:104px;margin:0 auto;border-radius:50%;background:linear-gradient(160deg,#8fd3ff,#ffe29a);border:4px solid #ff6a3d;overflow:hidden}
+.cta .hero svg:last-child{width:100%;height:100%}
+.cta .msg{min-height:1.4em;font-size:13px;font-weight:600;text-align:center;color:var(--danger)}
+.cta .lnk{background:none;border:0;color:var(--mut);text-decoration:underline;cursor:pointer;padding:6px;font:inherit;font-size:13px}</style>`);
 function overlay(html) {
   const o = document.createElement('div');
   o.className = 'cta'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
@@ -281,8 +291,9 @@ const errText = e => {
 
 function loginScreen() {
   document.querySelector('.cta.login')?.remove();
-  const o = overlay(`<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
-  ${cfg.google ? '<div id="ctaG" hidden style="display:none;gap:10px"><button class="btn" id="ctaGoogle">Continuar con Google</button><div style="text-align:center">o con tu email</div></div>' : ''}
+  const hero = root.rumboAvatar ? `<div class="hero" aria-hidden="true">${root.rumboAvatar().replace('viewBox="-40 -92 80 100"', 'viewBox="-27 -82 54 54"')}</div>` : '';
+  const o = overlay(`${hero}<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
+  ${cfg.google ? '<div id="ctaG" hidden style="display:none;gap:10px"><button class="btn gbtn" id="ctaGoogle" type="button"><img src="vendor/google.svg" alt="" width="20" height="20">Continuar con Google</button><div class="or">o con tu email</div></div>' : ''}
   <form style="display:grid;gap:10px"><input type="email" id="ctaMail" placeholder="tu@email.com" autocomplete="email" required>
   <input type="password" id="ctaPass" placeholder="Contraseña (8 o más)" autocomplete="current-password" minlength="8" required>
   <button class="btn" type="submit">Entrar</button></form>
