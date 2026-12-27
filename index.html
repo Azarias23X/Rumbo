@@ -599,8 +599,23 @@ function blankState(){
 
 const KEY='rumbo_os_v1';
 let S=demoState();
-try{const raw=localStorage.getItem(KEY);if(raw)S={...demoState(),...JSON.parse(raw)};}catch(e){}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let loadError=false,saveBlocked=false;
+try{const raw=localStorage.getItem(KEY);if(raw){try{S={...demoState(),...JSON.parse(raw)}}catch(e){loadError=true;try{localStorage.setItem(KEY+'_danado',raw)}catch(x){saveBlocked=true}}}}catch(e){}
+function saveWarn(msg){
+  let w=document.getElementById('saveWarn');
+  if(!msg){if(w&&!w.dataset.keep)w.remove();return}
+  if(!w){w=document.createElement('div');w.id='saveWarn';w.setAttribute('role','alert');w.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));max-width:560px;margin:auto;z-index:200;background:#b3261e;color:#fff;border-radius:16px;padding:12px 14px;font-weight:600;font-size:13px;box-shadow:0 8px 30px #0006;display:flex;gap:10px;align-items:center;flex-wrap:wrap';document.body.appendChild(w)}
+  w.innerHTML='<span style="flex:1;min-width:200px"></span><button class="btn ghost xs" data-w="exp">Descargar respaldo</button><button class="btn ghost xs" data-w="x">Cerrar</button>';
+  w.firstChild.textContent=msg;
+  w.querySelector('[data-w=exp]').onclick=()=>window.rumboBackup&&rumboBackup.exportar();
+  w.querySelector('[data-w=x]').onclick=()=>w.remove();
+}
+function save(){
+  if(window.rumboRewards)rumboRewards();
+  try{if(saveBlocked)throw 0;localStorage.setItem(KEY,JSON.stringify(S));saveWarn();return true}
+  catch(e){saveWarn('⚠️ No se pudieron guardar los últimos cambios: el almacenamiento del navegador está lleno o bloqueado. Descargá un respaldo antes de cerrar.');return false}
+}
+if(loadError)addEventListener('load',()=>{saveWarn('⚠️ Tus datos guardados no se pudieron leer. Se conservó una copia dañada en este navegador; no borres sus datos y pedí ayuda o importá un respaldo.');document.getElementById('saveWarn').dataset.keep='1'});
 
 // Rollups & Helpers Relacionales
 const byId=(arr,id)=>arr.find(x=>x.id===id);
@@ -655,7 +670,7 @@ function setTaskStatus(id,st){
   const t=byId(S.tasks,id); if(!t||t.status===st) return;
   const was=t.status; t.status=st; t.updatedAt=day();
   if(st==='done'&&was!=='done'){
-    if(!t.rewarded){t.rewarded=true;awardXP(XP_MAP[t.priority]||15,t.title);}
+    if(!t.rewarded){t.rewarded=true;if(!t.recurrence||t.recurrence==='none'||rumboOnce('rec:'+t.projectId+':'+t.title+':'+day()))awardXP(XP_MAP[t.priority]||15,t.title);}
     if(t.recurrence&&t.recurrence!=='none'){
       const add=t.recurrence==='daily'?1:t.recurrence==='weekly'?7:t.recurrence==='monthly'?30:Number(t.recurrenceDays||7);
       S.tasks.unshift({...t,id:uid(),status:'todo',due:day(add),rewarded:false,updatedAt:day(),subtasks:t.subtasks.map(x=>({...x,done:false}))});
@@ -1259,6 +1274,7 @@ function vSettings(){
         <button class="btn ghost sm" id="exCsv">📊 CSV Tareas</button>
         <button class="btn ghost sm" id="exIcs">📅 Calendario (.ics)</button>
       </div>
+      <div class="sub">El JSON incluye tus datos y archivos adjuntos. La clave de Gemini no se exporta.</div>
       <div class="row sp" style="border-top:1px solid var(--line);padding-top:10px">
         <button class="btn ghost sm" id="btnDemo">Cargar demo</button>
         <button class="btn danger sm" id="btnBlank">Empezar en blanco</button>
@@ -1471,7 +1487,7 @@ function bindView(){
 
   // Settings
   const dl=(txt,n,t)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:t}));a.download=n;a.click();};
-  if($('#exJson')) $('#exJson').onclick=()=>dl(JSON.stringify(S,null,2),`rumbo-${day()}.json`,'application/json');
+  if($('#exJson')) $('#exJson').onclick=()=>rumboBackup.exportar();
   if($('#imJson')) $('#imJson').onclick=()=>$('#jsonIn').click();
   if($('#exCsv')) $('#exCsv').onclick=()=>dl(['Titulo,Estado,Prioridad,Fecha,EstMin,RealMin',...S.tasks.map(t=>`"${t.title.replace(/"/g,'""')}",${t.status},${t.priority},${t.due},${t.estMin},${t.actualMin}`)].join('\n'),`rumbo-tareas-${day()}.csv`,'text/csv');
   if($('#exIcs')) $('#exIcs').onclick=()=>dl(`BEGIN:VCALENDAR\nVERSION:2.0\n${S.tasks.filter(t=>t.due).map(t=>`BEGIN:VEVENT\nSUMMARY:${t.title}\nDTSTART;VALUE=DATE:${t.due.replace(/-/g,'')}\nEND:VEVENT`).join('\n')}\nEND:VCALENDAR`,`rumbo-${day()}.ics`,'text/calendar');
@@ -1493,8 +1509,7 @@ $('#focusBtn').onclick=()=>{S.settings.focusMode=!S.settings.focusMode;save();re
 $('#themeBtn').onclick=()=>{S.settings.theme=S.settings.theme==='dark'?'light':'dark';save();render();};
 $('#jsonIn').onchange=async e=>{
   const f=e.target.files[0]; if(!f) return;
-  try{const d=JSON.parse(await f.text());if(!d.tasks)throw 0;S={...demoState(),...d};save();render();toast('Respaldo importado');}
-  catch(err){toast('JSON inválido');} e.target.value='';
+  await rumboBackup.importar(f); e.target.value='';
 };
 
 /* ===== REINO RPG: mapa, personaje, jefes, misiones, tienda, voz ===== */
@@ -1832,9 +1847,9 @@ function fastRender(){if(!UI._ms||!$('#rmap'))return false;const h=vRPGnew(),a=h
 const _rr=render;render=function(){if(UI.route==='rpg'&&fastRender())return;_rr();if(UI.route==='rpg')UI._ms=mapPart(vRPGnew())};
 if(!window._rvis){window._rvis=1;document.addEventListener('visibilitychange',()=>{const m=document.getElementById('rmap');if(!m)return;m.classList.toggle('paused',document.hidden);try{document.hidden?m.pauseAnimations():m.unpauseAnimations()}catch(e){}})}
 /* ---- Enganches con tu motor ---- */
-const _aw=awardXP;awardXP=function(pts,reason){const b=lvl(),g=G(),bo=reach(),eq=g.eq,mult=eq.amulet==='gem'?.2:eq.amulet==='sun'?.1:0,c0=S.rpg.coins||0;_aw(pts,reason);S.rpg.lastAct=day();
+const _aw=awardXP;awardXP=function(pts,reason,extra){const b=lvl(),g=G(),bo=reach(),eq=g.eq,mult=eq.amulet==='gem'?.2:eq.amulet==='sun'?.1:0,c0=S.rpg.coins||0;_aw(pts,reason);S.rpg.lastAct=day();
 if(mult)S.rpg.coins=(S.rpg.coins||0)+Math.ceil(Math.ceil(pts/2)*mult);
-g.d.xp+=pts;g.w.xp+=pts;if(/foco|pomodoro/i.test(reason||'')){g.d.focus++}else{g.done++;g.d.tasks++;g.w.tasks++}
+g.d.xp+=pts;g.w.xp+=pts;if(/foco|pomodoro/i.test(reason||'')){g.d.focus++}else if(!extra){g.done++;g.d.tasks++;g.w.tasks++}
 const n=reach();if(BOSS[n]&&!g.cleared.includes(n)&&(bo===n||n===bo)){g.bhp[n]=(g.bhp[n]!=null?g.bhp[n]:BOSS[n].hp)-pts;if(g.bhp[n]<=0){g.cleared.push(n);S.rpg.coins=(S.rpg.coins||0)+BOSS[n].r;burst();sfx(400,1200);aldoSays('jefe',{jefe:n});setTimeout(()=>toast(`¡Jefe vencido! +${BOSS[n].r} monedas`),600)}}
 if(lvl()>b){burst();sfx(500,1300);aldoSays('nivel',{nivel:lvl()})}checkAch();save()};
 const _bv=bindView;bindView=function(){_bv();hud();if(UI.route==='rpg')bindRPG()};
@@ -1969,7 +1984,7 @@ sleep:[['¿Cuántas horas dormiste anoche?','Aproximado está bien. Ajustá con 
 const SC={mood:[['smiley-sad','Mal'],['smiley-nervous','Inquieto'],['smiley-meh','Normal'],['smiley','Bien'],['smiley-wink','Genial']],mot:[['battery-empty','Vacía'],['battery-low','Baja'],['battery-medium','Media'],['battery-high','Buena'],['battery-full','Llena']],health:[['thermometer','Mal'],['first-aid','Flojo'],['heartbeat','Normal'],['heart','Bien'],['barbell','Genial']],sleepQ:[['moon','Pésimo'],['moon','Malo'],['moon','Regular'],['moon-stars','Bueno'],['moon-stars','Excelente']]};
 const TAGS=[['estres','Estrés'],['ansiedad','Ansiedad'],['dolor','Dolor o molestia'],['hambre','Hambre'],['ruido','Mucho ruido mental'],['cafe','Ya tomé café'],['ejercicio','Hice ejercicio ayer'],['poco','Poco tiempo hoy'],['importante','Algo importante hoy'],['social','Ganas de socializar']];
 let ov=null,st={step:0,c:null},rec=null;
-(() => {const _aw=awardXP;awardXP=function(p,r){_aw(p,r);const d=C().days[td()]=C().days[td()]||{tasks:0,xp:0,focus:0};d.xp+=p;if(/foco|pomodoro/i.test(r||''))d.focus++;else d.tasks++;save()}})();
+(() => {const _aw=awardXP;awardXP=function(p,r,extra){_aw(p,r,extra);const d=C().days[td()]=C().days[td()]||{tasks:0,xp:0,focus:0};d.xp+=p;if(/foco|pomodoro/i.test(r||''))d.focus++;else if(!extra)d.tasks++;save()}})();
 function score(c){const sl=Math.min(1,c.sleepH/8)*(.6+.4*(c.sleepQ/5)),t=c.tags||[];let s=(c.mood-1)/4*25+(c.mot-1)/4*25+(c.health-1)/4*20+sl*30;const pen={estres:4,ansiedad:4,dolor:5,hambre:2,ruido:3};t.forEach(k=>{if(pen[k])s-=pen[k];if(k==='ejercicio')s+=3});const cy=window.RumboCarry&&RumboCarry();if(cy)s-=cy.penalty*.6;return Math.max(5,Math.min(100,Math.round(s)))}
 function plan(c){const t0=td(),open=S.tasks.filter(t=>t.status!=='done'),h=Object.entries(C().days).filter(e=>e[0]<t0).sort().slice(-7).map(e=>e[1].tasks),avg=h.length?h.reduce((a,b)=>a+b,0)/h.length:4,y=C().days[yd()];
 let f=c.score<45?.6:c.score<70?.9:1.15,bal='ok';const cyy=window.RumboCarry&&RumboCarry();if(cyy)f*=1-cyy.load/100*.25;if(!y)bal='none';else if(avg&&y.tasks>avg*1.5){f*=.85;bal='over'}else if(y.tasks<Math.max(1,avg*.4)&&c.score>=45){f*=1.1;bal='under'}
@@ -2576,7 +2591,7 @@ function hRuns(h){const first=h.checks.length?h.checks.slice().sort()[0]:T();let
  let run=0,d=first;while(d<=T()){if(hDue(h,d)){if(hDone(h,d)){run++;best=Math.max(best,run)}else if(d<T())run=0}d=addD(d,1)}return{cur:run,best}}
 function hRate(h,n){let due=0,ok=0;if(h.freq==='semanal'){const k=Math.max(1,n/7);return h.targetPerWeek?Math.min(100,Math.round(h.checks.filter(x=>x>addD(T(),-n)).length/(h.targetPerWeek*k)*100)):0}for(let i=0;i<n;i++){const d=addD(T(),-i);if(hDue(h,d)){due++;if(hDone(h,d))ok++}}return due?Math.round(ok/due*100):0}
 const wkDone=h=>h.checks.filter(x=>x>=wkS(T())&&x<=addD(wkS(T()),6)).length;
-function hToggle(h,d){h.checks=hDone(h,d)?h.checks.filter(x=>x!==d):[...h.checks,d];if(hDone(h,d)&&h.type==='hacer'){try{awardXP(4,'Hábito: '+h.name)}catch(e){}}save()}
+function hToggle(h,d){h.checks=hDone(h,d)?h.checks.filter(x=>x!==d):[...h.checks,d];if(hDone(h,d)&&h.type==='hacer'&&rumboOnce('hab:'+h.id+':'+d)){try{awardXP(4,'Hábito: '+h.name)}catch(e){}}save()}
 function hOpen(id){const e=id?byId(S.habits,id):null,d=Object.assign({name:'',type:'hacer',areaId:'',freq:'semanal',targetPerWeek:4,qty:'',unit:'',time:'',remind:false,diff:'media',color:PAL[S.habits.length%PAL.length],routine:'libre',notes:'',paused:false},e?JSON.parse(JSON.stringify(e)):{});DAYN.forEach((_,i)=>d['d'+i]=(d.days||[1,2,3,4,5]).includes(i));
  FMopen({title:e?'Editar hábito':'Nuevo hábito',data:d,fields:[{k:'name',l:'¿Qué hábito es?',ph:'Ej: Estudiar 2 h, Leer, No tomar gaseosa'},{k:'type',l:'Tipo',t:'select',h:1,opts:[['hacer','Hacer / sumar'],['evitar','Evitar / dejar']]},{k:'areaId',l:'Área',t:'select',h:1,opts:()=>[['','—'],...S.areas.map(a=>[a.id,a.name])]},{k:'freq',l:'Frecuencia',t:'select',h:1,rx:1,opts:[['diario','Todos los días'],['dias','Días específicos'],['semanal','X veces por semana']]},{k:'targetPerWeek',l:'Veces por semana',t:'number',h:1,show:x=>x.freq==='semanal'},...DAYN.map((n,i)=>({k:'d'+i,l:n,t:'check',show:x=>x.freq==='dias'})),{k:'qty',l:'Meta por día (opcional)',t:'number',h:1,ph:'Ej: 2'},{k:'unit',l:'Unidad',h:1,ph:'horas, vasos, páginas…'},{k:'time',l:'Horario habitual',t:'time',h:1},{k:'remind',l:'Recordármelo con una notificación a esa hora',t:'check'},{k:'diff',l:'Dificultad',t:'select',h:1,opts:HB_D},{k:'routine',l:'Momento del día',t:'select',h:1,opts:[['apertura','Apertura (mañana)'],['libre','Libre'],['cierre','Cierre (noche)']]},{k:'color',l:'Color',t:'color',h:1},{k:'notes',l:'Notas / por qué lo hago',t:'area',rows:2},{k:'paused',l:'Pausado (no cuenta en estadísticas)',t:'check'}],valid:x=>!x.name.trim()?'Poné un nombre':null,
   save:x=>{let r=e;if(!r){r={id:uid(),checks:[],vals:{}};S.habits.push(r)}const days=DAYN.map((_,i)=>i).filter(i=>x['d'+i]);Object.assign(r,x,{name:x.name.trim(),days:days.length?days:[1,2,3,4,5],qty:N(x.qty),targetPerWeek:N(x.targetPerWeek)||3});DAYN.forEach((_,i)=>delete r['d'+i]);hn(r)},del:e?x=>{S.habits=S.habits.filter(z=>z.id!==x.id)}:null,delMsg:'¿Eliminar este hábito y todo su historial?'})}
@@ -2683,7 +2698,7 @@ function mnPostpone(id){const m=byId(mnL(),id);FMopen({title:'Postergar «'+m.ti
 function mnRow(m){return `<div class="mnr"><button class="chk ${m.done?'on':''}" data-act="mn.ok" data-id="${m.id}" aria-label="Completar">${m.done?'✓':''}</button><div style="min-width:0;flex:1"><b style="overflow-wrap:anywhere;${m.done?'text-decoration:line-through;opacity:.6':''}">${E(m.title)}</b><div class="sub">${m.min?m.min+' min':''}${m.due?' · '+dl(m.due):''}${m.post?' · postergada '+m.post+'x':''}</div></div><button class="btn ghost xs" data-act="mn.edit" data-id="${m.id}">Editar</button><button class="btn ghost xs" data-act="mn.post" data-id="${m.id}">Postergar</button><button class="btn ghost xs" data-act="mn.del" data-id="${m.id}" aria-label="Eliminar">✕</button></div>`}
 function mnPopup(manual){const L=manual?mnL().filter(m=>!m.done||m.due===T()).sort((a,b)=>(a.done-b.done)):mnPend();UI._mnPop=1;openModal(`<div class="row sp"><h3>Tareas menores</h3><button class="ibtn" onclick="closeModal();UI._mnPop=0" aria-label="Cerrar">✕</button></div><p class="sub">Cosas chicas que no pertenecen a ningún proyecto. ${S.settings.userName?E(S.settings.userName)+', ':''}sacá unas cuantas rápido y despejá la cabeza.</p><div class="row" style="gap:6px"><input id="mnIn" placeholder="Agregar tarea menor y Enter" style="flex:1"><button class="btn sm" id="mnAdd">Agregar</button></div><div class="grid">${L.map(mnRow).join('')||'<div class="sub">No hay tareas menores pendientes.</div>'}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="mn.all">${manual?'Ver también las futuras':'Ver todas'}</button><button class="btn sm" onclick="closeModal();UI._mnPop=0">Listo por ahora</button></div>`,true);
  const add=()=>{const v=$('#mnIn').value.trim();if(!v)return;mnL().unshift({id:uid(),title:v,done:false,due:'',min:5});save();mnPopup(manual)};$('#mnAdd').onclick=add;$('#mnIn').onkeydown=e=>{if(e.key==='Enter')add()}}
-ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();try{awardXP(3,'Tarea menor')}catch(e){}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
+ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(3,'Tarea menor')}catch(e){}}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
 ACT['mn.del']=id=>{const m=byId(mnL(),id);ask('¿Eliminar «'+m.title+'»?',()=>{S.minor=S.minor.filter(x=>x.id!==id);save();mnPopup(UI._mnAll)})};ACT['mn.all']=()=>{UI._mnAll=true;mnPopup(true)};ACT['mn.open']=()=>{UI._mnAll=false;mnPopup(false)};
 const _vtM=vToday;vToday=function(){const n=mnPend().length;return `<div class="card row sp" style="margin-bottom:14px"><div><b>Tareas menores</b><div class="sub">${n?n+' pendiente'+(n>1?'s':'')+' · sin proyecto, de pocos minutos':'Nada pendiente. Podés sumar cosas chicas acá.'}</div></div><button class="btn sm" data-act="mn.open">${n?'Resolver':'Agregar'}</button></div>`+_vtM()};
 addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('.coach,.namegate,.wrp,.sheet')&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false){S.settings.mnPop=T();save();mnPopup(false)}},7000));
@@ -2816,6 +2831,69 @@ addEventListener('load',()=>setTimeout(()=>{monthRoll();monthTriggers(0)},5200))
 const _vtMo=vToday;vToday=function(){const left=diff(monthEnd(T()),T()),nx=ymAdd(M0(),1),n=nmL().filter(x=>x.month===nx&&!x.done).length,h=_vtMo();if(!n&&left>7)return h;return `<div class="card row sp" style="margin-bottom:14px"><div><b>Plan de ${mname(nx)}</b><div class="sub">${n?n+' elemento'+(n>1?'s':'')+' planificado'+(n>1?'s':''):'Todavía no planificaste el mes que viene'}${left<=3?' · el mes cierra '+(left?'en '+left+' día'+(left>1?'s':''):'hoy'):''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="nm.plan">Ver / editar</button><button class="btn sm" data-act="${left===0?'wr.open':'wr.pre'}">${left===0?'Ver resumen':'Planificar'}</button></div></div>`+h};
 
 window.__monthRoll=monthRoll;
+
+/* ===== XP DE TODOS LOS MÓDULOS (cada logro se paga una sola vez) ===== */
+// Cada regla devuelve [clave, XP, motivo, grupo, máximo por día] de lo que hoy está cumplido.
+const RV_XP={Diaria:5,Semanal:20,Mensual:40,Trimestral:60,Anual:100};
+const RULES=[
+ ()=>S.projects.filter(p=>p.status==='completado'&&S.tasks.some(t=>t.projectId===p.id)).map(p=>['prj:'+p.id,60,'Proyecto completado: '+p.name,'prj',2]),
+ ()=>S.okrs.filter(o=>o.status==='logrado').map(o=>['okr:'+o.id,80,'OKR logrado: '+o.title,'okr',2]),
+ ()=>S.okrs.flatMap(o=>(o.krs||[]).filter(k=>N(k.target)!==N(k.start)&&krPct(k)>=100).map(k=>['kr:'+o.id+':'+k.id,25,'Resultado clave: '+k.title,'kr',3])),
+ ()=>S.marketing.filter(m=>!m.deleted&&m.stage==='publicado').map(m=>['mk:'+m.id,20,'Contenido publicado: '+m.title,'mk',3]),
+ ()=>(S.reviews||[]).filter(r=>[r.wins,r.lessons,r.bottlenecks].some(x=>(x||'').trim())).map(r=>['rv:'+r.period+':'+r.date,RV_XP[r.period]||10,'Revisión '+String(r.period).toLowerCase(),'rv',2]),
+ ()=>(S.decisions||[]).filter(d=>d.verdict&&d.verdict!=='pendiente').map(d=>['dc:'+d.id,15,'Decisión auditada: '+d.title,'dc',3]),
+ ()=>(S.debts||[]).flatMap(d=>(d.pays||[]).map(x=>['pay:'+d.id+':'+x.id,10,'Pago de deuda: '+d.title,'pay',3])),
+ ()=>(S.debts||[]).filter(d=>(d.pays||[]).length&&debtInfo(d).closed).map(d=>['debt:'+d.id,50,'Deuda saldada: '+d.title,'debt',2]),
+ ()=>S.finance.some(f=>!f.ref&&f.date===T())?[['fin:'+T(),5,'Finanzas al día','fin',1]]:[],
+ ()=>{const g=N(S.settings.monthlyGoal);return g>0&&monBiz().inc>=g?[['goal:'+M0(),60,'Meta mensual de ingresos','goal',1]]:[]},
+ ()=>S.crm.filter(c=>c.stage==='ganado').map(c=>['crm:'+c.id,40,'Cliente ganado: '+c.name,'crm',3]),
+ ()=>S.knowledge.filter(k=>k.format==='sop'&&k.meta&&k.meta.lastReview===T()).map(k=>['sop:'+k.id+':'+M0(),10,'SOP revisado: '+k.title,'sop',2]),
+ ()=>(S.stockMoves||[]).some(m=>m.date===T())?[['stk:'+T(),5,'Stock actualizado','stk',1]]:[],
+ ()=>S.knowledge.some(k=>k.format!=='sop'&&k.updatedAt===T()&&(k.blocks||[]).map(b=>b.content||'').join('').trim().length>=40)?[['note:'+T(),5,'Nota en tu Segundo Cerebro','note',1]]:[],
+ ()=>(S.metrics||[]).flatMap(m=>(m.entries||[]).filter(e=>e.d===T()).map(e=>['met:'+m.id+':'+e.d,3,'Métrica: '+m.name,'met',5])),
+ ()=>S.dailyLogs.filter(l=>l.date===T()&&l.social!=null).map(l=>['log:'+l.date,5,'Registro del día','log',1]),
+ ()=>(S.nextMonth||[]).filter(x=>x.done).map(x=>['nm:'+x.id,10,'Plan del mes: '+x.title,'nm',3])
+];
+const found=()=>RULES.flatMap(r=>{try{return r()}catch(e){console.warn('XP',e);return[]}});
+// Primera vez (o respaldo antiguo): lo ya cumplido queda anotado sin pagar XP.
+function ledger(){if(!S.rpg.paid){const p=S.rpg.paid={};found().forEach(x=>p[x[0]]=0);
+  (S.habits||[]).forEach(h=>(h.checks||[]).forEach(d=>p['hab:'+h.id+':'+d]=0));(S.minor||[]).forEach(m=>{if(m.done)p['min:'+m.id]=0})}return S.rpg.paid}
+window.rumboOnce=key=>{const p=ledger();if(key in p)return false;p[key]=T();return true};
+let busy=false;
+window.rumboRewards=()=>{if(busy||!S.rpg)return;busy=true;try{
+  const p=ledger(),t=T();
+  found().forEach(([k,xp,why,grp,max])=>{if(k in p)return;
+    const hoy=Object.keys(p).filter(x=>p[x]===t&&x.startsWith(grp+':')).length;p[k]=t;
+    if(hoy<max)awardXP(xp,why,true)});
+}finally{busy=false}};
+
+/* ===== RESPALDO COMPLETO (datos + adjuntos, sin la clave) ===== */
+const tx=async mode=>(await AT.open()).transaction('f',mode).objectStore('f');
+const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const b64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(blob)});
+window.rumboBackup={
+ async exportar(){
+  const d=JSON.parse(JSON.stringify(S));if(d.settings)delete d.settings.geminiKey;
+  let files=[],failed=false;
+  try{files=await req((await tx('readonly')).getAll())}catch(e){failed=true}
+  // Se arma por partes para no crear un único texto gigante con los videos.
+  const parts=[JSON.stringify(d).slice(0,-1),',"_adjuntos":['];let n=0;
+  for(const f of files){try{const data=await b64(f.blob);parts.push((n?',':'')+JSON.stringify({id:f.id,name:f.name,type:f.type,data}));n++}catch(e){failed=true}}
+  parts.push(']}');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download=`rumbo-${T()}.json`;a.click();
+  toast(failed?'⚠️ Respaldo incompleto: faltan adjuntos':`Respaldo descargado · ${n} adjunto${n===1?'':'s'}`);
+ },
+ async importar(file){
+  let d;try{d=JSON.parse(await file.text());if(!d.tasks)throw 0}catch(e){return toast('No es un respaldo válido de Rumbo')}
+  const files=d._adjuntos||[];delete d._adjuntos;let lost=0;
+  for(const f of files){try{const blob=await(await fetch(f.data)).blob();await req((await tx('readwrite')).put({id:f.id,name:f.name,type:f.type,blob}))}catch(e){lost++}}
+  const key=(S.settings||{}).geminiKey;saveBlocked=false;
+  S={...demoState(),...d};S.settings=S.settings||{};if(key&&!S.settings.geminiKey)S.settings.geminiKey=key;
+  const ok=save();render();
+  if(ok)toast(lost?`⚠️ Importado, pero fallaron ${lost} adjuntos`:'Respaldo importado');
+ }
+};
+ledger();save();
 
 })();
 /* ===== Emojis -> iconos Phosphor (toda la app) ===== */
