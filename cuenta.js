@@ -66,6 +66,11 @@ const sb = root.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
 const HOME = location.origin + location.pathname;
 let user = null, state = 'off', timer = 0, running = null, again = false, ready = false;
 
+/* Si el ingreso externo falla, el motivo vuelve en la dirección: hay que mostrarlo. */
+const back = new URLSearchParams(location.search + '&' + location.hash.slice(1));
+let loginError = back.get('error_description') || back.get('error') || '';
+if (loginError) history.replaceState(null, '', location.pathname);
+
 /* ---------- Memoria local de sincronización ---------- */
 let dbp;
 const db = () => dbp || (dbp = new Promise((res, rej) => {
@@ -286,6 +291,7 @@ function loginScreen() {
   <button class="lnk" id="ctaSkip">Seguir sin cuenta</button>`);
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
+  if (loginError) { msg('No se pudo entrar. Detalle: ' + loginError.slice(0, 200)); loginError = ''; }
   const creds = () => $o('form').reportValidity() ? { email: $o('#ctaMail').value.trim(), password: $o('#ctaPass').value } : null;
   // El botón de Google aparece solo si el proveedor está activado en Supabase.
   if (cfg.google) fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } })
@@ -349,7 +355,7 @@ sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout
     linking = linking || link().catch(e => { console.warn('cuenta', e); setState('error'); }).finally(() => { linking = null; render(); });
   } else {
     user = null; ready = false; setState('off');
-    if (event === 'INITIAL_SESSION' && !localStorage.getItem('rumbo_sin_cuenta')) loginScreen();
+    if (event === 'INITIAL_SESSION' && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) loginScreen();
   }
 }, 0));
 const retry = () => { if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
