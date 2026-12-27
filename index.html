@@ -611,8 +611,9 @@ function saveWarn(msg){
   w.querySelector('[data-w=x]').onclick=()=>w.remove();
 }
 function save(){
+  if(window.rumboStop)return false;
   if(window.rumboRewards)rumboRewards();
-  try{if(saveBlocked)throw 0;localStorage.setItem(KEY,JSON.stringify(S));saveWarn();return true}
+  try{if(saveBlocked)throw 0;localStorage.setItem(KEY,JSON.stringify(S));saveWarn();if(window.rumboCloud)rumboCloud.changed();return true}
   catch(e){saveWarn('⚠️ No se pudieron guardar los últimos cambios: el almacenamiento del navegador está lleno o bloqueado. Descargá un respaldo antes de cerrar.');return false}
 }
 if(loadError)addEventListener('load',()=>{saveWarn('⚠️ Tus datos guardados no se pudieron leer. Se conservó una copia dañada en este navegador; no borres sus datos y pedí ayuda o importá un respaldo.');document.getElementById('saveWarn').dataset.keep='1'});
@@ -2895,6 +2896,13 @@ window.rumboBackup={
 };
 ledger();save();
 
+/* Acceso a adjuntos para la sincronización (cuenta.js) */
+window.rumboFiles={
+ get:async id=>req((await tx('readonly')).get(id)),
+ put:async f=>req((await tx('readwrite')).put(f)),
+ close(){if(AT.db){AT.db.close();AT.db=null}}
+};
+
 })();
 /* ===== Emojis -> iconos Phosphor (toda la app) ===== */
 (function(){
@@ -2941,5 +2949,8 @@ const _bv=bindView;bindView=function(){_bv();const b=$('#pwaInstall');if(b)b.onc
 
 window.onload=()=>render();
 </script>
+<script src="config.js"></script>
+<script src="vendor/supabase.js"></script>
+<script src="cuenta.js"></script>
 </body>
 </html>

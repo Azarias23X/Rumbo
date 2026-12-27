@@ -1,0 +1,354 @@
+/* Rumbo · cuentas (email y Google) y sincronización entre equipos. */
+(function (root) {
+'use strict';
+
+/* ---------- Combinar cambios (base = última versión sincronizada) ---------- */
+// Comparación sin importar el orden de las claves (la base de datos las reordena).
+const same = (a, b) => {
+  if (a === b) return true;
+  if (!a || !b || typeof a !== 'object' || typeof b !== 'object' || Array.isArray(a) !== Array.isArray(b)) return false;
+  const k = Object.keys(a);
+  return k.length === Object.keys(b).length && k.every(x => Object.prototype.hasOwnProperty.call(b, x) && same(a[x], b[x]));
+};
+const isObj = v => v !== null && typeof v === 'object' && !Array.isArray(v);
+const SUMAR = new Set(['rpg.xp', 'rpg.coins']);   // si ambos ganaron, se suman las ganancias
+
+function keyOf(arrs) {
+  const all = arrs.flat();
+  if (!all.length) return null;
+  if (all.every(x => typeof x === 'string' || typeof x === 'number')) return x => String(x);
+  for (const k of ['id', 'date']) {
+    if (all.every(x => isObj(x) && x[k] != null) && arrs.every(a => new Set(a.map(x => x[k])).size === a.length))
+      return x => String(x[k]);
+  }
+  return null;
+}
+
+function merge(base, mine, theirs, path = '') {
+  if (SUMAR.has(path) && typeof mine === 'number' && typeof theirs === 'number')
+    return theirs + mine - (Number(base) || 0);       // incluso si ambos ganaron lo mismo
+  if (same(mine, theirs)) return mine;
+  if (same(mine, base)) return theirs;
+  if (same(theirs, base)) return mine;
+  if (isObj(mine) && isObj(theirs)) {
+    const b = isObj(base) ? base : {}, out = {};
+    for (const k of new Set([...Object.keys(theirs), ...Object.keys(mine)])) {
+      const v = merge(b[k], mine[k], theirs[k], path ? path + '.' + k : k);
+      if (v !== undefined) out[k] = v;
+    }
+    return out;
+  }
+  if (Array.isArray(mine) && Array.isArray(theirs)) {
+    const b = Array.isArray(base) ? base : [], key = keyOf([b, mine, theirs]);
+    if (key) {
+      const idx = a => new Map(a.map(x => [key(x), x]));
+      const B = idx(b), M = idx(mine), T = idx(theirs);
+      const order = [...mine.map(key).filter(k => !T.has(k) && !B.has(k)), ...theirs.map(key), ...mine.map(key)];
+      const out = [];
+      for (const k of new Set(order)) {
+        const v = merge(B.get(k), M.get(k), T.get(k), path + '[]');
+        if (v !== undefined) out.push(v);
+      }
+      return out;
+    }
+  }
+  return mine === undefined ? theirs : mine;   // choque real: gana este equipo
+}
+
+if (typeof module !== 'undefined') { module.exports = { merge }; return; }
+
+const cfg = root.RUMBO_CONFIG || {};
+if (!cfg.supabaseUrl || !cfg.supabaseKey || !root.supabase) return;   // sin configurar: la app sigue igual
+
+const sb = root.supabase.createClient(cfg.supabaseUrl, cfg.supabaseKey, {
+  auth: { flowType: 'pkce', persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+});
+const HOME = location.origin + location.pathname;
+let user = null, state = 'off', timer = 0, running = null, again = false, ready = false;
+
+/* ---------- Memoria local de sincronización ---------- */
+let dbp;
+const db = () => dbp || (dbp = new Promise((res, rej) => {
+  const r = indexedDB.open('rumbo-cloud', 1);
+  r.onupgradeneeded = () => r.result.createObjectStore('kv');
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+}));
+const kv = async (mode, fn) => {
+  const t = (await db()).transaction('kv', mode), q = fn(t.objectStore('kv'));
+  return new Promise((res, rej) => { t.oncomplete = () => res(q.result); t.onerror = () => rej(t.error); });
+};
+const getMeta = async () => (await kv('readonly', s => s.get('meta'))) || null;
+const setMeta = m => kv('readwrite', s => s.put(m, 'meta'));
+
+/* ---------- Datos ---------- */
+const payload = () => { const d = JSON.parse(JSON.stringify(S)); if (d.settings) delete d.settings.geminiKey; return d; };
+function apply(data) {
+  const key = (S.settings || {}).geminiKey;
+  S = { ...demoState(), ...data };
+  S.settings = S.settings || {};
+  if (key) S.settings.geminiKey = key;
+  if (S.settings.userName) document.querySelector('.namegate')?.remove();
+  save(); render();
+}
+const busyUI = () => !!(document.querySelector('#modalRoot')?.firstElementChild || document.querySelector('.coach,.cap,.talk'));
+
+/* ---------- Adjuntos ---------- */
+function fileRefs(o, out = new Set()) {
+  if (Array.isArray(o)) o.forEach(x => fileRefs(x, out));
+  else if (isObj(o)) {
+    if (typeof o.id === 'string' && 'n' in o && 't' in o && 's' in o) out.add(o.id);
+    else Object.values(o).forEach(x => fileRefs(x, out));
+  }
+  return out;
+}
+async function syncFiles(meta) {
+  const files = root.rumboFiles; if (!files) return 0;
+  const bucket = sb.storage.from('adjuntos'), up = new Set(meta.up || []);
+  let failed = 0;
+  for (const id of fileRefs(S)) {
+    try {
+      const local = await files.get(id);
+      if (local && !up.has(id)) {
+        const body = new Blob([local.blob], { type: local.type });
+        const { error } = await bucket.upload(user.id + '/' + id, body, { upsert: true, contentType: local.type, metadata: { name: local.name } });
+        if (error) throw error;
+        up.add(id);
+      } else if (!local) {
+        const { data, error } = await bucket.download(user.id + '/' + id);
+        if (error) throw error;
+        await files.put({ id, name: id, type: data.type, blob: data });
+        up.add(id);
+      }
+    } catch (e) { failed++; console.warn('adjunto', id, e); }
+  }
+  meta.up = [...up]; await setMeta(meta);
+  return failed;
+}
+
+/* ---------- Sincronización ---------- */
+const table = () => sb.from('rumbo_data');
+async function fetchRow() {
+  const { data, error } = await table().select('data,version').eq('user_id', user.id).maybeSingle();
+  if (error) throw error;
+  return data;
+}
+async function cycle() {
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const meta = await getMeta();
+    if (!meta || meta.owner !== user.id) return;
+    const row = await fetchRow();
+    let local = payload();
+    if (row && row.version !== meta.version) {
+      if (busyUI()) { setTimeout(changed, 4000); return 'espera'; }   // no pisar un formulario abierto
+      // Si ya son iguales (p. ej. se guardó pero no llegó la respuesta) no hay nada que combinar.
+      const merged = same(local, row.data) ? row.data : merge(meta.base ? JSON.parse(meta.base) : {}, local, row.data);
+      apply(merged);
+      local = payload();
+      meta.version = row.version; meta.base = JSON.stringify(row.data);
+      await setMeta(meta);
+    }
+    const text = JSON.stringify(local);
+    if (row && same(local, row.data)) { meta.version = row.version; meta.base = text; await setMeta(meta); }
+    else if (!row) {
+      const { error } = await table().insert({ user_id: user.id, data: local, version: 1 });
+      if (error) { if (error.code === '23505') continue; throw error; }
+      meta.version = 1; meta.base = text; await setMeta(meta);
+    } else {
+      const { data, error } = await table()
+        .update({ data: local, version: row.version + 1, updated_at: new Date().toISOString() })
+        .eq('user_id', user.id).eq('version', row.version).select('version');
+      if (error) throw error;
+      if (!data.length) continue;                       // otro equipo guardó antes: volver a combinar
+      meta.version = row.version + 1; meta.base = text; await setMeta(meta);
+    }
+    const failed = await syncFiles(meta);
+    return failed ? 'adjuntos' : 'ok';
+  }
+  throw new Error('demasiados cambios simultáneos');
+}
+function sync() {
+  if (!user || !ready) return Promise.resolve(false);
+  if (running) { again = true; return running; }
+  setState('subiendo');
+  running = (async () => {
+    try { const r = await cycle(); setState(r || 'ok'); return r === 'ok' || r === 'adjuntos'; }
+    catch (e) { console.warn('sync', e); setState(navigator.onLine ? 'error' : 'sinred'); return false; }
+    finally { running = null; if (again) { again = false; changed(); } }
+  })();
+  return running;
+}
+function changed() { if (!user || !ready) return; clearTimeout(timer); timer = setTimeout(sync, 2000); }
+
+const STATE = { off: '', subiendo: '⏳ Sincronizando…', ok: '✅ Todo sincronizado', espera: '⏳ Esperando que cierres el formulario',
+  adjuntos: '⚠️ Datos sincronizados, pero algún adjunto no subió', sinred: '📴 Sin conexión: se subirá al volver', error: '⚠️ No se pudo sincronizar. Se reintentará.' };
+function setState(s) { state = s; const el = document.getElementById('ctaState'); if (el) el.textContent = STATE[s]; }
+
+/* ---------- Primer ingreso en un equipo ---------- */
+function ask(title, text, options) {
+  return new Promise(res => {
+    const o = overlay(`<h2>${esc(title)}</h2><p>${esc(text)}</p>${options.map((x, i) => `<button class="btn ${i ? 'ghost' : ''}" data-i="${i}">${esc(x[0])}</button>`).join('')}`);
+    o.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.remove(); res(options[+b.dataset.i][1]); });
+  });
+}
+async function link() {
+  const meta = await getMeta();
+  if (meta && meta.owner === user.id) { ready = true; return sync(); }
+  const row = await fetchRow();
+  const otherOwner = meta && meta.owner !== user.id;
+  if (row) {
+    const c = await ask('Ya tenés datos en tu cuenta', 'Se van a usar en este equipo. ¿Querés guardar antes una copia de lo que hay acá?',
+      [['Descargar copia y continuar', 'copy'], ['Continuar sin copia', 'go']]);
+    if (c === 'copy') await root.rumboBackup.exportar();
+    await setMeta({ owner: user.id, version: row.version, base: JSON.stringify(row.data), up: [] });
+    apply(row.data);
+  } else {
+    let keep = false;
+    if (otherOwner) {
+      const c = await ask('Este equipo tiene datos de otra cuenta', 'Tu cuenta empieza en blanco. ¿Querés guardar antes una copia de lo que hay acá?',
+        [['Descargar copia y continuar', 'copy'], ['Continuar sin copia', 'go']]);
+      if (c === 'copy') await root.rumboBackup.exportar();
+    } else keep = await ask('Tu cuenta está vacía', '¿Qué querés guardar en ella?',
+      [['Lo que tengo en este equipo', true], ['Empezar en blanco', false]]);
+    if (!keep) apply(blankState());
+    await setMeta({ owner: user.id, version: 0, base: null, up: [] });
+  }
+  ready = true;
+  return sync();
+}
+
+/* ---------- Salir y borrar ---------- */
+async function wipeDevice() {
+  root.rumboStop = true;
+  localStorage.removeItem('rumbo_os_v1');
+  localStorage.removeItem('rumbo_os_v1_danado');
+  root.rumboFiles?.close(); (await db()).close();
+  await Promise.all(['rumbo-cloud', 'rumbo-att', 'rumbo-sw'].map(n => new Promise(r => {
+    const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r();
+  })));
+  location.replace(HOME);
+}
+async function logout() {
+  clearTimeout(timer);
+  if (running) await running;
+  const ok = await sync();
+  if ((!ok || state !== 'ok') && !confirm('Hay datos o adjuntos que todavía no se subieron y se perderán. ¿Cerrar sesión igual?')) return;
+  if (ok && state === 'ok' && !confirm('Se cerrará la sesión y se borrarán los datos de este equipo. Siguen guardados en tu cuenta.')) return;
+  ready = false;
+  await sb.auth.signOut({ scope: 'local' });
+  await wipeDevice();
+}
+async function removeAccount() {
+  if (prompt('Esto borra tu cuenta y TODOS tus datos, sin vuelta atrás. Escribí BORRAR para confirmar.') !== 'BORRAR') return;
+  ready = false; clearTimeout(timer);
+  const bucket = sb.storage.from('adjuntos');
+  for (;;) {
+    const { data, error } = await bucket.list(user.id, { limit: 100 });
+    if (error) { ready = true; return toast('No se pudo borrar. Probá de nuevo.'); }
+    if (!data.length) break;
+    const r = await bucket.remove(data.map(f => user.id + '/' + f.name));
+    if (r.error) { ready = true; return toast('No se pudo borrar. Probá de nuevo.'); }
+  }
+  const { error } = await sb.rpc('delete_my_account');
+  if (error) { ready = true; return toast('No se pudo borrar. Probá de nuevo.'); }
+  await sb.auth.signOut({ scope: 'local' });
+  await wipeDevice();
+}
+
+/* ---------- Pantallas ---------- */
+document.head.insertAdjacentHTML('beforeend', `<style>
+.cta{position:fixed;inset:0;z-index:300;background:var(--bg);color:var(--ink);overflow:auto;display:flex;padding:20px}
+.cta>div{margin:auto;width:100%;max-width:360px;display:grid;gap:10px}.cta input{width:100%}.cta h2{margin:0}
+.cta .btn{justify-content:center;width:100%;min-height:44px}.cta .msg{min-height:1.4em;font-size:13px;font-weight:600}
+.cta .lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:6px;font:inherit;font-size:13px}</style>`);
+function overlay(html) {
+  const o = document.createElement('div');
+  o.className = 'cta'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+  o.innerHTML = `<div>${html}</div>`; document.body.appendChild(o); return o;
+}
+const ERR = [[/invalid login/i, 'Email o contraseña incorrectos.'], [/already registered/i, 'Ese email ya tiene cuenta.'],
+  [/password should|weak/i, 'La contraseña es muy débil: usá al menos 8 caracteres.'], [/not confirmed/i, 'Confirmá tu email antes de entrar.'],
+  [/rate limit|too many/i, 'Demasiados intentos. Esperá un rato.'], [/fetch|network/i, 'Sin conexión.']];
+const errText = e => (ERR.find(x => x[0].test(e.message || '')) || [0, 'No se pudo completar. Probá de nuevo.'])[1];
+
+function loginScreen() {
+  document.querySelector('.cta.login')?.remove();
+  const o = overlay(`<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
+  ${cfg.google ? '<button class="btn" id="ctaGoogle">Continuar con Google</button><div style="text-align:center">o con tu email</div>' : ''}
+  <form style="display:grid;gap:10px"><input type="email" id="ctaMail" placeholder="tu@email.com" autocomplete="email" required>
+  <input type="password" id="ctaPass" placeholder="Contraseña (8 o más)" autocomplete="current-password" minlength="8" required>
+  <button class="btn" type="submit">Entrar</button></form>
+  <button class="btn ghost" id="ctaNew">Crear cuenta nueva</button>
+  <button class="lnk" id="ctaForgot">Olvidé mi contraseña</button><div class="msg" aria-live="polite"></div>
+  <button class="lnk" id="ctaSkip">Seguir sin cuenta</button>`);
+  o.classList.add('login');
+  const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
+  const creds = () => $o('form').reportValidity() ? { email: $o('#ctaMail').value.trim(), password: $o('#ctaPass').value } : null;
+  if (cfg.google) $o('#ctaGoogle').onclick = async () => {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOME } });
+    if (error) msg(errText(error));
+  };
+  $o('form').onsubmit = async e => {
+    e.preventDefault(); const c = creds(); if (!c) return; msg('Entrando…');
+    const { error } = await sb.auth.signInWithPassword(c);
+    if (error) msg(errText(error));
+  };
+  $o('#ctaNew').onclick = async () => {
+    const c = creds(); if (!c) return; msg('Creando cuenta…');
+    const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: HOME } });
+    if (error) msg(errText(error));
+    else if (!data.session) msg('Te enviamos un correo para confirmar la cuenta.');
+  };
+  $o('#ctaForgot').onclick = async () => {
+    const m = $o('#ctaMail'); if (!m.value || !m.checkValidity()) return msg('Escribí tu email arriba.');
+    const { error } = await sb.auth.resetPasswordForEmail(m.value.trim(), { redirectTo: HOME });
+    msg(error ? errText(error) : 'Si ese email tiene cuenta, te llegará un enlace.');
+  };
+  $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); };
+}
+function newPassword() {
+  const o = overlay(`<h2>Nueva contraseña</h2><form style="display:grid;gap:10px"><input type="password" minlength="8" required autocomplete="new-password" placeholder="Contraseña (8 o más)"><button class="btn" type="submit">Guardar</button></form><div class="msg" aria-live="polite"></div>`);
+  o.querySelector('form').onsubmit = async e => {
+    e.preventDefault();
+    const { error } = await sb.auth.updateUser({ password: o.querySelector('input').value });
+    if (error) o.querySelector('.msg').textContent = errText(error); else { o.remove(); toast('Contraseña actualizada'); }
+  };
+}
+
+/* Tarjeta en Datos y Ajustes */
+const card = () => `<div class="card grid" style="margin-bottom:14px"><b>☁️ Tu cuenta</b>${user
+  ? `<div class="sub">${esc(user.email || '')}</div><div class="sub" id="ctaState">${STATE[state]}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="ctaSync">Sincronizar ahora</button><button class="btn ghost sm" id="ctaOut">Cerrar sesión</button><button class="btn ghost sm" id="ctaDel" style="color:#d9371b">Borrar mi cuenta</button></div>`
+  : `<div class="sub">Tus datos están solo en este equipo.</div><button class="btn sm" id="ctaIn">Iniciar sesión o crear cuenta</button>`}</div>`;
+const _vs = vSettings; vSettings = function () { return card() + _vs(); };
+const _bv = bindView; bindView = function () {
+  _bv();
+  const on = (id, f) => { const e = document.getElementById(id); if (e) e.onclick = f; };
+  on('ctaIn', loginScreen); on('ctaSync', sync); on('ctaOut', logout); on('ctaDel', removeAccount);
+};
+document.addEventListener('click', e => {   // con sesión, "demo" y "en blanco" también cambian la nube
+  if (user && e.target.closest('#btnDemo,#btnBlank') && !confirm('Esto reemplaza tus datos en TODOS tus equipos. ¿Continuar?')) {
+    e.preventDefault(); e.stopImmediatePropagation();
+  }
+}, true);
+
+/* ---------- Arranque ---------- */
+let linking = null;
+sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout: no llamar a Supabase dentro del aviso
+  if (event === 'PASSWORD_RECOVERY') newPassword();
+  const next = session?.user || null;
+  if (next) {
+    document.querySelector('.cta.login')?.remove();
+    if (user?.id === next.id) return;
+    user = next; ready = false;
+    linking = linking || link().catch(e => { console.warn('cuenta', e); setState('error'); }).finally(() => { linking = null; render(); });
+  } else {
+    user = null; ready = false; setState('off');
+    if (event === 'INITIAL_SESSION' && !localStorage.getItem('rumbo_sin_cuenta')) loginScreen();
+  }
+}, 0));
+const retry = () => { if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
+addEventListener('online', retry);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); else if (ready) sync(); });
+setInterval(() => { if (!document.hidden) retry(); }, 60000);
+
+root.rumboCloud = { changed, sync, logout, removeAccount, state: () => state };
+})(typeof window !== 'undefined' ? window : globalThis);
