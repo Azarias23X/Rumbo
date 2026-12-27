@@ -267,8 +267,12 @@ function overlay(html) {
 }
 const ERR = [[/invalid login/i, 'Email o contraseña incorrectos.'], [/already registered/i, 'Ese email ya tiene cuenta.'],
   [/password should|weak/i, 'La contraseña es muy débil: usá al menos 8 caracteres.'], [/not confirmed/i, 'Confirmá tu email antes de entrar.'],
-  [/rate limit|too many/i, 'Demasiados intentos. Esperá un rato.'], [/fetch|network/i, 'Sin conexión.']];
-const errText = e => (ERR.find(x => x[0].test(e.message || '')) || [0, 'No se pudo completar. Probá de nuevo.'])[1];
+  [/not.authorized|sending .*(email|mail)/i, 'No pudimos enviar el correo de confirmación a esa dirección. El envío de correos todavía no está configurado.'],
+  [/rate limit|too many|over_\w+_rate|security purposes/i, 'Demasiados intentos. Esperá un rato.'], [/fetch|network/i, 'Sin conexión.']];
+const errText = e => {
+  const why = (e.code || '') + ' ' + (e.message || ''), known = ERR.find(x => x[0].test(why));
+  return known ? known[1] : `No se pudo completar. Detalle: ${e.message || e.code || 'error ' + e.status}`;
+};
 
 function loginScreen() {
   document.querySelector('.cta.login')?.remove();
