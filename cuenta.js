@@ -273,7 +273,7 @@ const errText = e => (ERR.find(x => x[0].test(e.message || '')) || [0, 'No se pu
 function loginScreen() {
   document.querySelector('.cta.login')?.remove();
   const o = overlay(`<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
-  ${cfg.google ? '<button class="btn" id="ctaGoogle">Continuar con Google</button><div style="text-align:center">o con tu email</div>' : ''}
+  ${cfg.google ? '<div id="ctaG" hidden style="display:none;gap:10px"><button class="btn" id="ctaGoogle">Continuar con Google</button><div style="text-align:center">o con tu email</div></div>' : ''}
   <form style="display:grid;gap:10px"><input type="email" id="ctaMail" placeholder="tu@email.com" autocomplete="email" required>
   <input type="password" id="ctaPass" placeholder="Contraseña (8 o más)" autocomplete="current-password" minlength="8" required>
   <button class="btn" type="submit">Entrar</button></form>
@@ -283,6 +283,9 @@ function loginScreen() {
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
   const creds = () => $o('form').reportValidity() ? { email: $o('#ctaMail').value.trim(), password: $o('#ctaPass').value } : null;
+  // El botón de Google aparece solo si el proveedor está activado en Supabase.
+  if (cfg.google) fetch(cfg.supabaseUrl + '/auth/v1/settings', { headers: { apikey: cfg.supabaseKey } })
+    .then(r => r.json()).then(x => { if (x.external?.google) { $o('#ctaG').hidden = false; $o('#ctaG').style.display = 'grid'; } }).catch(() => {});
   if (cfg.google) $o('#ctaGoogle').onclick = async () => {
     const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: HOME } });
     if (error) msg(errText(error));
