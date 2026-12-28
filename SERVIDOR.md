@@ -1,0 +1,42 @@
+# Activar la IA integrada y las notificaciones con la app cerrada
+
+Se hace una sola vez en [Supabase](https://supabase.com/dashboard/project/bsagmcpaeagwmomrllyy) y vale para todas las personas.
+Las claves quedan guardadas en Supabase: **nunca** las pegues en la app, en GitHub ni en un chat.
+
+## 1. Base de datos
+**SQL Editor** → **New query** → pegá todo `supabase/extras.sql` → **Run**.
+
+## 2. Función `ai`
+1. **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Nombre: `ai`. Borrá el ejemplo, pegá `supabase/functions/ai/index.ts` y tocá **Deploy**.
+3. En los ajustes de la función, desactivá **Verify JWT** (la función comprueba la sesión por su cuenta).
+
+## 3. Función `push`
+Igual que la anterior, con nombre `push` y el archivo `supabase/functions/push/index.ts`. También sin **Verify JWT**.
+
+## 4. Clave de la IA
+1. Creá una clave en [Google AI Studio](https://aistudio.google.com/apikey).
+2. En Supabase: **Edge Functions** → **Secrets** → agregá `GEMINI_API_KEY` con esa clave.
+
+Opcionales:
+
+| Secreto | Para qué | Si no está |
+|---|---|---|
+| `AI_DAILY_LIMIT` | usos de IA por persona y día | 40 |
+| `AI_TOTAL_LIMIT` | usos de IA por día entre todos | 1000 |
+| `GEMINI_MODEL` | elegir el modelo | el «flash lite» más nuevo |
+| `GIPHY_API_KEY` | GIFs de internet en los memes del resumen mensual ([GIPHY Developers](https://developers.giphy.com/)) | solo memes propios de Aldo |
+
+## 5. Probar
+- Iniciá sesión en la app, abrí **Datos y Ajustes**: tiene que aparecer «IA incluida activa».
+- Tocá **Activar notificaciones**: tiene que decir «Activadas también con la app cerrada».
+- Poné «Check-in de la mañana» unos minutos en el futuro, cerrá la app y esperá.
+- Si no llega: **Edge Functions** → `push` → **Logs**.
+
+## A tener en cuenta
+- En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos.
+  La IA recibe datos de tareas, hábitos y finanzas: decílo en tu política de privacidad, o usá un plan pago.
+- La IA y los avisos con la app cerrada requieren haber iniciado sesión.
+- En iPhone hay que agregar la app a la pantalla de inicio (Compartir → Agregar a inicio).
+- La voz usa el sintetizador del celular. Las voces de Gemini siguen requiriendo una clave propia.
+- El plan gratuito de Supabase pausa el proyecto tras una semana sin actividad.

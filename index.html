@@ -1616,7 +1616,7 @@ function season(){const r=S.rpg;if(!r.season){const x=r.xp||0;let i=0;while(i<17
 const mapXP=()=>Math.max(0,(S.rpg.xp||0)-season().base);
 const seasonEnd=()=>addMonths(season().start,3);
 const seasonLeft=()=>Math.max(0,Math.round((new Date(seasonEnd()+'T12:00')-new Date(day()+'T12:00'))/864e5));
-function seasonRoll(){const q=season();if(day()<seasonEnd())return null;const g=G(),t={n:q.n,start:q.start,end:seasonEnd(),xp:mapXP(),station:reach(),bosses:g.cleared.length,done:g.cleared.includes(17)};
+function seasonRoll(){const q=season();if(day()<seasonEnd())return null;const g=G(),t={id:"t"+q.n,n:q.n,start:q.start,end:seasonEnd(),xp:mapXP(),station:reach(),bosses:g.cleared.length,done:g.cleared.includes(17)};
  (S.rpg.trophies=S.rpg.trophies||[]).push(t);const next=day()<addMonths(t.end,3)?t.end:day();S.rpg.season={n:q.n+1,start:next,base:S.rpg.xp||0};g.cleared=[];g.bhp={};g.claimed=[];g.seen=-1;save();return t}
 function reach(){const x=mapXP(),g=G();let i=0;while(i<17&&x>=THR[i+1])i++;for(const b of Object.keys(BOSS)){if(i>=+b&&!g.cleared.includes(+b)){i=+b;break}}return i}
 const stY=s=>{const k=Math.floor(s/3),m=s%3;return H-(k+1)*RH+60+(2-m)*100};
@@ -2689,7 +2689,7 @@ function vHabitsNew(){S.habits.forEach(hn);S.metrics=S.metrics||[];const tab=UI.
 /* ---- Contactos: alta, edición y baja ---- */
 function crmOpen(id){const e=id?byId(S.crm,id):null,d=Object.assign({name:'',role:'prospecto',channel:'Directo',ticket:1500,stage:'lead',nextFollowUp:day(3),email:'',notes:''},e?JSON.parse(JSON.stringify(e)):{});
  FMopen({title:e?'Editar contacto':'Nuevo contacto',data:d,fields:[{k:'name',l:'Nombre — Empresa'},{k:'ticket',l:'Monto estimado',t:'number',h:1},{k:'stage',l:'Etapa',t:'select',h:1,opts:['lead','propuesta','negociacion','ganado','perdido'].map(x=>[x,x])},{k:'role',l:'Tipo',h:1},{k:'channel',l:'Canal',h:1},{k:'nextFollowUp',l:'Próximo seguimiento',t:'date',h:1},{k:'email',l:'Email',h:1},{k:'notes',l:'Notas',t:'area',rows:2}],valid:x=>!x.name.trim()?'Poné un nombre':null,save:x=>{let r=e;const prev=e&&e.stage;if(!r){r={id:uid(),interactions:[]};S.crm.unshift(r)}Object.assign(r,x,{name:x.name.trim(),ticket:Number(x.ticket)||0,lastContact:day()});if(r.stage==='ganado'&&prev!=='ganado')runRules('crm_won',{client:r})},del:e?()=>{S.crm=S.crm.filter(z=>z.id!==e.id)}:null,delMsg:'¿Eliminar este contacto?'})}
-ACT['crm.edit']=id=>crmOpen(id);
+window.crmOpen=crmOpen;ACT['crm.edit']=id=>crmOpen(id);
 ACT['crm.del']=id=>{const c=byId(S.crm,id);ask('¿Eliminar el contacto «'+c.name+'»?',()=>{S.crm=S.crm.filter(x=>x.id!==id);save();closeModal();render();toast('Contacto eliminado')})};
 ACT['hb.tab']=v=>{UI.hbTab=v;render()};ACT['hb.new']=()=>hOpen();ACT['hb.edit']=id=>hOpen(id);ACT['dl.new']=()=>dlOpen();ACT['dl.edit']=d=>dlOpen(d);
 ACT['hb.tog']=v=>{const[id,d]=v.split('|');hToggle(byId(S.habits,id),d);render()};ACT['hb.log']=v=>{const[id,d]=v.split('|');hLog(id,d)};
