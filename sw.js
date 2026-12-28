@@ -1,5 +1,23 @@
-const V='rumbo-v8',SHELL=['./','index.html','config.js','cuenta.js','vendor/supabase.js','vendor/google.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+const V='rumbo-v9',SHELL=['./','index.html','config.js','cuenta.js','servidor.js','vendor/supabase.js','vendor/google.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
 e.respondWith(fetch(r).then(res=>{if(res.ok&&(new URL(r.url).origin===location.origin||/fonts\.(googleapis|gstatic)\.com/.test(r.url))){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))))});
+
+/* ---------- Notificaciones ---------- */
+const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('rumbo-sw',1);r.onupgradeneeded=()=>{const d=r.result;['cfg','fired'].forEach(s=>d.createObjectStore(s));d.createObjectStore('inbox',{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const op=async(store,mode,fn)=>{const d=await db();return new Promise((res,rej)=>{const t=d.transaction(store,mode),q=fn(t.objectStore(store));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error)})};
+const show=x=>{const reply=/plan=1/.test(x.url||'');return self.registration.showNotification(x.title||'Rumbo',{body:x.body||'',tag:x.id,icon:'icons/icon-192.png',badge:'icons/icon-192.png',data:{url:x.url||'./',id:x.id},requireInteraction:reply,actions:reply?[{action:'reply',type:'text',title:'Escribir',placeholder:'Escribí acá…'},{action:'open',title:'Abrir Rumbo'}]:[]})};
+
+self.addEventListener('push',e=>{let x={};try{x=e.data.json()}catch(_){x={body:e.data&&e.data.text()}}
+ e.waitUntil(Promise.all([show(x),x.id?op('fired','readwrite',s=>s.put(Date.now(),x.id)).catch(()=>{}):null]))});
+
+/* Respaldo en Android: revisa los avisos guardados cuando el sistema despierta a la app */
+self.addEventListener('periodicsync',e=>{if(e.tag!=='rumbo-tick')return;e.waitUntil((async()=>{const list=await op('cfg','readonly',s=>s.get('sched'))||[],now=Date.now();
+ for(const x of list){if(x.at>now||x.at<now-18*36e5)continue;if(await op('fired','readonly',s=>s.get(x.id)))continue;await op('fired','readwrite',s=>s.put(now,x.id));await show(x)}})())});
+
+self.addEventListener('notificationclick',e=>{const n=e.notification,url=new URL((n.data&&n.data.url)||'./',self.registration.scope).href,text=(e.reply||'').trim();n.close();
+ e.waitUntil((async()=>{if(text)await op('inbox','readwrite',s=>s.add({text,at:Date.now()}));
+  const wins=await self.clients.matchAll({type:'window',includeUncontrolled:true}),w=wins.find(c=>c.url.startsWith(self.registration.scope));
+  if(w){await w.focus().catch(()=>{});w.postMessage(text?{t:'inbox'}:{t:'go',url});return}
+  await self.clients.openWindow(text?self.registration.scope:url)})())});

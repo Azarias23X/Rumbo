@@ -377,5 +377,5 @@ addEventListener('online', retry);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); else if (ready) sync(); });
 setInterval(() => { if (!document.hidden) retry(); }, 60000);
 
-root.rumboCloud = { changed, sync, logout, removeAccount, state: () => state };
+root.rumboCloud = { changed, sync, logout, removeAccount, state: () => state, sb, user: () => user };
 })(typeof window !== 'undefined' ? window : globalThis);
