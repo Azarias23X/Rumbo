@@ -1,5 +1,5 @@
 /* Tutorial en video. Cada video se abre solo la primera vez que se entra a su módulo; después queda en un botón
-   chico abajo a la izquierda. La lista completa está en Datos y Ajustes. Los videos y sus textos están en tutorial/. */
+   chico abajo a la izquierda, que se puede ocultar. La lista completa está en Datos y Ajustes. Los videos y sus textos están en tutorial/. */
 (()=>{
 const L=()=>window.RUMBO_TUTORIAL||[];
 const INICIO='01-bienvenida';
@@ -36,7 +36,8 @@ window.verTutorial=function(id,alCerrar,solo){
     <div class="tvid-err sub" hidden>No pude cargar el video. Revisá tu conexión a internet y probá de nuevo.</div>
     ${v.glosario.length?`<div class="card grid" style="gap:8px"><b>Palabras de este video</b>${v.glosario.map(([t,d])=>`<div><b>${esc(t)}</b><div class="sub">${esc(d)}</div></div>`).join('')}</div>`:''}
     ${sig&&!solo?`<button class="btn" data-sig>Siguiente: ${esc(sig.titulo)} →</button>`:''}
-    <button class="btn ghost" data-todos>Ver todos los tutoriales</button></div>`;
+    <button class="btn ghost" data-todos>Ver todos los tutoriales</button>
+    ${S.settings.tutBoton===false?'':'<button class="btn ghost" data-ocultar>Ocultar el botón flotante de ayuda</button>'}</div>`;
   document.body.appendChild(o);
   const vid=o.querySelector('video');
   /* Se baja entero y se reproduce desde memoria: el dominio no entrega el video por partes y iPhone lo necesita así. */
@@ -51,6 +52,7 @@ window.verTutorial=function(id,alCerrar,solo){
   o.querySelector('[data-x]').onclick=cerrar;
   o.onkeydown=e=>{if(e.key==='Escape')cerrar()};
   const s=o.querySelector('[data-sig]');if(s)s.onclick=()=>{soltar();verTutorial(sig.id,alCerrar)};
+  const oc=o.querySelector('[data-ocultar]');if(oc)oc.onclick=()=>{S.settings.tutBoton=false;save();oc.remove();boton();toast('Botón oculto. Lo volvés a activar en Datos y Ajustes.')};
   o.querySelector('[data-todos]').onclick=()=>{soltar();go('tutorial')};
   o.querySelector('[data-x]').focus();
 };
@@ -74,7 +76,7 @@ function quizas(cambio){
 /* botón chico y discreto, flotando abajo a la izquierda */
 const q=document.createElement('button');q.className='tut-q';q.id='tutBtn';q.hidden=true;q.innerHTML=ico(PLAY,20);document.body.appendChild(q);
 function boton(){
-  const v=porRuta(UI.route);q.hidden=!v;if(!v)return;
+  const v=porRuta(UI.route);q.hidden=!v||S.settings.tutBoton===false;if(q.hidden)return;
   q.title='Cómo funciona';q.setAttribute('aria-label','Cómo funciona: '+v.titulo);q.onclick=()=>verTutorial(v.id);
   const m=document.getElementById('mainWrap');q.style.left=((m?m.getBoundingClientRect().left:0)+12)+'px';
 }
@@ -88,11 +90,12 @@ render=function(){
 };
 /* la lista completa se abre desde Datos y Ajustes */
 const _vs=vSettings;
-vSettings=function(){return `<div class="card row sp" style="margin-bottom:14px"><div><b>Tutoriales en video</b><div class="sub">Cómo funciona cada módulo.</div></div><button class="btn sm" data-tutlista>Ver</button></div>`+_vs()};
+vSettings=function(){return `<div class="card grid" style="margin-bottom:14px;gap:10px"><div class="row sp"><div><b>Tutoriales en video</b><div class="sub">Cómo funciona cada módulo.</div></div><button class="btn sm" data-tutlista>Ver</button></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-tutboton style="width:auto" ${S.settings.tutBoton===false?'':'checked'}> <span class="sub">Mostrar el botón flotante de ayuda en cada módulo</span></label></div>`+_vs()};
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-tutlista]'))return go('tutorial');
   const b=e.target.closest('[data-tut]');if(b)verTutorial(b.dataset.tut);
 });
+document.addEventListener('change',e=>{if(e.target.matches('[data-tutboton]')){S.settings.tutBoton=e.target.checked;save();boton()}});
 /* quien ya tenía cuenta ve la bienvenida la próxima vez que abre la app */
 addEventListener('load',()=>setTimeout(()=>quizas(false),1100));
 render();
