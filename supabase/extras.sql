@@ -95,6 +95,10 @@ revoke all on public.push_config from anon, authenticated;
 insert into public.push_config (id, cron_secret)
 values (1, gen_random_uuid()::text || gen_random_uuid()::text)
 on conflict (id) do nothing;
+-- El servidor necesita permiso explícito (algunos proyectos no lo dan solo).
+grant usage on schema public to service_role;
+grant select, update on public.push_config to service_role;
+grant select, delete on public.push_subs to service_role;
 
 -- Toma los avisos vencidos (una sola vez cada uno).
 create or replace function public.push_claim()
