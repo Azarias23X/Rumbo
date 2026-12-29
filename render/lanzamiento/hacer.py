@@ -2,7 +2,7 @@
 # Uso: python hacer.py carpeta_de_trabajo 1 2 3   (la carpeta ya tiene img/, ver pantallas.js)
 import sys, os, json, shutil, subprocess, numpy as np, soundfile as sf
 AQUI = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(sys.argv[1]); R = 44100
-shutil.copy(AQUI + '/motor.html', W + '/motor.html')
+shutil.copy(AQUI + '/motor.html', W + '/motor.html'); shutil.copytree(AQUI + '/fuentes', W + '/fuentes', dirs_exist_ok=True)
 # duración de cada frase narrada (voz/V_N.wav, ver voz.py)
 durs = {}
 for v in (1, 2, 3):
@@ -24,6 +24,8 @@ def barre(f0, f1, d):
     t = t_(d); return np.sin(2 * np.pi * np.cumsum(f0 * (f1 / f0) ** (t / d)) / R)
 
 def efecto(k):
+    if k == 'click': return np.concatenate([env(ruido(.012), .001, 300), env(barre(2400, 900, .07), .001, 60)]) * .55
+    if k == 'tecla': return env(barre(1300, 700, .06), .001, 55) * .4
     if k == 'pop': return env(barre(300, 900, .09), .003, 30) * .5
     if k == 'tic': return env(ruido(.03), .001, 150) * .25
     if k == 'ding': return (tono(nota(88), .5, 8) + tono(nota(95), .5, 9)) * .22
@@ -87,7 +89,7 @@ def capturar(v, d):
 for v in map(int, sys.argv[2:]):
     d = f'{W}/v{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     info = capturar(v, d)
-    dur = info['dur']; o = musica(v, dur, info['escenas'][2])
+    dur = info['dur']; o = musica(v, dur, info['giro'])
     habla, gana = np.zeros(int(dur * R)), np.zeros(int(dur * R))
     for i, a in enumerate(info['escenas'][:len(durs.get(v, []))]):
         if a is None: continue
