@@ -9,3 +9,4 @@ Se trabaja en una carpeta aparte (`film/`, junto a `lanz/`, la de `render/lanzam
 5. `../lanzamiento/voz_toma.py lanz 5`: narración.
 6. `cuadros.js salida 0 55.2`: composición de `film.html` cuadro a cuadro.
 7. `mix.py mezcla.wav`: música «Driving Ambition» (Ahjay Stelino, Mixkit, licencia libre: redes sí; TV, radio, CD y videojuegos no), efectos de Mixkit y voz. 100 pulsos por minuto; la caída cae en 14,4 s.
+8. `enc.sh`: une cuadros y sonido en `rumbo-pelicula.mp4` (color bt709, grano leve, -15 LUFS).
