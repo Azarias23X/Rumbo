@@ -89,7 +89,7 @@ const setMeta = m => kv('readwrite', s => s.put(m, 'meta'));
 const payload = () => { const d = JSON.parse(JSON.stringify(S)); if (d.settings) delete d.settings.geminiKey; return d; };
 function apply(data) {
   const key = (S.settings || {}).geminiKey;
-  S = { ...demoState(), ...data };
+  S = { ...blankState(), ...data };
   S.settings = S.settings || {};
   if (key) S.settings.geminiKey = key;
   if (S.settings.userName) document.querySelector('.namegate')?.remove();
@@ -214,7 +214,7 @@ async function link() {
       if (c === 'copy') await root.rumboBackup.exportar();
     } else keep = await ask('Tu cuenta está vacía', '¿Qué querés guardar en ella?',
       [['Lo que tengo en este equipo', true], ['Empezar en blanco', false]]);
-    if (!keep) apply(blankState());
+    if (!keep) apply(starterState());
     await setMeta({ owner: user.id, version: 0, base: null, up: [] });
   }
   ready = true;
@@ -301,7 +301,7 @@ function loginScreen() {
   <button class="btn" type="submit">Entrar</button></form>
   <button class="btn ghost" id="ctaNew">Crear cuenta nueva</button>
   <button class="lnk" id="ctaForgot">Olvidé mi contraseña</button><div class="msg" aria-live="polite"></div>
-  <button class="lnk" id="ctaSkip">Seguir sin cuenta</button>${root.rumboLegal?.() || ''}`);
+  <button class="lnk" id="ctaSkip">Seguir sin cuenta</button><a class="lnk" href="legal/seguridad.html" target="_blank">Cómo cuidamos tus datos</a>${root.rumboLegal?.() || ''}`);
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
   if (loginError) { msg('No se pudo entrar. Detalle: ' + loginError.slice(0, 200)); loginError = ''; }
@@ -353,7 +353,7 @@ const card = () => {
   return `<div class="card cta-card" style="margin-bottom:14px">${brujula}<div class="cta-top"><span class="cta-av">${esc((nom || mail || 'R').charAt(0).toUpperCase())}</span><div><b>${esc(nom || 'Tu cuenta')}</b><div>${esc(mail)}</div></div></div>
     <div class="cta-st" id="ctaState" data-s="${state}">${STATE[state]}</div>
     <div class="cta-bot"><button class="btn sm cta-w" id="ctaSync">Sincronizar ahora</button><button class="btn sm cta-g" id="ctaOut">Cerrar sesión</button></div>
-    <button class="cta-del" id="ctaDel">Borrar mi cuenta</button></div>`;
+    <button class="cta-del" id="ctaDel">Borrar mi cuenta</button><a class="cta-del" href="legal/seguridad.html" target="_blank">Cómo cuidamos tus datos</a></div>`;
 };
 const _vs = vSettings; vSettings = function () { return card() + _vs(); };
 const _bv = bindView; bindView = function () {

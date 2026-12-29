@@ -1,7 +1,7 @@
 {
  "name": "Rumbo — Sistema Operativo Modular",
  "short_name": "Rumbo",
- "description": "Tareas, proyectos, hábitos y un reino RPG que crece con tu progreso.",
+ "description": "Tareas, metas, hábitos y tu plata en un solo lugar. Cada avance te sube de nivel. Empezá gratis.",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
