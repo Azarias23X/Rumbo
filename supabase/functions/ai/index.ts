@@ -19,7 +19,11 @@ Deno.serve(async (req) => {
   if (!user) return json({ error: 'sin sesión' }, 401);
 
   const b = await req.json().catch(() => ({}));
-  if (b.action === 'status') return json({ ai: !!env('GEMINI_API_KEY'), gif: !!env('GIPHY_API_KEY') });
+  // Con el cobro activado, la IA es parte de la versión completa (si planes.sql no está, no se limita).
+  const { data: plan } = await admin.rpc('plan_de', { p_user: user.id });
+  const libre = !plan?.paywall || plan.pro;
+  if (b.action === 'status') return json({ ai: libre && !!env('GEMINI_API_KEY'), gif: libre && !!env('GIPHY_API_KEY') });
+  if (!libre) return json({ error: 'es parte de Rumbo completo' }, 403);
 
   const take = async () => (await admin.rpc('ai_take', {
     p_user: user.id,

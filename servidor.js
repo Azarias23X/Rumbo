@@ -45,6 +45,7 @@ async function testAI() {
   if (!cloud.user()) return 'Iniciá sesión para usar la IA incluida.';
   try {
     const st = await call('ai', { action: 'status' });
+    if (!st.ai && window.rumboPlan && window.rumboPlan.paywall && !window.rumboPlan.pro) return 'La IA incluida es parte de Rumbo completo.';
     if (!st.ai) return 'Falta el secreto GEMINI_API_KEY en Supabase (Edge Functions → Secrets). El nombre tiene que ser exactamente ese.';
     has = st; checkedFor = cloud.user().id;
     const r = await askServer('Respondé en una frase corta, en español.', 'Saludá a quien está probando la conexión.');

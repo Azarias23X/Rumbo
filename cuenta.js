@@ -243,6 +243,7 @@ async function logout() {
   await wipeDevice();
 }
 async function removeAccount() {
+  if (root.rumboPlanActivo?.()) return toast('Primero cancelá tu suscripción, en «Tu plan».');
   if (prompt('Esto borra tu cuenta y TODOS tus datos, sin vuelta atrás. Escribí BORRAR para confirmar.') !== 'BORRAR') return;
   ready = false; clearTimeout(timer);
   const bucket = sb.storage.from('adjuntos');
@@ -377,5 +378,5 @@ addEventListener('online', retry);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); else if (ready) sync(); });
 setInterval(() => { if (!document.hidden) retry(); }, 60000);
 
-root.rumboCloud = { changed, sync, logout, removeAccount, state: () => state, sb, user: () => user };
+root.rumboCloud = { login: loginScreen, changed, sync, logout, removeAccount, state: () => state, sb, user: () => user };
 })(typeof window !== 'undefined' ? window : globalThis);
