@@ -2,11 +2,11 @@
 # Uso: python voz_toma.py carpeta video  → carpeta/voz/V_N.wav
 import sys, os, json, numpy as np, soundfile as sf
 AQUI = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, AQUI + '/../tutorial'); import gemini
-D = os.path.abspath(sys.argv[1]) + '/voz'; v = sys.argv[2]; T = json.load(open(AQUI + '/voces.json', encoding='utf-8'))[v]; os.makedirs(D, exist_ok=True)
+D = os.path.abspath(sys.argv[1]) + '/voz'; v = sys.argv[2]; J = json.load(open(AQUI + '/voces.json', encoding='utf-8')); T = J[v]; os.makedirs(D, exist_ok=True)
 estilo = json.load(open(AQUI + '/../tutorial/estrategia.json', encoding='utf-8'))['estilo']
 toda = f'{D}/toma_{v}.wav'
 if not os.path.exists(toda):
-    gemini.tts('\n\n'.join(T), 'Alnilam', estilo + ' This is a premium cinematic brand film: intimate and serious in the first three lines, then warm, confident and inspiring from the fourth line on. Brisk pace. Leave a long silence of two full seconds between lines of the transcript, and only very short pauses inside a line.', toda)
+    gemini.tts('\n\n'.join(T), 'Alnilam', J.get(v + '_direccion') or estilo + ' This is a premium cinematic brand film: intimate and serious in the first three lines, then warm, confident and inspiring from the fourth line on. Brisk pace. Leave a long silence of two full seconds between lines of the transcript, and only very short pauses inside a line.', toda)
 x, r = sf.read(toda, dtype='float32'); x = x / np.abs(x).max() * .9; p = r // 100
 e = np.array([np.sqrt(np.mean(x[i:i + p] ** 2)) for i in range(0, len(x) - p, p)]) > .012
 d = np.diff(np.r_[0, e.astype(int), 0]); I, F = np.where(d == 1)[0], np.where(d == -1)[0]
