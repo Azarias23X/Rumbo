@@ -1,4 +1,4 @@
-const V='rumbo-v12',SHELL=['./','index.html','config.js','cuenta.js','servidor.js','vendor/supabase.js','vendor/google.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png'];
+const V='rumbo-v13',SHELL=['./','index.html','config.js','cuenta.js','servidor.js','vendor/supabase.js','vendor/google.svg','manifest.webmanifest','icons/icon-192.png','icons/icon-512.png','mapa/isla0.webp','mapa/isla1.webp','mapa/isla2.webp','mapa/isla3.webp','mapa/isla4.webp','mapa/isla5.webp','mapa/puente0.webp','mapa/puente1.webp','mapa/puente2.webp','mapa/puente3.webp','mapa/puente4.webp','mapa/aspas.webp'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
