@@ -431,6 +431,21 @@ body.modo-simple .aj-det[data-aj="camino"],body.modo-simple .aj-det[data-aj="par
 .modo-min .mico{width:30px;height:30px;border-radius:10px;display:grid;place-items:center;background:#ff6a3d18;color:var(--acc)}.modo-min .mico svg{width:18px;height:18px}
 .modo-min .actual{margin-left:auto;font-size:11px;font-weight:800;color:var(--acc);border:1px solid var(--acc);border-radius:99px;padding:2px 9px}
 .modo-min>div{display:grid;gap:6px;padding:0 12px 12px;font-size:13px}.modo-min>div .btn{justify-self:start}
+.foco{position:fixed;inset:0;z-index:85;overflow:auto;display:flex;color:#fff;background:radial-gradient(120% 90% at 50% 0,#3a1c4a,#1a1026 55%,#0d0a14);padding:calc(14px + env(safe-area-inset-top,0px)) 18px calc(18px + env(safe-area-inset-bottom,0px));animation:focoentra .35s ease}
+@keyframes focoentra{from{opacity:0;transform:scale(1.04)}}
+.foco-w{width:100%;max-width:420px;margin:auto;display:grid;justify-items:center;gap:16px;text-align:center}
+.foco-top{width:100%;display:flex;justify-content:space-between;align-items:center;letter-spacing:.2em;text-transform:uppercase;font-size:12px;opacity:.85}
+.foco-b{font:inherit;font-size:13px;font-weight:700;color:#fff;background:#ffffff17;border:1px solid #ffffff26;border-radius:99px;padding:9px 15px;cursor:pointer;display:inline-flex;align-items:center}.foco-b.on{background:#fff;color:#1a1026}.foco-b:disabled{opacity:.4;cursor:default}.foco-b.on:disabled{opacity:.75}.foco-b[hidden]{display:none}
+.foco-sel{width:100%;text-align:center;text-align-last:center;font:inherit;font-weight:800;font-size:17px;color:#fff;background:#ffffff12;border:1px solid #ffffff26;border-radius:14px;padding:12px}.foco-sel option{color:#111}
+.foco-reloj{position:relative;width:min(78vw,300px,44vh);aspect-ratio:1}.foco-reloj svg{width:100%;height:100%}.foco-arco{transition:stroke-dashoffset .6s linear}
+.foco-t{position:absolute;inset:0;display:grid;place-items:center;font-size:clamp(46px,17vw,68px);font-weight:800;font-variant-numeric:tabular-nums}
+.foco.andando .foco-reloj svg{animation:focorespira 6s ease-in-out infinite}@keyframes focorespira{50%{transform:scale(1.035);filter:drop-shadow(0 0 18px #e8368f88)}}
+.foco.listo .foco-reloj{animation:focolisto .8s ease 2}@keyframes focolisto{40%{transform:scale(1.1)}}
+.foco-msg{min-height:20px;opacity:.85;font-size:14px}.foco-mins{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.foco-play{font:inherit;font-weight:800;font-size:17px;color:#fff;border:0;border-radius:99px;padding:15px 44px;display:inline-flex;align-items:center;gap:8px;cursor:pointer;background:linear-gradient(135deg,#ff6a3d,#e8368f);box-shadow:0 10px 26px #e8368f55}
+.foco-dia{width:100%;background:#ffffff0f;border-radius:14px;padding:11px 14px;text-align:left;font-size:13px}.foco-dia summary{cursor:pointer;font-weight:800;text-align:center}.foco-dia div div{display:flex;gap:12px;padding:7px 0;border-top:1px solid #ffffff1a}.foco-dia div div span:first-child{opacity:.6;flex:none;width:44px}
+@media (orientation:landscape) and (max-height:520px){.foco-w{max-width:720px;grid-template-columns:auto 1fr;column-gap:28px;gap:10px}.foco-top{grid-column:1/-1}.foco-reloj{grid-column:1;grid-row:2/span 5;width:min(68vh,300px);align-self:center}.foco-w>:not(.foco-top):not(.foco-reloj){grid-column:2}.foco-t{font-size:min(14vh,56px)}}
+@media (prefers-reduced-motion:reduce){.foco,.foco.andando .foco-reloj svg,.foco.listo .foco-reloj{animation:none}}
 .namegate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 0,#fff2d9,#ffe3c2 45%,#f6cfae);color:#3b2410;animation:fi .3s}
 .ngc{max-width:420px;width:100%;display:grid;gap:14px;text-align:center;justify-items:center}.ngc h1{font:800 28px 'Cinzel',serif}.ngc p{opacity:.8}.ngc input{text-align:center;font-size:20px;width:100%}
 /* ===== Móvil: nada se desplaza hacia el costado ===== */
@@ -3254,6 +3269,7 @@ window.onload=()=>render();
 <script src="servidor.js"></script>
 <script src="planes.js"></script>
 <script src="simple.js"></script>
+<script src="foco.js"></script>
 <script src="ajustes.js"></script>
 </body>
 </html>
