@@ -11,7 +11,7 @@ const anotar=(k,id)=>{S.settings[k]=S.settings[k]||{};if(S.settings[k][id])retur
 const dur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const porRuta=r=>L().find(v=>v.mods.includes(r));
 /* algo abierto encima: no interrumpir */
-const ocupado=()=>!!document.querySelector('.tvid,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
+const ocupado=()=>!!document.querySelector('.tvid,.caminos,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
 
 window.vTutorial=function(){
   const l=L(),n=l.filter(v=>visto(v.id)).length;
@@ -66,7 +66,7 @@ const porId=id=>L().find(v=>v.id===id);
 
 /* Abre solo lo que todavía no se mostró: primero la bienvenida y, al entrar a cada módulo, su video. */
 function quizas(cambio){
-  if(!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
+  if(S.settings.caminoPend||!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
   if(UI.route==='tutorial'||ocupado())return;
   if(porId(INICIO)&&!abierto(INICIO))return verTutorial(INICIO,null,true);
   const v=cambio&&porRuta(UI.route);
