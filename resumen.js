@@ -356,16 +356,22 @@ function tarjeta(){
   const b=el.querySelector('[data-ver]');if(b)b.onclick=()=>abrir(lun,true);
   return {el,arriba:false};
 }
+/* el cofre aparece recién una semana después de empezar */
+function reciente(){
+  if(S.resumen&&Object.keys(S.resumen.vistos||{}).length)return false;
+  if(!S.settings.desde){const f=[...Object.keys(S.rpg.xpDia||{}),...(S.rpg.events||[]).map(e=>e.ts)].filter(Boolean).sort();S.settings.desde=f[0]||day();save()}
+  return S.settings.desde>day(-7);
+}
 const _bv=bindView;
 bindView=function(){
-  _bv();if(UI.route!=='today')return;
+  _bv();if(UI.route!=='today'||reciente())return;
   const cont=document.querySelector('#view .container')||document.getElementById('view'),hero=cont&&cont.querySelector('.hero');
   if(!hero||document.getElementById('rsmCard'))return;
   const {el,arriba}=tarjeta();
   if(arriba){const plan=cont.querySelector('.plan-card')||cont.querySelector('.mnw')||hero;el.style.marginBottom='14px';plan.parentNode.insertBefore(el,plan)}
   else{el.style.marginTop='14px';const legales=document.querySelector('#view .legal');legales?legales.before(el):cont.appendChild(el)}   /* los enlaces legales van siempre al final */
 };
-window.verResumen=()=>{const l=semanaLista(),d=datos(l);if(d.vacio)return toast('Tu primer resumen se abre el domingo a las '+HORA+':00');abrir(l,!!semilla().vistos[d.id])};
+window.verResumen=()=>{if(reciente())return toast('Tu primer resumen aparece cuando cumplas una semana en Rumbo');const l=semanaLista(),d=datos(l);if(d.vacio)return toast('Tu primer resumen se abre el domingo a las '+HORA+':00');abrir(l,!!semilla().vistos[d.id])};
 /* para pruebas y para armar muestras */
 window.rumboResumen={partitura,ESTILOS,datos,pintar,cargar,semanaLista,proxima,abrir};
 addEventListener('load',()=>{if(/[?&]resumen=1/.test(location.search))setTimeout(window.verResumen,1200)});

@@ -89,7 +89,7 @@ const setMeta = m => kv('readwrite', s => s.put(m, 'meta'));
 const payload = () => { const d = JSON.parse(JSON.stringify(S)); if (d.settings) delete d.settings.geminiKey; return d; };
 function apply(data) {
   const key = (S.settings || {}).geminiKey;
-  S = { ...demoState(), ...data };
+  S = { ...blankState(), ...data };
   S.settings = S.settings || {};
   if (key) S.settings.geminiKey = key;
   if (S.settings.userName) document.querySelector('.namegate')?.remove();
@@ -214,7 +214,7 @@ async function link() {
       if (c === 'copy') await root.rumboBackup.exportar();
     } else keep = await ask('Tu cuenta está vacía', '¿Qué querés guardar en ella?',
       [['Lo que tengo en este equipo', true], ['Empezar en blanco', false]]);
-    if (!keep) apply(blankState());
+    if (!keep) apply(starterState());
     await setMeta({ owner: user.id, version: 0, base: null, up: [] });
   }
   ready = true;
