@@ -105,14 +105,14 @@ function escena(o) {
 const giro = () => { GIRO = T; };
 
 /* final común: logo, nombre, botón con clic y la dirección que se escribe */
-function cierre(lema, g) {
-  escena({ len: 4.6, fondo: 'claro', tr: 'circulo', sfx: [[.05, 'impacto'], [.5, 'magia'], [1.9, 'click'], [2.0, 'ding'], [2.3, 'tic'], [2.4, 'tic'], [2.5, 'tic'], [2.6, 'tic'], [2.7, 'tic'], [2.8, 'tic']],
+function cierre(lema, g, nota) {
+  escena({ len: nota ? 5.2 : 4.6, fondo: 'claro', tr: 'circulo', sfx: [[.05, 'impacto'], [.5, 'magia'], [1.9, 'click'], [2.0, 'ding'], [2.3, 'tic'], [2.4, 'tic'], [2.5, 'tic'], [2.6, 'tic'], [2.7, 'tic'], [2.8, 'tic']],
     html: `<div class="a aro" style="left:540px;top:560px;border-radius:50%;border:6px solid #ff2f8055"></div><div class="a aro" style="left:540px;top:560px;border-radius:50%;border:6px solid #7c4dff44"></div>`
       + `<div class="a ico" style="left:390px;top:410px">${logo(300)}</div>` + tx('Rumbo', 190, 770, .3, [], .09) + tx(lema, 60, 1010, .6, g, .08)
       + en(.9, 'up', `<div class="pill boton" style="background:#15131f;color:#fff;font-size:62px;padding:46px 0;width:700px;text-align:center">Descargala gratis</div>`, 'left:190px;top:1200px')
       + `<div class="a onda" style="left:540px;top:1275px;border-radius:50%;background:#fff6"></div>`
       + `<svg class="a mano" style="left:0;top:0" width="120" height="140" viewBox="0 0 24 28"><path d="M9 3a2 2 0 0 1 4 0v9l6 1.5c2 .5 3 2 2.600 4L20 25H10l-7-8c-1.500-2 1-4 3-2l3 2.500z" fill="#fff" stroke="#15131f" stroke-width="1.6" stroke-linejoin="round"/></svg>`
-      + en(1.5, 'pop', `<div class="tarj" style="width:700px;padding:34px 46px;font-size:54px;font-weight:700;display:flex;gap:26px;align-items:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#7c4dff" stroke-width="2.800" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="url"></span></div>`, 'left:190px;top:1430px'),
+      + en(1.5, 'pop', `<div class="tarj" style="width:700px;padding:34px 46px;font-size:54px;font-weight:700;display:flex;gap:26px;align-items:center"><svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="#7c4dff" stroke-width="2.800" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><span class="url"></span></div>`, 'left:190px;top:1430px') + (nota ? tx(nota, 40, 1640, 2.6, [], .03, 'font-weight:500;letter-spacing:0;color:#6d6a7a') : ''),
     mover: (s, t) => {
       s.qa('.aro').forEach((a, i) => { const k = ((t * .55 + i * .5) % 1), r = 120 + k * 520; a.style.width = a.style.height = r * 2 + 'px'; a.style.margin = `${-r}px 0 0 ${-r}px`; a.style.opacity = 1 - k; });
       pose(s.q('.ico'), { ...BASE, s: back(t / .6), rz: (1 - out(t / .8)) * -200, y: Math.sin(t * 2.4) * 10 });
@@ -352,6 +352,106 @@ function video3() {
   cierre('Arrancá con todo.', [2]);
 }
 
+/* ================= 4 · Proyectos y marca, en serio ================= */
+/* ventana de la app de escritorio; la cámara encuadra una zona de la captura (2400×1500): [centro x, centro y, ancho visible] */
+const ventana = (img, cls = '') => `<div class="a ven ${cls}" style="left:50px;top:600px;width:980px;height:1000px;border-radius:48px;overflow:hidden;background:#f5f5f4;box-shadow:0 60px 110px #1d103a55,0 0 0 3px #00000012">
+  <div style="height:70px;background:#fff;display:flex;gap:14px;align-items:center;padding:0 30px;position:relative;z-index:2"><i style="width:22px;height:22px;border-radius:50%;background:#ff5f57"></i><i style="width:22px;height:22px;border-radius:50%;background:#febc2e"></i><i style="width:22px;height:22px;border-radius:50%;background:#28c840"></i><span style="margin-left:24px;font-size:28px;font-weight:700;color:#6d6a7a">rumbopa.com</span></div>
+  <img src="img/${img}.png" style="position:absolute;left:0;top:0;width:2400px;height:1500px;transform-origin:0 0"></div>`;
+function camara(v, t, F) {
+  let i = 0; while (i < F.length - 1 && t >= F[i + 1][0]) i++;
+  const A = F[i], B = F[Math.min(i + 1, F.length - 1)], k = A === B ? 0 : io((t - A[0]) / (B[0] - A[0]));
+  const cx = lerp(A[1], B[1], k), cy = lerp(A[2], B[2], k), z = 980 / lerp(A[3], B[3], k);
+  v.querySelector('img').style.transform = `translate(${490 - cx * z}px,${535 - cy * z}px) scale(${z})`;
+}
+/* tres ventanas que se relevan dentro de una escena */
+function relevo(s, t, cortes, camaras) {
+  s.qa('.ven').forEach((v, i) => {
+    const a = cortes[i], sig = cortes[i + 1], x = t - a, y = sig === undefined ? -1 : t - sig;
+    v.style.display = x >= 0 && y < .4 ? 'block' : 'none'; if (v.style.display === 'none') return;
+    pose(v, { ...BASE, x: (i ? (1 - expo(x / .45)) * 1100 : 0) - (y > 0 ? expo(y / .4) * 1100 : 0), y: i ? 0 : (1 - expo(x / .6)) * 900, ry: -7 + Math.sin(t * .9) * 4, rx: 5 });
+    camara(v, x, camaras[i]);
+  });
+  s.qa('.tit').forEach((e, i) => { const x = t - cortes[i], sig = cortes[i + 1]; e.style.display = x >= 0 && (sig === undefined || t < sig) ? 'block' : 'none'; });
+}
+const titulo = (chico, grande, at) => `<div class="tit">${tx(chico, 92, 180, at + .05)}${tx(grande, 170, 310, at + .25, 1, .12)}</div>`;
+
+function video4() {
+  /* "Tu proyecto no necesita más ideas. Necesita dirección." (0 / 2.6) */
+  const ideas = [['¿Un podcast?', 80, 300], ['Otra tienda online', 560, 420], ['Curso nuevo', 130, 1380], ['¿Cambiar el logo?', 520, 1520], ['Una app', 700, 1280], ['Newsletter', 90, 560]];
+  escena({ len: 5.0, voz: 0, fondo: 'noche', sfx: [[.05, 'impacto'], ...ideas.map((_, i) => [.35 + i * .2, 'pop']), [1.9, 'tachar'], [2.75, 'subida'], [3.5, 'impacto']],
+    html: ideas.map((x, i) => en(.35 + i * .2, 'pop', `<div class="bur" style="background:#ffffff1c;border:2px solid #ffffff2e;border-radius:50px;padding:24px 40px;font-size:40px;font-weight:700;white-space:nowrap">${x[0]}</div>`, `left:${x[1]}px;top:${x[2]}px`)).join('')
+      + `<div class="a uno" style="inset:0">` + tx('Tu proyecto no necesita', 76, 790, .25, [], .12) + tx('más ideas.', 200, 920, 1.05, [], .2) + `<div class="a raya" style="left:110px;top:1045px;height:26px;width:0;border-radius:20px;background:#ff2f80"></div></div>`
+      + `<div class="a dos" style="inset:0">` + tx('Necesita', 130, 1110, 2.85) + tx('DIRECCIÓN.', 190, 1260, 3.35, 1) + `<div class="a brj" style="left:390px;top:640px">${logo(300)}</div></div>`,
+    mover: (s, t) => {
+      s.q('.raya').style.width = out((t - 1.9) / .35) * 860 + 'px';
+      const k = io((t - 2.6) / .5), u = s.q('.uno'); u.style.opacity = 1 - k; u.style.transform = `translateY(${-k * 500}px) scale(${1 - k * .3})`;
+      s.q('.dos').style.display = t > 2.75 ? 'block' : 'none';
+      s.qa('.bur').forEach((e, i) => { const x = ideas[i]; e.style.transform = `translate(${(540 - x[1] - 180) * k}px,${(790 - x[2]) * k + Math.sin(t * 2 + i * 1.7) * 22 * (1 - k)}px) scale(${1 - k})`; });
+      pose(s.q('.brj'), { ...BASE, s: back((t - 2.8) / .5), rz: (1 - out((t - 2.8) / 1.3)) * 540 });
+    } });
+
+  /* "Clientes en un chat, cuentas en una planilla, y las tareas en tu cabeza." (0 / 1.44 / 3.14) */
+  const planos3 = [['4908', 0], ['4533', 1.65], ['25575', 3.35]];
+  const rot = [['Clientes', 'en un chat.'], ['Cuentas', 'en una planilla.'], ['Y las tareas', 'en tu cabeza.']];
+  escena({ len: 5.0, voz: 1, fondo: 'noche', manchas: false, sfx: [[.1, 'pop'], [.5, 'pop'], [1.65, 'golpe'], [2.1, 'tecla'], [3.35, 'golpe'], [3.7, 'pop'], [3.95, 'pop'], [4.2, 'pop']],
+    html: planos3.map(p => clip(p[0], 90, p[1])).join('')
+      + rot.map((r, i) => `<div class="tit">${tx(r[0], 130, 1300, planos3[i][1] + .2)}${tx(r[1], 110, 1470, planos3[i][1] + .55, 1, .1)}</div>`).join('')
+      + `<div class="tit">${en(.2, 'left', aviso('met', 'Cliente', '¿Me pasás el presupuesto?'), 'left:50px;top:220px;zoom:1.2')}${en(.6, 'right', aviso('hoy', 'Otro cliente', '¿Cómo viene lo mío?'), 'left:170px;top:420px;zoom:1.2')}</div>`
+      + `<div class="tit">${en(1.9, 'pop', `<div class="tarj" style="width:820px;overflow:hidden;font-size:42px;font-weight:700"><div style="background:#1f7a44;color:#fff;padding:24px 36px">cuentas_final_v7.xlsx</div>${[['Ingresos', '¿?'], ['Gastos', '#¡REF!'], ['Ganancia', '#¡VALOR!']].map(f => `<div style="display:flex;justify-content:space-between;padding:26px 36px;border-bottom:2px solid #e4e2ea"><span>${f[0]}</span><span style="color:#d9371b">${f[1]}</span></div>`).join('')}</div>`, 'left:130px;top:380px')}</div>`
+      + `<div class="tit">${['Llamar al proveedor', 'Publicar el video', 'Cobrar la factura', '¿Qué era lo urgente?'].map((x, i) => en(3.55 + i * .22, 'pop', `<div class="pill" style="background:#fff;color:#15131f;font-size:46px;padding:22px 42px;transform:rotate(${[-5, 4, -3, 5][i]}deg)">${x}</div>`, `left:${[70, 470, 130, 380][i]}px;top:${[260, 430, 610, 790][i]}px`)).join('')}</div>`,
+    mover: (s, t) => { planos(s, t); s.qa('.tit').forEach((e, i) => { const j = i % 3, x = t - planos3[j][1]; e.style.display = x >= 0 && (j === 2 || t < planos3[j + 1][1]) ? 'block' : 'none'; }); } });
+
+  /* "Con Rumbo, tu marca se maneja desde un solo lugar." */
+  giro();
+  escena({ len: 4.1, voz: 2, fondo: 'marca', tr: 'circulo', sfx: [[.1, 'impacto'], [.6, 'magia'], [1.5, 'barrido']],
+    html: tx('Con Rumbo, tu marca', 84, 180, .25, [], .1) + tx('en un solo', 170, 320, 1.5, [], .12) + tx('LUGAR.', 250, 500, 2.0)
+      + `<div class="a compu" style="left:60px;top:880px;width:960px"><div style="background:#0c0c0e;border-radius:34px 34px 8px 8px;padding:20px"><img src="img/pc_kpis.png" style="display:block;width:100%;border-radius:10px"></div><div style="height:34px;margin:0 -30px;background:linear-gradient(#d9d9de,#77777e);border-radius:4px 4px 30px 30px"></div></div>`
+      + tel(['finanzas'], 'cel'),
+    mover: (s, t) => {
+      pose(s.q('.compu'), kf(t, [[0, { y: 1200, rx: 40 }], [.9, { y: 0, ry: 14, rx: 6 }], [4.1, { y: -20, ry: -6, rx: 2, s: 1.04 }]]));
+      pose(s.q('.cel'), kf(t, [[.5, { x: 800, y: 700, s: .48, rz: 25 }], [1.4, { x: 270, y: 620, s: .52, ry: -18, rz: 4 }], [4.1, { x: 260, y: 590, s: .54, ry: -8, rz: 2 }]]));
+    } });
+
+  /* "Definís objetivos, los bajás a proyectos, y ves cuánto avanzás." (0 / 1.3 / 2.6) */
+  escena({ len: 4.6, voz: 3, tr: 'ola', sfx: [[.3, 'pop'], [1.55, 'barrido'], [2.85, 'barrido'], [3.5, 'ding']],
+    html: titulo('Definís', 'objetivos.', 0) + titulo('Los bajás a', 'proyectos.', 1.55) + titulo('Y ves cuánto', 'avanzás.', 2.85) + ventana('pc_okr') + ventana('pc_kanban') + ventana('pc_gantt'),
+    mover: (s, t) => relevo(s, t, [0, 1.55, 2.85], [
+      [[0, 1500, 700, 1600], [1.3, 1910, 620, 940]],
+      [[0, 1250, 700, 1500], [1.1, 870, 760, 920]],
+      [[0, 1500, 640, 1800], [1.5, 1150, 620, 1150]]]) });
+
+  /* de la visión a la tarea de hoy */
+  const C = [['met', 'Visión', 'Un estudio rentable'], ['pla', 'Objetivo', 'Facturación mensual estable'], ['libro', 'Proyecto', 'Rediseño de tienda online'], ['ok', 'Hoy', 'Diseñar el checkout']];
+  escena({ len: 3.2, tr: 'sube', sfx: C.map((_, i) => [.5 + i * .4, 'ding']),
+    html: tx('De la visión', 120, 170, .1) + tx('a tu tarea de hoy.', 100, 320, .45, 1, .1)
+      + C.map((x, i) => (i ? `<div class="a lz" style="left:${170 + i * 60 - 30}px;top:${560 + i * 290 - 100}px;width:10px;height:0;border-radius:8px;background:#ff2f80"></div>` : '')
+        + en(.5 + i * .4, 'right', `<div class="tarj aviso" style="width:820px;position:relative">${ico(x[0])}<div><small>${x[1]}</small>${x[2]}</div></div>`, `left:${80 + i * 60}px;top:${560 + i * 290}px`)).join(''),
+    mover: (s, t) => s.qa('.lz').forEach((e, i) => e.style.height = out((t - .7 - i * .4) / .3) * 140 + 'px') });
+
+  /* "Seguís a tus clientes, planificás tu contenido, y sabés cuánto te deja cada trabajo." (0 / 1.5 / 3.1) */
+  escena({ len: 6.2, voz: 4, fondo: 'claro', tr: 'giro', sfx: [[.3, 'pop'], [1.75, 'barrido'], [3.35, 'barrido'], [4.3, 'moneda'], [4.55, 'moneda']],
+    html: titulo('Seguís a tus', 'clientes.', 0) + titulo('Planificás tu', 'contenido.', 1.75) + titulo('Sabés cuánto', 'te deja.', 3.35) + ventana('pc_crm') + ventana('pc_contenido') + ventana('pc_finanzas'),
+    mover: (s, t) => relevo(s, t, [0, 1.75, 3.35], [
+      [[0, 1600, 650, 1600], [1.4, 1920, 650, 1020]],
+      [[0, 1250, 900, 1500], [1.3, 860, 1100, 920]],
+      [[0, 1500, 760, 1800], [1.0, 1400, 700, 1500], [2.3, 2120, 640, 640]]]) });
+
+  cifra(1.6, 'violeta', '#%', 'margen neto', 'con los datos de ejemplo', 95);
+
+  /* "Y sí, como en un juego: cada avance se nota." */
+  mapa(3.4, 5, ['Y sí, como en un juego:', 'cada avance se nota.'], 1);
+
+  escena({ len: 2.4, tr: 'sube', sfx: [[.2, 'pop'], [.9, 'pop']],
+    html: tx('En tu compu', 130, 170, .1) + tx('y en tu celu.', 130, 320, .5, 1, .1) + abanico('estrategia', 'proyectos', 'finanzas'),
+    mover: (s, t) => moverAbanico(s, t, 320) });
+
+  /* "Tomate en serio tu proyecto. Descargá Rumbo gratis." (la segunda frase cae sobre el cierre) */
+  escena({ len: 2.2, voz: 6, fondo: 'noche', tr: 'ola', sfx: [[.1, 'golpe']],
+    html: tx('Tomate', 240, 640, .25) + tx('en serio', 240, 900, .55, 1) + tx('tu proyecto.', 140, 1190, .95, [], .15),
+    mover: (s, t) => s.qa('.linea').forEach((l, i) => l.style.transform = `scale(${1 + t * .03})`) });
+  cierre('Tu marca, con rumbo.', [2, 3], 'Gratis para empezar · versión completa con suscripción');
+}
+
 /* ---- armado y tiempo ---- */
 async function armar() {
   ALDO = await (await fetch('img/aldo.svg')).text();
@@ -360,7 +460,7 @@ async function armar() {
   const svgs = [...tmp.querySelectorAll('svg')];
   if (svgs.length > 1) { const d = document.createElement('div'); d.append(svgs[0]); document.body.append(d); ALDO = svgs[svgs.length - 1].outerHTML; }
   await Promise.all([500, 700, 800].map(w => document.fonts.load(`${w} 40px PJS`)));
-  ({ 1: video1, 2: video2, 3: video3 }[V])();
+  ({ 1: video1, 2: video2, 3: video3, 4: video4 }[V])();
   await Promise.all([...document.images].filter(i => i.getAttribute('src')).map(i => i.decode().catch(() => {})));
   /* ninguna línea se sale del cuadro */
   for (const s of ESC) { s.d.style.display = 'block'; for (let p = s.d.querySelector('.imp'); p; p = null) p.style.display = 'block';

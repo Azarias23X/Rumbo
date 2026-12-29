@@ -5,7 +5,7 @@ AQUI = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(sys.argv[
 shutil.copy(AQUI + '/motor.html', W + '/motor.html'); shutil.copytree(AQUI + '/fuentes', W + '/fuentes', dirs_exist_ok=True)
 # duración de cada frase narrada (voz/V_N.wav, ver voz.py)
 durs = {}
-for v in (1, 2, 3):
+for v in (1, 2, 3, 4):
     n = 0
     while os.path.exists(f'{W}/voz/{v}_{n}.wav'):
         durs.setdefault(v, []).append(sf.info(f'{W}/voz/{v}_{n}.wav').duration); n += 1
@@ -55,7 +55,8 @@ def musica(v, dur, giro):
     desde = giro
     bpm, acordes = {1: (116, [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]),
                            2: (122, [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]]),
-                           3: (108, [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]])}[v]
+                           3: (108, [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]]),
+                           4: (104, [[50, 53, 57], [46, 50, 53], [53, 57, 60], [48, 52, 55]])}[v]
     beat = 60 / bpm; n = int((dur + 1) * R); o = np.zeros(n)
     def pon(x, t, g=1.0):
         a = int(t * R)
