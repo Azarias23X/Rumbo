@@ -13,13 +13,17 @@ const srv = http.createServer((q, r) => {
   const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 720, height: 1280 } });
   p.on('pageerror', e => console.log(e.message));
   await p.goto('http://localhost:8793/');
-  await p.evaluate(([t, s]) => load(t, s), [T, ['pan', 'okr', 'form0', 'form1', 'form2', 'check']]);
+  const shots = ['pan', 'okr', 'check', ...Array.from({ length: 21 }, (_, i) => 'ty' + i), ...Array.from({ length: 11 }, (_, i) => 'kr' + i)];
+  await p.evaluate(([t, s]) => load(t, s), [T, shots]);
+  // los efectos de sonido salen de la misma línea de tiempo que la animación
+  fs.writeFileSync(path.join(W, 'eventos.json'), JSON.stringify(await p.evaluate(() => events())));
+  if (!stills.length) require('child_process').execFileSync(process.env.PY || 'python3', ['-I', path.join(__dirname, 'mezcla.py'), W], { stdio: 'inherit' });
   const at = async t => { await p.evaluate(t => frame(t), t); await p.evaluate(() => document.querySelector('#shot').decode().catch(() => {})); };
   if (stills.length) {
     for (const s of stills) { await at(+s); await p.screenshot({ path: path.join(W, `q${s}.png`) }); }
   } else {
-    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(T.fps), '-i', '-', '-i', path.join(W, 'voz.wav'),
-      '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '80k', '-movflags', '+faststart', '-shortest', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
+    const ff = spawn('ffmpeg', ['-y', '-v', 'error', '-f', 'image2pipe', '-framerate', String(T.fps), '-i', '-', '-i', path.join(W, 'mezcla.wav'),
+      '-c:v', 'libx264', '-preset', 'slow', '-crf', '24', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '112k', '-movflags', '+faststart', '-shortest', OUT], { stdio: ['pipe', 'inherit', 'inherit'] });
     const n = Math.ceil(T.dur * T.fps);
     for (let i = 0; i < n; i++) { await at(i / T.fps); if (!ff.stdin.write(await p.screenshot({ type: 'jpeg', quality: 92 }))) await new Promise(r => ff.stdin.once('drain', r)); }
     ff.stdin.end(); await new Promise(r => ff.on('close', r)); console.log('listo', n, 'cuadros');

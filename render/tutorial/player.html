@@ -22,55 +22,138 @@ body{width:720px;height:1280px;overflow:hidden;font-family:'Plus Jakarta Sans',I
 #aldo img{position:absolute;inset:0;width:100%;height:100%}
 #cap{position:absolute;left:186px;right:22px;bottom:34px;min-height:176px;display:flex;align-items:center;background:#fffdf6;color:#2b1d12;border:5px solid #6b4115;border-radius:28px;padding:18px 24px;font-size:29px;font-weight:700;line-height:1.3;box-shadow:0 14px 34px #0007}
 #cred{position:absolute;right:30px;bottom:6px;font-size:14px;opacity:.75}
+#phone{transform-style:flat}
+#bg{position:absolute;inset:0;overflow:hidden}#bg i{position:absolute;border-radius:50%;background:#fff;opacity:.09}
+#ring{animation:none}#cursor{position:absolute;width:56px;height:56px;margin:-6px 0 0 -18px;z-index:3}
+#flash{position:absolute;inset:0;background:linear-gradient(110deg,transparent 30%,#ffe9a8 50%,transparent 70%);pointer-events:none;z-index:8}
+#aldo{transform-origin:50% 100%;z-index:4}#cap{z-index:5}#cap em{font-style:normal;opacity:.28}
+#chip{position:absolute;left:40px;top:1000px;background:#6b4115;color:#ffe29a;font-weight:800;font-size:20px;border-radius:30px;padding:5px 18px;z-index:6}
+.conf{position:absolute;width:12px;height:20px;border-radius:3px;z-index:7}
 </style></head><body>
+<div id="bg"></div>
 <div id="top"><span id="tit"></span><small>Tutorial Rumbo</small></div><div id="prog"><i></i></div>
-<div id="phone"><div id="scr"><div id="world"><img id="shot"><div id="ring"></div><div id="tap"></div></div></div></div>
-<div id="card"></div>
-<div id="aldo"></div><div id="cap"><span></span></div><div id="cred"></div>
+<div id="phone"><div id="scr"><div id="world"><img id="shot"><div id="ring"></div><div id="tap"></div>
+<svg id="cursor" viewBox="0 0 24 24"><path d="M9 2a2 2 0 0 1 2 2v7l6 1.3c1.3.3 2.2 1.5 2 2.8l-.9 5.4A2 2 0 0 1 16 22H10a2 2 0 0 1-1.6-.8L4 15.5c-.7-1 .5-2.3 1.6-1.6L7 15V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#2b1d12" stroke-width="1.4"/></svg>
+</div></div></div>
+<div id="card"></div><div id="aldo"></div><div id="chip">ALDO</div><div id="cap"><span></span></div><div id="flash"></div><div id="fx"></div><div id="cred"></div>
 <script>
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,p)=>a+(b-a)*p;
-let T, K=480/390;                       // pantalla: 390 px lógicos → 480 en el video
-const imgs={};
+const back=v=>{v=clamp(v);const c=1.9;return 1+(c+1)*(v-1)**3+c*(v-1)**2};     // rebote suave
+let T, K=480/390; const imgs={};
 window.load=async(t,shots)=>{T=t;$('#tit').textContent=t.titulo;
-  for(const n of shots){const i=new Image();i.src='/cap/'+n+'.png';await i.decode();imgs[n]=i}
-  $('#aldo').innerHTML=['capa','body','brows','eyes','eyesc','smile','open','hat_base'].map(l=>`<img data-l="${l}" src="/mapa/aldo_${l}.webp">`).join('');
-  await Promise.all([...document.querySelectorAll('#aldo img')].map(i=>i.decode()))};
-// cada escena: tarjeta (texto grande) o pantalla (captura, encuadre, resaltado y toque)
-const S={
- intro:(f,p)=>card(`<div class="mid">Módulo</div><div class="big">Estrategia<br>y OKRs</div><div class="mid">Cómo pasar de «quiero» a «lo estoy logrando»</div>`,p),
- sigla:(f,p)=>card(`<div class="big">¿Qué es un OKR?</div>
-   <div class="box letra" style="${app(f>=1)}"><span>O</span><div>Objetivo<br><small>A dónde querés llegar</small></div></div>
-   <div class="box letra" style="${app(f>=2)}"><span>KR</span><div>Resultados clave<br><small>Los números que lo demuestran</small></div></div>`,p),
- ejemplo:(f,p)=>card(`<div class="big">Un ejemplo</div>
-   <div class="box"><b>Objetivo</b>Ponerme en forma</div>
-   <div class="box" style="${app(f>=1)}"><b>Resultado clave 1</b>Correr 5 km sin parar<div class="barra"><i style="width:${f>=1?mix(0,60,ease(p*2-.6)):0}%"></i></div></div>
-   <div class="box" style="${app(f>=2)}"><b>Resultado clave 2</b>Entrenar 3 veces por semana<div class="barra"><i style="width:${f>=2?mix(0,66,ease(p*3-1.6)):0}%"></i></div></div>`,p),
- indice:(f,p,q)=>f<1?screen('pan',0,0,1,[14,161,362,357]):f<2?screen('pan',mix(0,330,ease(q*2)),0,1,[14,532,362,308]):screen('pan',mix(330,770,ease(q*2)),0,1,[14,963,362,405]),
- lista:(f,p,q)=>f<1?screen('okr',0,0,1,[107,71,80,30],q>.35?[147,86]:null):screen('okr',mix(0,130,ease(q*2)),0,1,[14,217,362,494]),
- crear:(f,p,q)=>f<1?screen('okr',0,0,1,[292,114,62,30],q>.45?[323,129]:null):f<2?screen(q<.3?'form0':'form1',0,0,1,[20,194,350,124]):screen('form2',0,0,1,q<.72?[20,495,350,176]:[280,724,100,36],q>.82?[330,742]:null),
- checkin:(f,p,q)=>f<1?(q<.45?screen('okr',130,0,1,[31,470,328,30],q>.25?[195,485]:null):screen('check',0,0,1,[20,570,350,44])):screen('okr',mix(300,520,ease(q)),0,1,[31,880,328,126]),
- cierre:(f,p)=>card(`<div class="big">Pocos objetivos,<br>bien claros</div><div class="box"><b>Recordá</b>Objetivo: a dónde vas.<br>Resultados clave: cómo sabés que llegás.</div><div class="mid" style="${app(f>=1)}">¡Nos vemos en el próximo!</div>`,p)
+  await Promise.all(shots.map(async n=>{const i=new Image();i.src='/cap/'+n+'.png';await i.decode();imgs[n]=i}));
+  $('#aldo').innerHTML=['capa','body','brows','browsi','eyes','eyesc','smile','smirk','open','hat_base'].map(l=>`<img data-l="${l}" src="/mapa/aldo_${l}.webp">`).join('');
+  await Promise.all([...document.querySelectorAll('#aldo img')].map(i=>i.decode()));
+  $('#bg').innerHTML=Array.from({length:14},(_,i)=>`<i style="width:${18+(i*37)%70}px;height:${18+(i*37)%70}px;left:${(i*173)%700}px"></i>`).join('')};
+/* ---- línea de tiempo: cada frase tiene su momento ---- */
+const scene=id=>T.escenas.find(e=>e.id===id), F=(id,i)=>scene(id).frases[i];
+const at=(id,i,q=0)=>{const e=scene(id),x=e.frases[i],n=e.frases[i+1];return x.t0+q*((n?n.t0:e.t1)-x.t0)};
+const span=(id,i)=>at(id,i,1)-at(id,i);
+/* ---- tarjetas ---- */
+let now=0;
+const pop=(t0,dx=0,dy=50)=>{const p=back((now-t0)/.45),o=clamp((now-t0)/.18);return `opacity:${o};transform:translate(${dx*(1-p)}px,${dy*(1-p)}px) scale(${mix(.8,1,p)})`};
+const words=(txt,t0,paso=.09)=>txt.split(' ').map((w,i)=>`<span style="display:inline-block;${pop(t0+i*paso)}">${w}</span>`).join(' ');
+const barra=(t0,to)=>`<div class="barra"><i style="width:${to*ease((now-t0)/.9)}%"></i></div>`;
+const CARD={
+ intro:()=>`<div class="mid" style="${pop(.1)}">Módulo</div><div class="big" style="font-size:78px">${words('Estrategia y OKRs',.3,.14)}</div>
+   <div class="mid" style="${pop(at('intro',1,.2))}">Cómo pasar de «quiero» a «lo estoy logrando»</div>`,
+ sigla:()=>`<div class="big">${words('¿Qué es un OKR?',at('sigla',0))}</div>
+   <div class="box letra" style="${pop(at('sigla',1),-500,0)}"><span>O</span><div>Objetivo<br><small>El destino</small></div></div>
+   <div class="box letra" style="${pop(at('sigla',2),500,0)}"><span>KR</span><div>Resultados clave<br><small>Los mojones que dicen cuánto falta</small></div></div>`,
+ ejemplo:()=>`<div class="big">${words('Un ejemplo',at('ejemplo',0))}</div>
+   <div class="box" style="${pop(at('ejemplo',0,.25))}"><b>Objetivo</b>Ponerme en forma</div>
+   <div class="box" style="${pop(at('ejemplo',1),500,0)}"><b>Resultado clave 1</b>Correr 5 km sin parar${barra(at('ejemplo',1,.3),60)}</div>
+   <div class="box" style="${pop(at('ejemplo',2),-500,0)}"><b>Resultado clave 2</b>Entrenar 3 veces por semana${barra(at('ejemplo',2,.3),66)}</div>
+   <div class="mid" style="${pop(at('ejemplo',3))}">📏 Si no se mide, no cuenta</div>`,
+ cierre:()=>`<div class="big">${words('Pocos objetivos, bien claros',at('cierre',0,.2))}</div>
+   <div class="box" style="${pop(at('cierre',0,.55))}"><b>Recordá</b>🎯 Objetivo: a dónde vas.<br>📏 Resultados clave: cómo sabés que llegás.</div>
+   <div class="mid" style="${pop(at('cierre',1))}">¡Nos vemos en el próximo tramo!</div>`
 };
-const app=v=>`opacity:${v?1:0};transform:translateY(${v?0:30}px);transition:none`;
-function card(h){$('#phone').style.display='none';const c=$('#card');c.style.display='flex';c.innerHTML=h}
-function screen(n,y,x,z,ring,tap){$('#card').style.display='none';$('#phone').style.display='block';
-  const im=$('#shot');if(im.dataset.n!==n){im.dataset.n=n;im.src=imgs[n].src}
-  $('#world').style.transform=`scale(${K*z}) translate(${-x}px,${-y}px)`;
-  const r=$('#ring');r.style.display=ring?'block':'none';if(ring)Object.assign(r.style,{left:ring[0]-4+'px',top:ring[1]-4+'px',width:ring[2]+8+'px',height:ring[3]+8+'px'});
-  const t=$('#tap');t.style.display=tap?'block':'none';if(tap){t.style.left=tap[0]+'px';t.style.top=tap[1]+'px';t.style.transform=`scale(${1+.25*Math.sin(window.now*9)})`}}
-window.frame=t=>{window.now=t;
-  const e=T.escenas.find(s=>t<s.t1)||T.escenas.at(-1);
-  let f=0;e.frases.forEach((x,i)=>{if(t>=x.t0-.1)f=i});
-  const x=e.frases[f],next=e.frases[f+1],p=clamp((t-e.t0)/(e.t1-e.t0)),q=clamp((t-x.t0)/((next?next.t0:e.t1)-x.t0));
-  S[e.id](f,p,q);
-  const c=$('#card');if(c.style.display!=='none'){const a=ease((t-e.t0)/.35);c.style.opacity=a;c.style.transform=`translateY(${(1-a)*24}px)`}
-  else $('#phone').style.transform=`translateY(${(1-ease((t-e.t0)/.35))*20}px)`;
-  $('#cap span').textContent=x.txt;
+/* ---- pantallas: una toma por frase (imagen, qué resaltar, dónde tocar) ---- */
+function toma(id,i,q){
+  if(id==='indice')return [{img:'pan',box:[14,161,362,357]},{img:'pan',box:[14,532,362,308]},{img:'pan',box:[14,963,362,405]}][i];
+  if(id==='lista')return i===0?{img:'okr',box:[107,71,80,30],tap:[147,86],tq:.3}:{img:'okr',box:[14,217,362,494]};
+  if(id==='crear'){
+    if(i===0)return {img:'okr',box:[292,114,62,30],tap:[323,129],tq:.55};
+    if(i===1){const n=Math.round(clamp((q-.08)/.75)*20);return {img:'ty'+n,box:n<=10?[20,194,350,37]:[20,263,350,55],type:n}}
+    const n=Math.round(clamp((q-.05)/.6)*10);return q<.74?{img:'kr'+n,box:[20,495,350,176],type:n}:{img:'kr10',box:[280,724,100,36],tap:[330,742],tq:.84}}
+  if(id==='checkin'){
+    if(i===0)return q<.42?{img:'okr',box:[31,470,328,30],tap:[195,485],tq:.28}:{img:'check',box:[20,570,350,44]};
+    return {img:'okr',box:[31,880,328,126]}}
+}
+const camara=(k)=>{const H=imgs[k.img].height/3,[x,y,w,h]=k.box,z=clamp(Math.min(372/(w+14),560/(h+40)),1,1.55);
+  const vw=390/z,vh=715/z;return{z,x:clamp(x+w/2-vw/2,0,390-vw),y:clamp(y+h/2-vh*.45,0,Math.max(0,H-vh))}};
+function pantalla(e,f,q){
+  const k=toma(e.id,f,q),c=camara(k);
+  let prev=f>0?toma(e.id,f-1,1):null; const p=ease((now-at(e.id,f))/.7);
+  let cam=c,box=k.box;
+  if(prev){const a=camara(prev),same=imgs[prev.img].height===imgs[k.img].height;
+    if(same){cam={z:mix(a.z,c.z,p),x:mix(a.x,c.x,p),y:mix(a.y,c.y,p)};box=k.box.map((v,i)=>mix(prev.box[i],v,p))}}
+  // cambio dentro de la misma frase (p. ej. del botón a la ventana que abre)
+  if(e.id==='checkin'&&f===0&&q>=.42){const a=camara(toma(e.id,0,0)),p2=ease((q-.42)/.2);cam={z:mix(a.z,c.z,p2),x:mix(a.x,c.x,p2),y:mix(a.y,c.y,p2)}}
+  const vivo=1+.025*clamp((now-at(e.id,f))/span(e.id,f));              // la cámara nunca queda quieta
+  const z=cam.z*vivo;
+  const im=$('#shot');if(im.dataset.n!==k.img){im.dataset.n=k.img;im.src=imgs[k.img].src}
+  $('#world').style.transform=`scale(${K*z}) translate(${-Math.min(cam.x,390-390/z)}px,${-cam.y}px)`;
+  const r=$('#ring'),g=1+Math.sin(now*6)*.5;
+  Object.assign(r.style,{left:box[0]-4+'px',top:box[1]-4+'px',width:box[2]+8+'px',height:box[3]+8+'px',boxShadow:`0 0 0 ${4+g*4}px #ff2e8840,0 0 30px #ff2e8866`});
+  const t=$('#tap'),cur=$('#cursor');
+  if(k.tap){const tt=at(e.id,f,k.tq),m=ease((now-tt+.8)/.75),post=now-tt;
+    const cx=mix(k.tap[0]+120,k.tap[0],m),cy=mix(k.tap[1]+190,k.tap[1],m);
+    cur.style.display='block';cur.style.left=cx+'px';cur.style.top=cy+'px';cur.style.transform=`scale(${post>0&&post<.18?.8:1})`;
+    t.style.display=post>0&&post<.6?'block':'none';t.style.left=k.tap[0]+'px';t.style.top=k.tap[1]+'px';
+    t.style.transform=`scale(${.4+post*3})`;t.style.opacity=1-post/.6}
+  else{cur.style.display='none';t.style.display='none'}
+}
+/* ---- efectos de sonido ---- */
+window.events=()=>{const L=[],add=(t,k)=>L.push([+t.toFixed(3),k]);
+  T.escenas.forEach((e,i)=>{if(i)add(e.t0-.22,'whoosh')});
+  add(.3,'pop');add(.55,'pop');add(.75,'ding');
+  add(at('sigla',1),'pop');add(at('sigla',2),'pop');
+  add(at('ejemplo',0,.25),'pop');[1,2].forEach(i=>{add(at('ejemplo',i),'pop');add(at('ejemplo',i,.3),'sube')});add(at('ejemplo',3),'ding');
+  [1,2].forEach(i=>add(at('indice',i),'whoosh'));
+  [['lista',0,.3],['crear',0,.55],['crear',2,.84],['checkin',0,.28]].forEach(([s,i,q])=>add(at(s,i,q),'click'));
+  for(let n=1;n<=20;n++)add(at('crear',1,.08+.75*(n-.5)/20),'tecla');
+  for(let n=1;n<=10;n++)add(at('crear',2,.05+.6*(n-.5)/10),'tecla');
+  add(at('crear',2,.88),'ding');add(at('cierre',0,.55),'pop');add(at('cierre',1),'logro');
+  return L};
+/* ---- un cuadro ---- */
+window.frame=t=>{now=t;
+  let i=T.escenas.findIndex(s=>t<s.t1);if(i<0)i=T.escenas.length-1;const e=T.escenas[i];
+  let f=0;e.frases.forEach((x,j)=>{if(t>=x.t0-.12)f=j});
+  const x=e.frases[f],q=clamp((t-at(e.id,f))/span(e.id,f));
+  const esCard=!!CARD[e.id],entra=back((t-e.t0)/.55),sale=i<T.escenas.length-1?ease((t-(e.t1-.22))/.22):0,prevCard=i>0&&!!CARD[T.escenas[i-1].id];
+  const card=$('#card'),ph=$('#phone');
+  card.style.display=esCard?'flex':'none';ph.style.display=esCard?'none':'block';
+  if(esCard){card.innerHTML=CARD[e.id]();card.style.transform=`translateX(${-sale*760}px)`;card.style.opacity=1-sale*.4}
+  else{pantalla(e,f,q);
+    const giro=prevCard?(1-entra):0,flota=Math.sin(t*1.3)*5;
+    ph.style.transform=`perspective(1400px) translate(${-sale*760}px,${giro*700+flota}px) rotateY(${giro*-22+Math.sin(t*.7)*1.6}deg) rotateZ(${giro*6}deg)`}
+  // destello entre escenas
+  const d=Math.abs(t-e.t0)<.22&&i?1-Math.abs(t-e.t0)/.22:(sale>0?sale:0);
+  $('#flash').style.opacity=d*.55;$('#flash').style.transform=`translateX(${(t-e.t0>0&&t-e.t0<.3?(t-e.t0)/.3:sale-1)*500}px)`;
+  [...$('#bg').children].forEach((b,j)=>{const v=18+(j*13)%40;b.style.transform=`translate(${Math.sin(t*.5+j)*26}px,${1400-((t*v+j*117)%1500)}px)`});
+  // subtítulo: las palabras se encienden mientras las dice
+  const ws=x.txt.split(' '),tot=x.txt.length,p=clamp((t-x.t0)/((x.t1-x.t0)*.93));let acc=0;
+  $('#cap span').innerHTML=ws.map(w=>{const on=acc/tot<=p;acc+=w.length+1;return on?w:`<em>${w}</em>`}).join(' ');
+  $('#cap').style.transform=`scale(${mix(.94,1,back((t-x.t0+.1)/.3))})`;
   $('#prog i').style.width=(t/T.dur*100)+'%';
-  const habla=t>=x.t0&&t<x.t1&&T.boca[Math.floor(t*T.fps)]&&Math.floor(t*8)%2===0,cierra=(t%3.6)>3.45;
-  const ver={capa:1,body:1,brows:1,eyes:!cierra,eyesc:cierra,smile:!habla,open:habla,hat_base:1};
-  document.querySelectorAll('#aldo img').forEach(i=>i.style.display=ver[i.dataset.l]?'block':'none');
-  $('#aldo').style.transform=`translateY(${Math.sin(t*2.2)*4}px)`;
-  $('#cred').textContent=t>T.dur-4?'Voz sintética: Piper es_AR «daniela» (datos OpenSLR 61, CC BY-SA 4.0)':'';
+  // Aldo: grande en las tarjetas, al costado cuando se muestra la app; habla, parpadea y gesticula
+  const boca=T.boca[Math.floor(t*T.fps)]&&Math.floor(t*9)%2===0&&t<x.t1,cierra=(t%3.4)>3.27,sabio=e.id==='ejemplo'&&f===3||e.id==='cierre';
+  const ver={capa:1,body:1,brows:!sabio,browsi:sabio,eyes:!cierra,eyesc:cierra,smile:!boca&&!sabio,smirk:!boca&&sabio,open:boca,hat_base:1};
+  document.querySelectorAll('#aldo img').forEach(a=>a.style.display=ver[a.dataset.l]?'block':'none');
+  const salto=Math.max(0,Math.sin(clamp((t-x.t0)/.4)*Math.PI))*14,llega=back((t-.15)/.6);
+  // en intro, sigla y cierre pasa al centro, en grande
+  const GR=['intro','sigla','cierre'],esG=j=>j>=0&&j<T.escenas.length&&GR.includes(T.escenas[j].id)?1:0;
+  const g=i?mix(esG(i-1),esG(i),ease((t-e.t0)/.45)):esG(i);
+  const al=$('#aldo');Object.assign(al.style,{left:mix(0,185,g)+'px',bottom:mix(6,232,g)+'px',width:mix(200,350,g)+'px',height:mix(250,437,g)+'px'});
+  al.style.transform=`translate(${mix(-420,0,llega)}px,${-salto*(1+g)}px) rotate(${Math.sin(t*2.4)*1.6+(boca?.8:0)}deg) scale(${1+Math.sin(t*2.2)*.008})`;
+  $('#cap').style.left=mix(186,24,g)+'px';
+  card.style.height=(GR.includes(e.id)?600:850)+'px';
+  $('#chip').style.opacity=0;
+  // festejo al final
+  const c0=scene('cierre').frases[1].t0,fx=$('#fx');
+  fx.innerHTML=t<c0?'':Array.from({length:70},(_,j)=>{const a=(j*137.5)%360,v=260+(j*53)%420,d=t-c0;return `<b class="conf" style="left:${360+Math.cos(a)*v*d}px;top:${560+Math.sin(a)*v*d+420*d*d}px;background:${['#ffd45e','#ff6a3d','#4ade80','#60a5fa','#f472b6'][j%5]};transform:rotate(${d*400+a}deg)"></b>`}).join('');
+  $('#cred').textContent=t>T.dur-3.5?(T.credito||''):'';
 };
 </script></body></html>

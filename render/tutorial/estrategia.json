@@ -1,32 +1,35 @@
 {
  "titulo": "Estrategia y OKRs",
+ "estilo": "Sos Aldo, un aventurero veterano y mentor. Voz masculina, grave, cálida y segura, con acento rioplatense. Hablás con calma y convicción, como alguien que ya recorrió el camino y sabe de lo que habla. Nada de tono de locutor ni de publicidad: conversás con una persona, con pausas naturales y énfasis en lo importante.",
  "escenas": [
-  {"id": "intro", "frases": [["¡Hola! En un minuto te muestro para qué sirve Estrategia y OKRs."]]},
+  {"id": "intro", "frases": [
+    ["Muchos tienen metas. Pocos saben si se están acercando."],
+    ["Soy Aldo, y hoy te enseño a medirlo."]]},
   {"id": "sigla", "frases": [
-    ["OKR significa Objetivos y Resultados Clave.", "O ka erre significa Objetivos y Resultados Clave."],
-    ["El objetivo es a dónde querés llegar."],
-    ["Los resultados clave son los números que te dicen si estás llegando."]]},
+    ["Se llama OKR: Objetivos y Resultados Clave.", "Se llama o ka erre: Objetivos y Resultados Clave."],
+    ["El objetivo es el destino."],
+    ["Los resultados clave son los mojones que te dicen cuánto falta."]]},
   {"id": "ejemplo", "frases": [
-    ["Por ejemplo. Objetivo: ponerme en forma."],
-    ["Resultados clave: correr 5 km sin parar,", "Resultados clave: correr cinco kilómetros sin parar,"],
-    ["y entrenar 3 veces por semana.", "y entrenar tres veces por semana."],
-    ["Si no se puede medir, no es un resultado clave."]]},
+    ["Mirá. «Ponerme en forma» es un lindo deseo."],
+    ["Pero «correr 5 km sin parar»... eso se puede medir.", "Pero correr cinco kilómetros sin parar... eso se puede medir."],
+    ["Y «entrenar 3 veces por semana», también.", "Y entrenar tres veces por semana, también."],
+    ["Si no lo podés medir, no es un resultado clave."]]},
   {"id": "indice", "frases": [
-    ["En Panorama tenés tu Índice Rumbo: de 0 a 100, cómo venís en general.", "En Panorama tenés tu Índice Rumbo: de cero a cien, cómo venís en general."],
-    ["El tablero muestra qué está fuerte y qué necesita atención."],
-    ["Y más abajo, la app te cuenta qué está pasando."]]},
+    ["En Panorama está tu Índice Rumbo: de 0 a 100, cómo venís en todo.", "En Panorama está tu Índice Rumbo: de cero a cien, cómo venís en todo."],
+    ["El tablero no miente: ahí ves qué está firme y qué flaquea."],
+    ["Y más abajo, la app te dice dónde poner el ojo."]]},
   {"id": "lista", "frases": [
-    ["En la pestaña OKRs están tus objetivos."],
-    ["Cada uno muestra su avance, y te avisa si viene atrasado."]]},
+    ["En OKRs tenés tus objetivos.", "En o ka erres tenés tus objetivos."],
+    ["Cada uno con su avance. Si te estás atrasando, te avisa a tiempo."]]},
   {"id": "crear", "frases": [
-    ["Para crear uno, tocá «+ OKR».", "Para crear uno, tocá más o ka erre."],
-    ["Escribí el objetivo y por qué te importa."],
-    ["Después agregá un resultado clave, con su meta y su unidad. Y guardá."]]},
+    ["Vamos a crear uno. Tocá «+ OKR».", "Vamos a crear uno. Tocá más o ka erre."],
+    ["Escribí el objetivo, y por qué te importa. No te saltees el porqué."],
+    ["Después, un resultado clave, con su meta y su unidad. Y guardá."]]},
   {"id": "checkin", "frases": [
-    ["Cada semana, tocá «Check-in» y anotá cuánto avanzaste.", "Cada semana, tocá chec in y anotá cuánto avanzaste."],
-    ["Algunos se actualizan solos, si los conectás con un proyecto."]]},
+    ["Una vez por semana, hacé el check-in: anotá cuánto avanzaste.", "Una vez por semana, hacé el chec in: anotá cuánto avanzaste."],
+    ["Y los que conectes a un proyecto, avanzan solos."]]},
   {"id": "cierre", "frases": [
-    ["Un consejo: pocos objetivos y bien claros. Con 2 o 3 alcanza.", "Un consejo: pocos objetivos y bien claros. Con dos o tres alcanza."],
-    ["¡Nos vemos en el próximo video!"]]}
+    ["Un consejo de viejo caminante: pocos objetivos, y bien claros."],
+    ["Nos vemos en el próximo tramo."]]}
  ]
 }
