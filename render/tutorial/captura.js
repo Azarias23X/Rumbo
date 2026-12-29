@@ -45,6 +45,7 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
       }
       if (v.js) { await p.evaluate(v.js); await p.waitForTimeout(400); await limpiar(); }
       let el = null;
+      if (v.js) await limpiar();
       if (v.marca) { el = (await buscar(v.marca)).asElement(); if (!el) console.log('NO ENCONTRADO (marca)', k, v.marca); }
       if (el) await el.evaluate(x => x.scrollIntoView({ block: x.getBoundingClientRect().height > 600 ? 'start' : 'center' }));
       await p.waitForTimeout(350); await limpiar();

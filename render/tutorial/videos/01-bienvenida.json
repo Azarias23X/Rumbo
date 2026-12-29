@@ -86,6 +86,13 @@
       "fijos": true,
       "marca": "#capFab"
      }
+    },
+    {
+     "d": "Además, deslizando el dedo a los costados pasás de un módulo a otro.",
+     "v": {
+      "ir": "today",
+      "marca": ".hero"
+     }
     }
    ]
   },

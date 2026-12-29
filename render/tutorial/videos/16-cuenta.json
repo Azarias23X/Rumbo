@@ -67,7 +67,8 @@
      "tts": "En Datos y Ajustes podés instalar Rumbo como una app.",
      "v": {
       "ir": "settings",
-      "marca": "t:Instalar Rumbo"
+      "js": "document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='instalar')",
+      "marca": "card:Instalar"
      }
     },
     {
@@ -75,6 +76,7 @@
      "v": {
       "ir": "settings",
       "toca": true,
+      "js": "document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='notif')",
       "marca": "t:Activar notificaciones"
      }
     },
@@ -82,6 +84,7 @@
      "d": "Poné tu nombre, así sé cómo llamarte.",
      "v": {
       "ir": "settings",
+      "js": "document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='perfil')",
       "marca": "card:Tu perfil"
      }
     },
@@ -90,8 +93,41 @@
      "v": {
       "ir": "settings",
       "toca": true,
+      "js": "document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='datos')",
       "marca": "t:Exportar JSON"
      }
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Para tener en cuenta",
+   "frases": [
+    {
+     "d": "Invitá a alguien, y los dos ganan dos semanas completas."
+    },
+    {
+     "d": "Podés pagar por suscripción o una sola vez, con Mercado Pago."
+    },
+    {
+     "d": "Y tu tarjeta, Rumbo nunca la ve."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "🎁 Con tu enlace, 14 días para los dos",
+     "t": "Invitá"
+    },
+    {
+     "en": 1,
+     "d": "💳 Se renueva sola, o pago único",
+     "t": "Tu plan"
+    },
+    {
+     "en": 2,
+     "d": "🔒 Pago en Mercado Pago",
+     "t": "Seguridad"
     }
    ]
   },

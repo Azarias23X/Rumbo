@@ -101,6 +101,12 @@
      "v": {
       "marca": "card:Retrospectiva"
      }
+    },
+    {
+     "d": "Las tareas terminadas quedan acá un tiempo, y vos elegís cuánto.",
+     "v": {
+      "marca": "card:Backlog"
+     }
     }
    ]
   },

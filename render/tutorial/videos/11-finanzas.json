@@ -40,6 +40,13 @@
    "tipo": "app",
    "frases": [
     {
+     "d": "Arriba elegís cómo llevarla: simple, solo lo que entra y sale, o detallada.",
+     "v": {
+      "ir": "finance",
+      "marca": ".fin-modo"
+     }
+    },
+    {
      "d": "El resumen separa tu plata personal de la de tu emprendimiento.",
      "v": {
       "ir": "finance",

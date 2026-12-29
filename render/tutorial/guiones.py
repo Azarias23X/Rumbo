@@ -24,7 +24,8 @@ video('01-bienvenida', 'Bienvenida a Rumbo', 'Tu vida y tus proyectos, en un sol
   app(A('Abajo tenés el menú, con lo que más vas a usar.', '#mobNavInner', ir='today', fijos=True),
       A('En «Más» están todos los módulos.', '.sheet, #modalRoot .grid', clic=['#mobMoreBtn'], fijos=True),
       A('Con el botón «más» de arriba creás una tarea en segundos.', '#quickBtn', tts='Con el botón más de arriba creás una tarea en segundos.', ir='today'),
-      A('Y con el micrófono anotás lo que sea, hablando.', '#capFab', ir='today', fijos=True)),
+      A('Y con el micrófono anotás lo que sea, hablando.', '#capFab', ir='today', fijos=True),
+      A('Además, deslizando el dedo a los costados pasás de un módulo a otro.', '.hero', ir='today')),
   cierre('No hace falta usar todo', '🌱 Empezá por Hoy, tus tareas y un par de hábitos.', 'No hace falta que uses todo de golpe.', 'Empezá de a poco, y el rumbo aparece solo.')],
   [['Módulo', 'Cada sección de la app: Tareas, Hábitos, Finanzas, etc.'], ['XP', 'Puntos de experiencia que ganás al hacer cosas. Suben tu nivel en el Reino.']])
 
@@ -83,7 +84,8 @@ video('06-sprints', 'Sprints y Scrum', 'Trabajar en tramos cortos', [
   app(A('Arriba ves tu sprint, sus fechas y los puntos que cargaste.', 'card:Sprint 12', ir='sprints'),
       A('Si te pasás de tu capacidad, aparece «Sobrecarga».', 'x:Sobrecarga', tts='Si te pasás de tu capacidad, aparece el aviso de sobrecarga.', ir='sprints'),
       A('El «burndown» muestra cuánto trabajo te queda día a día.', 'card:Burndown', tts='El gráfico burndown muestra cuánto trabajo te queda día a día.'),
-      A('Y al final, la retrospectiva: qué salió bien y qué vas a mejorar.', 'card:Retrospectiva')),
+      A('Y al final, la retrospectiva: qué salió bien y qué vas a mejorar.', 'card:Retrospectiva'),
+      A('Las tareas terminadas quedan acá un tiempo, y vos elegís cuánto.', 'card:Backlog')),
   cierre('Prometé menos, cumplí más', '🏁 Cargá solo lo que de verdad podés terminar.', 'Un sprint liviano que se termina vale oro.', '¡Al próximo tramo!')],
   [['Scrum', 'Forma de organizar el trabajo en tramos cortos con revisión al final.'], ['Sprint', 'Tramo de una o dos semanas con un objetivo.'], ['Puntos', 'Medida del esfuerzo de una tarea.'], ['Burndown', 'Gráfico del trabajo que falta.'], ['Retrospectiva', 'Repaso de qué salió bien y qué mejorar.'], ['Backlog', 'Lista de tareas pendientes del tramo.']])
 
@@ -121,7 +123,8 @@ video('10-crm', 'CRM Comercial', 'Que ningún cliente se te pierda', [
 
 video('11-finanzas', 'Finanzas', 'Saber a dónde se va tu plata', [
   portada('¿Fin de mes y no sabés en qué se fue la plata?', 'Vamos a ponerle luz.'),
-  app(A('El resumen separa tu plata personal de la de tu emprendimiento.', '.card', ir='finance'),
+  app(A('Arriba elegís cómo llevarla: simple, solo lo que entra y sale, o detallada.', '.fin-modo', ir='finance'),
+      A('El resumen separa tu plata personal de la de tu emprendimiento.', '.card', ir='finance'),
       A('En «Personal» cargás ingresos y egresos, y ves en qué gastás.', 'card:¿En qué gasto', tts='En Personal cargás ingresos y egresos, y ves en qué gastás.', clic=['t:Personal'], ir='finance'),
       A('En el emprendimiento ves tu margen: lo que queda después de los gastos.', 'card:Margen neto', ir='finance', clic=['t:Emprendimiento']),
       A('En «Deudas» anotás cuánto debés y cuándo vence.', 't:+ Nueva deuda', tts='En Deudas anotás cuánto debés y cuándo vence.', ir='finance', clic=['t:Deudas']),
@@ -166,10 +169,12 @@ video('16-cuenta', 'Tu cuenta, avisos y plan', 'Lo último antes de salir a cami
   portada('Último tramo: cuidar lo tuyo.', 'Tu cuenta, tus avisos y tus datos.'),
   tarjeta('Tu cuenta', ['Entrá con tu correo o con Google para guardar tu progreso.', 'Así podés seguir desde otro dispositivo.', 'Si ves un candado, ese módulo es parte de Rumbo completo.'],
           [I(0, '✉️ Correo o Google', t='Ingreso'), I(1, '📱 💻 Tu progreso te sigue', t='En todos lados'), I(2, '🔒 Rumbo completo', t='El candado')]),
-  app(A('En «Datos y Ajustes» podés instalar Rumbo como una app.', 't:Instalar Rumbo', tts='En Datos y Ajustes podés instalar Rumbo como una app.', ir='settings'),
-      A('Activá las notificaciones para que te recuerde lo importante.', 't:Activar notificaciones', ir='settings', toca=True),
-      A('Poné tu nombre, así sé cómo llamarte.', 'card:Tu perfil', ir='settings'),
-      A('Y de vez en cuando, exportá una copia de tus datos.', 't:Exportar JSON', ir='settings', toca=True)),
+  app(A('En «Datos y Ajustes» podés instalar Rumbo como una app.', 'card:Instalar', tts='En Datos y Ajustes podés instalar Rumbo como una app.', ir='settings', js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='instalar')"),
+      A('Activá las notificaciones para que te recuerde lo importante.', 't:Activar notificaciones', ir='settings', toca=True, js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='notif')"),
+      A('Poné tu nombre, así sé cómo llamarte.', 'card:Tu perfil', ir='settings', js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='perfil')"),
+      A('Y de vez en cuando, exportá una copia de tus datos.', 't:Exportar JSON', ir='settings', toca=True, js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='datos')")),
+  tarjeta('Para tener en cuenta', ['Invitá a alguien, y los dos ganan dos semanas completas.', 'Podés pagar por suscripción o una sola vez, con Mercado Pago.', 'Y tu tarjeta, Rumbo nunca la ve.'],
+          [I(0, '🎁 Con tu enlace, 14 días para los dos', t='Invitá'), I(1, '💳 Se renueva sola, o pago único', t='Tu plan'), I(2, '🔒 Pago en Mercado Pago', t='Seguridad')]),
   cierre('Ya tenés el mapa', '🗺️ Volvé a estos videos cuando quieras.', 'Ya conocés el camino. Ahora te toca andarlo.', 'Yo voy con vos. ¡Buen rumbo!')],
   [['Exportar JSON', 'Descargar un archivo con todos tus datos como copia de respaldo.'], ['Notificación', 'Aviso que aparece en tu celular aunque la app esté cerrada.'], ['Instalar como app', 'Agregar Rumbo a la pantalla de inicio para abrirla como cualquier app.']])
 
