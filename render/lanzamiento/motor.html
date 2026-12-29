@@ -27,6 +27,13 @@ body{width:1080px;height:1920px;overflow:hidden;font-family:'Plus Jakarta Sans',
 .ic svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .globo{position:absolute;background:#fff;color:#141414;border-radius:44px;padding:34px 46px;font-size:48px;font-weight:700;max-width:760px;box-shadow:0 20px 50px #0007}
 .tachado{position:absolute;left:0;top:50%;height:10px;background:#d9371b;border-radius:8px}
+.clip{position:absolute;left:0;top:0;width:1080px;height:1920px;object-fit:cover}
+.sombra{position:absolute;inset:0;background:linear-gradient(#0009 0,#0000 30%,#0000 55%,#000d 88%)}
+.corte{position:absolute;inset:0;overflow:hidden}
+.avisito{position:absolute;left:70px;right:70px;background:#fffffff2;color:#141414;border-radius:44px;padding:30px 36px;display:flex;gap:30px;align-items:center;font-size:44px;font-weight:800;box-shadow:0 30px 70px #0008}
+.avisito small{display:block;font-size:31px;font-weight:600;color:#77756f}
+.compu{position:absolute;left:50px;width:980px}.compu .tapa{background:#0c0c0e;border-radius:34px 34px 8px 8px;padding:20px 20px 24px}.compu img{display:block;width:100%;border-radius:10px}
+.compu .base{height:34px;margin:0 -34px;background:linear-gradient(#c9c9ce,#77777e);border-radius:4px 4px 30px 30px}
 .aldo{position:absolute}.aldo svg{width:100%;height:100%;overflow:visible}
 #fl{position:absolute;inset:0;background:#fff;opacity:0;z-index:50;pointer-events:none}
 </style>
@@ -52,7 +59,7 @@ const llama = (w) => `<svg viewBox="0 0 100 130" width="${w}" height="${w * 1.3}
 const ESC = [], SFX = [];
 function S(a, b, clase, html, mover, entra = 'zoom') {
   const d = document.createElement('div'); d.className = 'sc ' + clase; d.innerHTML = html; document.getElementById('esc').appendChild(d);
-  ESC.push({ a, b, d, mover, entra, q: s => d.querySelector(s), qa: s => [...d.querySelectorAll(s)] });
+  ESC.push({ a, b, d, mover, entra, voz: ESC.length, q: s => d.querySelector(s), qa: s => [...d.querySelectorAll(s)] });
 }
 const sfx = (t, k) => SFX.push([+t.toFixed(3), k]);
 /* texto que entra palabra por palabra (subtítulos grandes) */
@@ -100,48 +107,73 @@ async function armar() {
   const voz = await fetch('voz/durs.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
   const d = voz[V] || [], antes = ESC.map(s => [s.a, s.b]);
   let reloj = 0;
-  ESC.forEach((s, i) => { const largo = Math.max(s.b - s.a, d[i] ? d[i] + .55 : 0); s.a = reloj; s.b = reloj = reloj + largo; });
+  ESC.forEach(s => { const largo = Math.max(s.b - s.a, d[s.voz] && !s.fija ? d[s.voz] + .55 : 0); s.a = reloj; s.b = reloj = reloj + largo; });
   SFX.forEach(e => { let i = antes.findIndex(([a, b]) => e[0] >= a && e[0] < b); if (i < 0) i = antes.length - 1; e[0] += ESC[i].a - antes[i][0]; });
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   await document.fonts.ready;
 }
 
-/* ===== 1. Muchas apps → una ===== */
+/* ===== 1. Un día real: muchas apps → una ===== */
+const clip = (id, n, desde = 0, estilo = '') => `<img class="clip" data-clip="${id}" data-n="${n}" data-desde="${desde}" style="${estilo}">`;
+const corte = (id, n, desde) => `<div class="corte" data-desde="${desde}">${clip(id, n, desde)}<div class="sombra"></div></div>`;
+/* planos seguidos dentro de una escena, con un golpe de zoom en cada corte */
+function planos(s, x) {
+  s.qa('.corte').forEach(c => { const y = x - +c.dataset.desde; c.style.display = y >= 0 ? 'block' : 'none'; c.querySelector('.clip').style.transform = `scale(${1.16 - .12 * out(y / .35) + y * .012})`; });
+}
+const sub = (txt, at, grad, top = 1330) => `<div class="a c h1" style="top:${top}px;text-shadow:0 6px 30px #000a">${palabras(txt, at, .11, grad)}</div>`;
+const aviso = (at, icono, titulo, detalle, top) => A(at, 'left', `${ico(icono)}<div>${titulo}<small>${detalle}</small></div>`, `top:${top}px`, 'avisito');
 function apps() {
-  sfx(.1, 'impacto');
-  S(0, 3, 'bg-noche', `<div class="a c h1" style="top:640px">${palabras('¿Cuántas apps usás para organizar tu vida?', .15, .16, [1, 2])}</div>`);
-  const win = (t, filas, x, y, at, rot) => A(at, 'pop', `<div class="win" style="transform:rotate(${rot}deg)"><h4><span>${t}</span><span>×</span></h4>${filas.map(f => `<p><span class="box"></span>${f}</p>`).join('')}</div>`, `left:${x}px;top:${y}px`, 'w');
-  [3.1, 4.2, 4.8, 5.3, 5.8, 6.2].forEach(x => sfx(x, 'pop')); sfx(6.3, 'subida');
-  const generica = `<div class="tel w0" style="top:380px"><div style="background:#ececea;color:#333;font-size:40px">
-    <div style="background:#8b8a86;color:#fff;padding:70px 44px 36px;font-size:50px;font-weight:700">Mis hábitos</div>
-    ${['Tomar agua', 'Caminar', 'Leer 10 minutos', 'Meditar', 'Estudiar', 'Dormir temprano'].map(h => `<p style="display:flex;gap:28px;align-items:center;padding:38px 44px;border-bottom:3px solid #d8d7d3"><span class="box"></span>${h}</p>`).join('')}
-    <p style="text-align:center;color:#999;padding:50px">+ Agregar hábito</p></div></div>`;
-  S(3, 7.4, 'bg-gris', generica
-    + win('Notas', ['idea!! no olvidar', 'comprar pan', '???'], 40, 360, 1.2, -5)
-    + win('mis_gastos_v3.xlsx', ['Alquiler …', 'Varios …', '#¡REF!'], 420, 450, 1.7, 4)
-    + win('Calendario', ['Reunión (¿hoy?)', 'Turno'], 60, 1150, 2.3, 3)
-    + win('Tareas', ['32 vencidas'], 410, 1020, 2.8, -4)
-    + win('Recordatorios', ['Recordar revisar notas'], 200, 1420, 3.2, -2)
-    + A(.2, 'up', '<span class="pill" style="font-size:50px;background:#141414;color:#fff"><b class="n">1 app abierta</b></span>', 'top:150px', 'c')
-    + A(3.3, 'pop', '<span class="pill" style="background:#d9371b;color:#fff;font-size:60px">¿Y lo importante?</span>', 'top:1700px', 'c'),
-    (s, t) => {
-      const na = 1 + [1.2, 1.7, 2.3, 2.8, 3.2].filter(x => t > x).length; s.q('.n').textContent = na === 1 ? '1 app abierta' : na + ' apps abiertas';
-      const temblor = cl((t - 2.3) / 2) * 16;
-      s.qa('.w').forEach((e, i) => { e.style.marginLeft = Math.sin(t * 40 + i * 2) * temblor + 'px'; });
-      const tel = s.q('.w0'), k = cl((t - 3.9) / .5);   /* todo se lo traga el centro */
-      tel.style.transform = `scale(${(1 - out(t / 1.2) * .06) * (1 - k * .95)}) rotate(${Math.sin(t * 40) * temblor * .05 - k * 200}deg)`;
-      if (k > 0) s.qa('.w').forEach((e, i) => { const r = e.firstElementChild; const cx = parseFloat(e.style.left) + 310, cy = parseFloat(e.style.top) + r.offsetHeight / 2;
-        e.style.transform = `translate(${(540 - cx) * k * k}px,${(960 - cy) * k * k}px) scale(${1 - k * .95}) rotate(${k * 260}deg)`; });
-    });
-  sfx(7.4, 'impacto'); sfx(7.5, 'magia');
-  S(7.4, 9.8, 'bg-marca', A(0, 'pop', logo(380), 'left:350px;top:520px')
-    + `<div class="a c h1" style="top:1010px">${palabras('Todo eso. En una sola.', .25, .14, [3, 4])}</div>`);
-  [9.8, 11.9, 14, 16.1].forEach(x => sfx(x, 'barrido'));
-  const fr = [['hoy', 'Tu día, claro', 'Lo urgente y lo importante primero'], ['habitos', 'Hábitos que se sostienen', 'Con rachas y seguimiento'], ['finanzas', 'Tu plata, a la vista', 'Sabé en qué se te va'], ['proyectos', 'Proyectos que avanzan', 'Tareas, fechas y metas']];
-  S(9.8, 18.2, 'bg-marca', fr.map((f, i) => `<div class="a c tit" style="top:130px"><div class="h2">${f[1]}</div><div class="h3" style="opacity:.85;margin-top:18px">${f[2]}</div></div>`).join('') + telefono(fr.map(f => f[0]), 490),
-    (s, t) => { deslizar(s, t, 2.1); s.qa('.tit').forEach((e, i) => { const x = t - i * 2.1, v = x > 0 && (x < 2.1 || i === 3); e.style.opacity = v ? out(x / .25) : 0; e.style.transform = `translateY(${(1 - back(x / .35)) * 70}px)`; }); });
-  mapa(18.2, 21.4, 'Y cada avance mueve tu mundo', [3, 4, 5]);
-  cta(21.4, 25.5, 'Tu vida en orden, como en un juego', [4, 5, 6, 7]);
+  sfx(0, 'impacto'); sfx(1.03, 'barrido'); sfx(2.07, 'barrido');
+  S(0, 3.2, 'bg-noche', corte('42897', 90, 0) + corte('39786', 90, 1.03) + corte('4908', 90, 2.07) + sub('¿Cuántas apps usás para organizar tu vida?', .1, [1, 2], 1220), planos);
+
+  const generica = `<div class="tel w0" style="left:290px;top:420px;width:500px;height:1025px"><div style="background:#ececea;color:#333;font-size:32px">
+    <div style="background:#8b8a86;color:#fff;padding:60px 36px 28px;font-size:40px;font-weight:700">Mis hábitos</div>
+    ${['Tomar agua', 'Caminar', 'Leer 10 minutos', 'Meditar', 'Estudiar', 'Dormir temprano'].map(h => `<p style="display:flex;gap:22px;align-items:center;padding:30px 36px;border-bottom:3px solid #d8d7d3"><span class="box"></span>${h}</p>`).join('')}</div></div>`;
+  const win = (tit, filas, x, y, at, rot) => A(at, 'pop', `<div class="win" style="width:520px;transform:rotate(${rot}deg)"><h4><span>${tit}</span><span>×</span></h4>${filas.map(f => `<p><span class="box"></span>${f}</p>`).join('')}</div>`, `left:${x}px;top:${y}px`, 'w');
+  [3.25, 4.6, 5.3, 6, 6.6, 7.1].forEach(t => sfx(t, 'pop')); sfx(7.2, 'subida'); sfx(4.4, 'golpe');
+  S(3.2, 8.6, 'bg-noche', `<div class="corte" data-desde="0">${clip('25575', 195)}<div class="a" style="inset:0;background:#0007"></div></div><div class="corte" data-desde="2.7">${clip('4533', 120, 2.7)}<div class="a" style="inset:0;background:#0007"></div></div>`
+    + generica + win('Notas', ['comprar pan', 'idea!!!'], 40, 260, 1.4, -6) + win('gastos_v3.xlsx', ['Alquiler …', '#¡REF!'], 520, 380, 2.1, 5) + win('Calendario', ['Reunión (¿hoy?)'], 30, 1010, 2.8, 4)
+    + win('Tareas', ['32 vencidas'], 530, 900, 3.4, -5) + win('Recordatorios', ['Revisar las notas'], 280, 640, 3.9, -2)
+    + A(1.2, 'pop', '<span class="pill" style="background:#d9371b;color:#fff;font-size:58px">¿Y lo importante?</span>', 'top:1600px', 'c'),
+    (s, x) => {
+      planos(s, x);
+      const tel = s.q('.w0'), sube = 1 - out(x / .45), temblor = cl((x - 3) / 1.5) * 14, k = cl((x - (s.b - s.a - .5)) / .5);
+      tel.style.transform = `translateY(${sube * 1300}px) rotate(${-4 + Math.sin(x * 38) * temblor * .08 - k * 200}deg) scale(${1 - k * .95})`;
+      s.qa('.w').forEach((e, i) => { const r = e.firstElementChild, cx = parseFloat(e.style.left) + 260, cy = parseFloat(e.style.top) + r.offsetHeight / 2;
+        e.style.transform += ` translate(${(540 - cx) * k * k + Math.sin(x * 40 + i * 2) * temblor}px,${(960 - cy) * k * k}px) scale(${1 - k * .95}) rotate(${k * 260}deg)`; });
+    }, 'latigo');
+
+  sfx(8.6, 'impacto'); sfx(8.7, 'magia');
+  S(8.6, 10.8, 'bg-marca', `<div class="a anillo" style="left:540px;top:700px;width:0;height:0;border-radius:50%;border:10px solid #fff;box-sizing:content-box"></div>` + A(.05, 'pop', logo(400), 'left:340px;top:500px') + sub('Todo eso. En una sola.', .3, [3, 4], 1040),
+    (s, x) => { const r = out((x - .1) / .9) * 800, a = s.q('.anillo'); a.style.width = a.style.height = r * 2 + 'px'; a.style.marginLeft = a.style.marginTop = -r + 'px'; a.style.opacity = 1 - cl(x / 1); }, 'circulo');
+
+  sfx(10.8, 'barrido'); sfx(11.3, 'pop'); sfx(12.6, 'barrido'); sfx(13.8, 'barrido');
+  S(10.8, 15.4, 'bg-marca', `<div class="a c h2" style="top:150px">${palabras('Tu día, hábitos, plata y proyectos', .2, .1, [2, 3])}</div>
+    <div class="compu" style="top:520px"><div class="tapa"><img src="img/escritorio.png"></div><div class="base"></div></div>` + telefono(['hoy', 'habitos', 'finanzas', 'proyectos'], 900)
+    + A(.5, 'up', '<span class="pill" style="font-size:40px;padding:20px 40px">En tu compu y en tu celu</span>', 'top:390px', 'c'),
+    (s, x) => {
+      const im = s.qa('.tel img'); im.forEach((e, i) => { e.style.transform = `translateX(${(i ? 1 - out((x - i * 1.1) / .35) : 0) * 104}%)`; });
+      const c = s.q('.compu'), t = s.q('.tel');
+      c.style.transform = `perspective(2400px) translateY(${(1 - out(x / .6)) * -500}px) rotateY(${14 - x * 4}deg) rotateX(4deg)`;
+      t.style.cssText += `;left:560px;width:440px;height:903px;border-radius:64px;padding:13px;z-index:3;transform:perspective(2200px) translateY(${(1 - back((x - .35) / .6)) * 1200}px) rotateY(${-16 + x * 3}deg) rotate(3deg)`;
+      t.firstElementChild.style.borderRadius = '52px';
+    }, 'barrido');
+  ESC.at(-1).voz = 3;
+
+  /* un día real con la app: cortes al ritmo, sin voz */
+  const M = [['31407', 'hab', 'Moverme 10 minutos', 'Hábito cumplido · +XP'], ['223', 'pla', 'Café anotado', 'Sabés en qué se va tu plata'], ['52112', 'pesa', 'Entrenar', 'Racha en marcha'], ['41174', 'met', '¡Subiste de nivel!', 'Tu constancia se nota']];
+  M.forEach((_, i) => { sfx(15.4 + i * 1.3, 'barrido'); sfx(15.4 + i * 1.3 + .4, i === 3 ? 'nivel' : 'ding'); });
+  S(15.4, 20.6, 'bg-noche', M.map((m, i) => `<div class="corte" data-desde="${(i * 1.3).toFixed(2)}">${clip(m[0], 90, (i * 1.3).toFixed(2))}<div class="sombra"></div>${aviso((i * 1.3 + .3).toFixed(2), m[1], m[2], m[3], 1400)}</div>`).join(''), planos, 'latigo');
+  ESC.at(-1).voz = -1;
+
+  mapa(20.6, 24, 'Y cada avance mueve tu mundo', [3, 4, 5]);
+  ESC.at(-1).voz = 4; ESC.at(-1).entra = 'circulo';
+
+  sfx(24, 'barrido'); sfx(24.3, 'magia');
+  S(24, 26.5, 'bg-noche', corte('4825', 120, 0) + sub('Tu vida en orden, como en un juego', .2, [4, 5, 6, 7]), planos, 'barrido');
+  ESC.at(-1).voz = 5; ESC.at(-1).fija = true; // la frase sigue sobre el cierre: "Descargala gratis…"
+  cta(26.5, 30.5, 'Tu rumbo empieza hoy', [2, 3]);
+  ESC.at(-1).voz = -1;
 }
 
 /* ===== 2. La racha que te hace avanzar ===== */
@@ -202,12 +234,14 @@ function anio() {
 }
 
 /* ---- tiempo ---- */
-window.draw = function (t) {
-  let flash = 0;
+window.draw = async function (t) {
+  let flash = 0; const esperas = [];
   for (const s of ESC) {
-    const on = t >= s.a && t < s.b; s.d.style.display = on ? 'block' : 'none'; if (!on) continue;
+    const sig = ESC[ESC.indexOf(s) + 1], cola = sig && /^(circulo|barrido|latigo)$/.test(sig.entra) ? .4 : 0;
+    const on = t >= s.a && t < s.b + cola; s.d.style.display = on ? 'block' : 'none'; if (!on) continue;
     const x = t - s.a, e = out(x / .28);
-    s.d.style.transform = s.a === 0 ? '' : s.entra === 'arriba' ? `translateY(${(1 - e) * 100}%)` : `scale(${1.18 - .18 * e})`;
+    s.d.style.transform = s.a === 0 ? '' : s.entra === 'arriba' ? `translateY(${(1 - e) * 100}%)` : s.entra === 'latigo' ? `translateX(${(1 - out(x / .32)) * 100}%) skewX(${-(1 - out(x / .32)) * 12}deg)` : s.entra === 'zoom' ? `scale(${1.18 - .18 * e})` : '';
+    s.d.style.clipPath = s.a > 0 && s.entra === 'circulo' && x < .5 ? `circle(${out(x / .5) * 1150}px at 540px 960px)` : s.a > 0 && s.entra === 'barrido' && x < .4 ? `polygon(0 0, ${out(x / .4) * 140}% 0, ${out(x / .4) * 140 - 40}% 100%, 0 100%)` : '';
     s.d.style.filter = x < .2 && s.a > 0 ? `blur(${(1 - x / .2) * 14}px)` : '';
     s.d.style.zIndex = Math.round(s.a * 10);
     if (s.a > 0 && s.entra === 'zoom') flash = Math.max(flash, x < .16 ? (1 - x / .16) * .55 : 0);
@@ -221,8 +255,13 @@ window.draw = function (t) {
       else if (an === 'sello') n.style.transform = `scale(${2.6 - 1.6 * k}) rotate(-9deg)`;
     }
     s.mover && s.mover(s, x);
+    for (const im of s.d.querySelectorAll('[data-clip]')) {
+      const n = Math.max(1, Math.min(+im.dataset.n, Math.floor((x - +(im.dataset.desde || 0)) * 30) + 1)), src = `clips/${im.dataset.clip}/${String(n).padStart(4, '0')}.jpg`;
+      if (im.getAttribute('src') !== src) { im.src = src; esperas.push(im.decode().catch(() => {})); }
+    }
   }
+  await Promise.all(esperas);
   document.getElementById('fl').style.opacity = flash;
 };
-window.listo = armar().then(() => ({ dur: Math.max(...ESC.map(s => s.b)), sfx: SFX, escenas: ESC.map(s => s.a) }));
+window.listo = armar().then(() => ({ dur: Math.max(...ESC.map(s => s.b)), sfx: SFX, escenas: ESC.filter(s => s.voz >= 0).reduce((l, s) => (l[s.voz] = s.a, l), []) }));
 </script></body>

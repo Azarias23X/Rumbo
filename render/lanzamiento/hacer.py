@@ -48,11 +48,12 @@ def efecto(k):
     if k == 'fuegos': return env(suave(ruido(.7), 12), .002, 6) * 1.2 + env(barre(1500, 500, .7), .01, 7) * .08
     raise ValueError(k)
 
-def musica(v, dur):
+def musica(v, dur, giro):
     """Base propia: cuatro acordes, bombo, palmas, hi-hat, bajo y arpegio."""
-    bpm, acordes, desde = {1: (116, [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]], 7.4),
-                           2: (122, [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]], 7.6),
-                           3: (108, [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]], 8.3)}[v]
+    desde = giro
+    bpm, acordes = {1: (116, [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]),
+                           2: (122, [[52, 55, 59], [48, 52, 55], [55, 59, 62], [50, 54, 57]]),
+                           3: (108, [[48, 52, 55], [55, 59, 62], [57, 60, 64], [53, 57, 60]])}[v]
     beat = 60 / bpm; n = int((dur + 1) * R); o = np.zeros(n)
     def pon(x, t, g=1.0):
         a = int(t * R)
@@ -86,9 +87,10 @@ def capturar(v, d):
 for v in map(int, sys.argv[2:]):
     d = f'{W}/v{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     info = capturar(v, d)
-    dur = info['dur']; o = musica(v, dur)
+    dur = info['dur']; o = musica(v, dur, info['escenas'][2])
     habla, gana = np.zeros(int(dur * R)), np.zeros(int(dur * R))
     for i, a in enumerate(info['escenas'][:len(durs.get(v, []))]):
+        if a is None: continue
         x, r = sf.read(f'{W}/voz/{v}_{i}.wav')
         x = np.interp(np.arange(int(len(x) * R / r)) * r / R, np.arange(len(x)), x)     # a 44,1 kHz
         x *= .14 / max(1e-6, np.sqrt(np.mean(x ** 2)))

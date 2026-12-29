@@ -25,6 +25,9 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   await mapa.asElement().screenshot({ path: path.join(W, 'mapa-todo.png') });
   require('child_process').execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(W, 'mapa-todo.png'), '-vf', 'crop=1040:1610:14:3900', path.join(W, 'mapa.png')]);
   fs.cpSync(path.join(R, 'mapa'), path.join(W, '..', 'mapa'), { recursive: true });   /* imágenes de Aldo */
+  await limpio(); await p.setViewportSize({ width: 1280, height: 800 }); await p.evaluate(() => { go('today'); window.scrollTo(0, 0); }); await p.waitForTimeout(1500); await limpio();
+  await p.addStyleTag({ content: '#capFab{display:none!important}' });
+  await p.screenshot({ path: path.join(W, 'escritorio.png') });
   const aldo = await p.evaluate(() => window.rumboAvatar ? window.rumboAvatar() : '');
   fs.writeFileSync(path.join(W, 'aldo.svg'), aldo.replace('<svg ', '<svg xmlns="http://www.w3.org/2000/svg" '));
   fs.copyFileSync(path.join(R, 'icons/logo.svg'), path.join(W, 'logo.svg'));
