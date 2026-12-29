@@ -6,7 +6,7 @@ const GRUPOS=[
   ['',[['cuenta','Tu cuenta'],['plan','Tu plan'],['invitar','Invitá y ganá','14 días para vos y para quien invites']]],
   ['Lo que más usás',[['modo','Cómo usás Rumbo',()=>'Modo '+(S.settings.modo==='simple'?'sencillo':'profundo')],['perfil','Tu perfil','Tu nombre'],['notif','Notificaciones','Recordatorios y avisos'],['camino','Tu camino','Qué módulos ves'],['param','Parámetros','Límite de tareas en curso y meta del mes']]],
   ['Ayuda',[['tutorial','Tutoriales','Videos de cada módulo'],['instalar','Instalar','Tenerla como una app en tu teléfono']]],
-  ['Datos y avanzado',[['ia','Inteligencia Artificial','Cómo funciona la IA'],['ia2','IA incluida','Sin claves: ya viene lista'],['datos','Control Total','Exportar, importar o empezar de cero'],['admin','Administrador','Cobros y accesos']]]
+  ['Datos y avanzado',[['ia','Inteligencia Artificial','Cómo funciona la IA'],['ia2','IA incluida','Sin claves: ya viene lista'],['datos','Control Total','Exportar, importar o empezar de cero'],['opiniones','Opiniones de la gente','Lo que respondieron'],['admin','Administrador','Cobros y accesos']]]
 ];
 function ordenar(){
   const cont=document.querySelector('#view .container')||document.getElementById('view');

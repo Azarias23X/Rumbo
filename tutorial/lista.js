@@ -284,12 +284,57 @@ window.RUMBO_TUTORIAL=[
     "Páginas que enlazan hacia la que estás leyendo."
    ]
   ],
-  "v": "5ba20b5b",
+  "v": "8938b26f",
   "texto": [
    "Las buenas ideas se escapan. Acá no. Te presento tu Segundo Cerebro.",
    "Es un lugar fuera de tu cabeza para guardar lo que aprendés. Notas, libros, cursos, ideas y procedimientos. Y se conectan entre sí, como los recuerdos.",
    "En el editor escribís tus páginas, organizadas como un árbol. Armás cada página con bloques: texto, títulos, listas y más. En «Biblioteca» buscás todo lo que guardaste. Y el «Grafo» te muestra cómo se conectan tus ideas.",
    "Lo que anotás con tus palabras, lo aprendés dos veces. ¡Seguimos!"
+  ]
+ },
+ {
+  "id": "09b-cerebro-detalle",
+  "mods": [],
+  "titulo": "Entender Segundo Cerebro",
+  "sub": "La guía completa, paso a paso",
+  "dur": 129,
+  "glosario": [
+   [
+    "Segundo Cerebro",
+    "Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés."
+   ],
+   [
+    "Bloque",
+    "Cada pieza de una página: un texto, un título, una lista."
+   ],
+   [
+    "Destilado",
+    "Página que ya resumiste en lo esencial."
+   ],
+   [
+    "Enlace",
+    "El nombre de otra página entre dobles corchetes: [[así]]."
+   ],
+   [
+    "Backlinks",
+    "Páginas que enlazan hacia la que estás leyendo."
+   ],
+   [
+    "Grafo",
+    "Dibujo de puntos y líneas que muestra cómo se conectan."
+   ]
+  ],
+  "v": "66c36716",
+  "texto": [
+   "Leés algo buenísimo, y a la semana ya no te acordás de nada. Hoy te enseño a que eso no te pase más.",
+   "Es un lugar fuera de tu cabeza donde guardás lo que aprendés. Tu cabeza tiene ideas. No está hecha para almacenarlas. Funciona en tres pasos: capturar, ordenar y usar.",
+   "Todo empieza con una página. Con «más Nueva página» creás una. Una página puede ser una nota, un libro, un curso, una idea o un recurso. El título está arriba: tocalo y escribí el que quieras. En el árbol ves todas tus páginas, y saltás de una a otra.",
+   "Cada página se arma con bloques, como piezas. Usá texto para explicar, y títulos para separar temas. La lista de control es para lo que tenés que hacer. Y el desplegable esconde los detalles hasta que los abrís.",
+   "Los agregás con estos botones, al final de la página. Con las flechas subís o bajás un bloque, y con la cruz lo borrás. Para cambiar una página entera, tocá «Editar página». Ahí elegís el título, el tipo, el estado y las etiquetas. Y con «Dentro de» la metés en otra página, como una carpeta. Si ya no la querés, «Eliminar página». Siempre te pregunta antes.",
+   "Acá está la magia. Escribí el nombre de otra página entre dobles corchetes, y quedan enlazadas. Si le cambiás el nombre, el enlace la sigue.",
+   "Abajo, en «Backlinks», ves qué otras páginas apuntan a esta. En «Biblioteca» ves todo junto, y desde ahí también editás o eliminás. Y el «Grafo» dibuja tus ideas y las líneas que las unen. Antes de un cambio grande, tocá «Guardar versión». Si te arrepentís, la recuperás desde «Ver versiones». Y con «Exportar» te llevás la página en un archivo.",
+   "Terminás un capítulo de un libro. Anotás tres ideas, con tus palabras. Las enlazás con un proyecto, y creás una tarea para probar una.",
+   "No busques que quede perfecto. Buscá que te sirva. Lo que anotás y conectás, se queda con vos."
   ]
  },
  {
