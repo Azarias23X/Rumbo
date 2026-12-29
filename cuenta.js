@@ -344,11 +344,13 @@ function newPassword() {
 
 /* Tarjeta en Datos y Ajustes */
 const nube = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/></svg>';
+/* la misma brújula del mapa del Reino, en la esquina de la tarjeta */
+const brujula = '<svg class="cta-bru" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcae" stroke="#6b4115" stroke-width="4"/><g class="ag"><path d="M0-40l8 40-8 40-8-40z" fill="#b3261e"/><path d="M-40 0l40-8 40 8-40 8z" fill="#6b4115" opacity=".8"/></g><text y="-30" text-anchor="middle" font-size="13" font-family="Cinzel,serif" font-weight="900" fill="#3b2410">N</text></svg>';
 const card = () => {
-  if (!user) return `<div class="card cta-card" style="margin-bottom:14px"><div class="cta-top"><span class="cta-av">${nube}</span><div><b>Tu cuenta</b><div>Tus datos están solo en este equipo.</div></div></div>
+  if (!user) return `<div class="card cta-card" style="margin-bottom:14px">${brujula}<div class="cta-top"><span class="cta-av">${nube}</span><div><b>Tu cuenta</b><div>Tus datos están solo en este equipo.</div></div></div>
     <div class="cta-p">Con una cuenta los guardás a salvo y los ves en todos tus equipos.</div><button class="btn cta-w" id="ctaIn">Iniciar sesión o crear cuenta</button></div>`;
   const nom = ((window.rumboState?.() || {}).settings?.userName || '').trim(), mail = user.email || '';
-  return `<div class="card cta-card" style="margin-bottom:14px"><div class="cta-top"><span class="cta-av">${esc((nom || mail || 'R').charAt(0).toUpperCase())}</span><div><b>${esc(nom || 'Tu cuenta')}</b><div>${esc(mail)}</div></div></div>
+  return `<div class="card cta-card" style="margin-bottom:14px">${brujula}<div class="cta-top"><span class="cta-av">${esc((nom || mail || 'R').charAt(0).toUpperCase())}</span><div><b>${esc(nom || 'Tu cuenta')}</b><div>${esc(mail)}</div></div></div>
     <div class="cta-st" id="ctaState" data-s="${state}">${STATE[state]}</div>
     <div class="cta-bot"><button class="btn sm cta-w" id="ctaSync">Sincronizar ahora</button><button class="btn sm cta-g" id="ctaOut">Cerrar sesión</button></div>
     <button class="cta-del" id="ctaDel">Borrar mi cuenta</button></div>`;
