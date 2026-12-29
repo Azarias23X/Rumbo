@@ -13,8 +13,15 @@ def relieve(m,esc=7,f=.35,fino=60,ff=.12,d=.02,vivo=True):
     L.new(a.outputs[0],p.inputs['Height']); L.new(b.outputs[0],q.inputs['Height']); L.new(p.outputs[0],q.inputs['Normal']); L.new(q.outputs[0],B.inputs['Normal'])
     if vivo: VIVOS.append((a.inputs['W'],U(0,50)))
     return m
-def barro(c,ro=.62,esc=7,f=.4,sss=0,c2=None,**k):
-    m=mat(c,ro); B=m.node_tree.nodes['Principled BSDF']; relieve(m,esc,f,**k)
+def huellas(m,esc=5,f=.16):
+    """huellas digitales: surcos curvos que aparecen a manchones"""
+    N=m.node_tree; n=N.nodes; L=N.links; B=n['Principled BSDF']; tc=n.new('ShaderNodeTexCoord'); w=n.new('ShaderNodeTexWave'); w.wave_type='RINGS'; w.inputs['Scale'].default_value=esc*2.6; w.inputs['Distortion'].default_value=9; w.inputs['Detail'].default_value=1; w.inputs['Detail Scale'].default_value=.35
+    z=n.new('ShaderNodeTexNoise'); z.inputs['Scale'].default_value=esc*.55; r=n.new('ShaderNodeValToRGB'); r.color_ramp.elements[0].position=.47; r.color_ramp.elements[1].position=.6; x=n.new('ShaderNodeMath'); x.operation='MULTIPLY'
+    for q in (w,z): L.new(tc.outputs['Object'],q.inputs['Vector'])
+    L.new(z.outputs[0],r.inputs[0]); L.new(w.outputs[1],x.inputs[0]); L.new(r.outputs[0],x.inputs[1]); b=n.new('ShaderNodeBump'); b.inputs['Strength'].default_value=f; b.inputs['Distance'].default_value=.02; L.new(x.outputs[0],b.inputs['Height'])
+    v=B.inputs['Normal'].links[0].from_socket; L.new(v,b.inputs['Normal']); L.new(b.outputs[0],B.inputs['Normal'])
+def barro(c,ro=.62,esc=7,f=.4,sss=0,c2=None,hue=.3,**k):
+    m=mat(c,ro); B=m.node_tree.nodes['Principled BSDF']; relieve(m,esc,min(1,f*1.9),**k); huellas(m,max(4,esc*.8),hue)
     if sss: B.inputs['Subsurface Weight'].default_value=sss; B.inputs['Subsurface Radius'].default_value=(.1,.12,.04); B.inputs['Subsurface Scale'].default_value=.12
     if c2: mezcla(m,c,c2,esc*.45)
     return m
@@ -31,7 +38,7 @@ def malla(V,F,m,suave=True,**k):
     me=bpy.data.meshes.new('m'); me.from_pydata(V,[],F); me.update()
     if suave: me.polygons.foreach_set('use_smooth',[True]*len(me.polygons))
     return obj(me,m,**k)
-def torno(P,m,n=64,amp=.012,**k):
+def torno(P,m,n=64,amp=.016,**k):
     """pieza torneada a mano: perfil (radio, altura) con irregularidades"""
     V=[];F=[]; q=[U(0,6.28) for _ in range(6)]
     for j,(r,z) in enumerate(P):
@@ -44,7 +51,7 @@ def maceta(s=1,padre=None,vieja=True):
     g=vacio(padre=padre); g.scale=(s,s,s); T=barro('#c8673f',.75,4,.35,c2='#b0522f')
     torno([(0,0),(.36,0),(.385,.03),(.47,.62),(.475,.64),(.55,.645),(.565,.68),(.57,.86),(.55,.89),(.505,.885),(.49,.85),(.47,.74),(0,.74)],T,padre=g)
     torno([(0,-.02),(.52,-.02),(.6,.03),(.62,.09),(.59,.1),(.55,.05),(0,.03)],barro('#d97d50',.75,4,.3),padre=g)
-    ti=barro('#4a2c1c',.95,14,.9,c2='#33200f',d=.04); n=22; V=[];F=[]
+    ti=barro('#4a2c1c',.95,14,.5,hue=.0001,c2='#33200f',d=.04); n=22; V=[];F=[]
     for j in range(n+1):
         for i in range(48): a=i/48*math.tau; r=.5*j/n; V.append((r*math.cos(a),r*math.sin(a),.8+.045*(1-(j/n)**2)+.018*math.sin(9*r*math.cos(a)+2)*math.cos(11*r*math.sin(a))+U(-.008,.008)))
     for j in range(n):

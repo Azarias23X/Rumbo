@@ -82,9 +82,9 @@ class Arbol:
     def en(s,r,x): P=r['P']; i=x*(len(P)-1); a=int(min(i,len(P)-2)); return P[a].lerp(P[a+1],i-a)
 
 def s1(sc):   # tierra; algo se mueve; asoma
-    W,m,p=base(); c=camara(60,1.0); me=terron(barro('#5a3724',.95,10,.7)); T=[(obj(me[i%4],None,padre=m),U(0,6.28),U(.02,.13),U(.022,.045)) for i in range(26)]
+    W,m,p=base(); c=camara(60,1.0); me=terron(barro('#5a3724',.95,10,.4,hue=.0001)); T=[(obj(me[i%4],None,padre=m),U(0,6.28),U(.02,.13),U(.022,.045)) for i in range(26)]
     def mv(t):
-        k=io(t/6); mira(c,(lerp(-.55,.25,k),lerp(-2.0,-2.7,k),lerp(1.12,1.5,k)),(0,0,lerp(.86,1.0,k)),0,foco=lerp(1.95,2.7,k)-.02); q=kf(t,[(2.3,0),(3.0,.35),(3.3,.35),(3.9,.7),(4.2,.7),(5.2,1.0)],out)
+        k=io(t/6); mira(c,(lerp(-.45,.25,k),lerp(-1.75,-2.7,k),lerp(1.95,1.62,k)),(0,0,lerp(.84,1.03,k)),0,foco=lerp(2.05,2.7,k)-.02); q=kf(t,[(2.3,0),(3.0,.35),(3.3,.35),(3.9,.7),(4.2,.7),(5.2,1.0)],out)
         p.pon(kf(t,[(3.2,-.34),(4.4,.05),(4.8,.05),(5.9,.95)],io),0,0,t); clima(W,.55+.45*k)
         for o,a,r,e in T: o.location=((r+.07*q)*math.cos(a),(r+.07*q)*math.sin(a),.838+.035*math.sin(q*math.pi*.5)*(1-r*3)+.03*math.sin(math.pi*cl(q*1.4-r*3))); o.scale=(e,e,e); o.rotation_euler=(a+q*3*r*8,a*2,q*2)
     rodar(sc,'s1',6,mv,sueltos)
