@@ -4,7 +4,7 @@
  "escenas": [
   {"id": "intro", "frases": [
     ["Muchos tienen metas. Pocos saben si se están acercando."],
-    ["Soy Aldo, y hoy te enseño a medirlo."]]},
+    ["Y hoy te enseño a medirlo."]]},
   {"id": "sigla", "frases": [
     ["Se llama OKR: Objetivos y Resultados Clave.", "Se llama OKR: Objetivos y Resultados Clave."],
     ["El objetivo es el destino."],

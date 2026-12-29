@@ -340,7 +340,8 @@ button.crest{border:3px solid #3b2410;cursor:pointer}.compass{pointer-events:aut
 :is(#view,.sheet) [data-tedit]>div:first-child{white-space:normal!important;overflow:hidden!important;display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow-wrap:break-word;text-overflow:ellipsis}
 :is(#view,.sheet) .sub,:is(#view,.sheet) h2,:is(#view,.sheet) h3,:is(#view,.sheet) b{overflow-wrap:break-word}
 .ctask span:first-child,.cbo span{min-width:0;overflow-wrap:break-word}
-.helpq{justify-self:end;margin:-4px 0 8px auto;display:block;border:1.5px solid var(--line);background:var(--card);color:var(--mut);border-radius:20px;padding:4px 12px;font:700 12px inherit;font-family:inherit;cursor:pointer}
+.tut-q{position:fixed;left:12px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:35;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);background:var(--card);color:var(--mut);opacity:.75;box-shadow:0 3px 10px #0002;cursor:pointer;padding:0}.tut-q[hidden]{display:none}body.focus-on .tut-q{display:none}
+@media(min-width:900px){.tut-q{bottom:16px}}
 .tvid{position:fixed;inset:0;z-index:95;background:var(--bg);color:var(--ink);overflow:auto;padding:calc(env(safe-area-inset-top,0px) + 12px) 12px calc(24px + env(safe-area-inset-bottom,0px))}
 .tvid-w{max-width:420px;margin:auto;display:grid;gap:10px}.tvid video{width:100%;aspect-ratio:9/16;max-height:74vh;background:#000;border-radius:14px}
 .tut-item{width:100%;cursor:pointer;gap:12px;font:inherit;color:inherit}.tut-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-weight:800;font-size:13px}.tut-n.on{background:#22c55e;border-color:#22c55e;color:#fff}
@@ -817,7 +818,6 @@ function renderNav(){
   const all=[
     {id:'today',grp:'Diario',ico:'☀️',n:'Hoy',cnt:S.inbox.length?`+${S.inbox.length}`:''},
     ...MOD_LIST.filter(x=>m[x.id]).map(x=>({...x,cnt:x.id==='projects'?openCnt:x.id==='knowledge'?S.knowledge.length:x.id==='crm'?S.crm.length:''})),
-    {id:'tutorial',grp:'Sistema',ico:'🎬',n:'Tutorial',cnt:''},
     {id:'settings',grp:'Sistema',ico:'⚙️',n:'Datos y Ajustes',cnt:''}
   ];
   all.forEach(x=>{if(bloqueado(x.id))x.cnt='🔒'});
