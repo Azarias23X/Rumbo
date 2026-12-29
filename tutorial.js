@@ -10,8 +10,10 @@ const abierto=id=>!!(S.settings.tutAuto&&S.settings.tutAuto[id]);
 const anotar=(k,id)=>{S.settings[k]=S.settings[k]||{};if(S.settings[k][id])return;S.settings[k][id]=day();save()};
 const dur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const porRuta=r=>L().find(v=>v.mods.includes(r));
-/* algo abierto encima: no interrumpir */
-const ocupado=()=>!!document.querySelector('.tvid,.foco,.rsm,.caminos,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
+/* Ventanas emergentes: el tutorial nunca se abre encima de una, y si aparece otra, le deja el lugar. */
+const VENTANAS='.foco,.rsm,.caminos,.namegate,.coach,.cap,.sheet-bg,.talk,.cta,.wrp';
+const ocupado=()=>!!document.querySelector('.tvid,.abub,'+VENTANAS)||document.getElementById('modalRoot').children.length>0||!!document.activeElement?.matches('input:not([type=checkbox]),textarea,select');
+let ceder=null;
 
 window.vTutorial=function(){
   const l=L(),n=l.filter(v=>visto(v.id)).length;
@@ -48,8 +50,10 @@ window.verTutorial=function(id,alCerrar,solo){
   fetch('tutorial/'+v.id+'.mp4'+(v.v?'?v='+v.v:''),{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
     if(!o.isConnected)return;url=URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}));msg.hidden=true;vid.src=url;vid.play().catch(()=>{});
   }).catch(()=>{if(o.isConnected)falla()});
-  const soltar=()=>{ctl.abort();vid.pause();vid.removeAttribute('src');vid.load();if(url)URL.revokeObjectURL(url);o.remove()};
+  const soltar=()=>{ceder=null;ctl.abort();vid.pause();vid.removeAttribute('src');vid.load();if(url)URL.revokeObjectURL(url);o.remove()};
   const cerrar=()=>{soltar();render();alCerrar&&alCerrar()};
+  /* si aparece otra ventana: se cierra, y si se había abierto solo, vuelve a ofrecerse cuando quede libre */
+  ceder=()=>{soltar();if(solo){delete S.settings.tutAuto[v.id];save();esperar()}alCerrar&&alCerrar()};
   vid.ontimeupdate=()=>{if(vid.duration&&vid.currentTime/vid.duration>.9)anotar('tut',v.id)};
   vid.onerror=()=>{if(vid.getAttribute('src'))falla()};
   o.querySelector('[data-x]').onclick=cerrar;
@@ -74,11 +78,12 @@ window.tutorialBienvenida=function(despues){
 const porId=id=>L().find(v=>v.id===id);
 
 /* Abre solo lo que todavía no se mostró: primero la bienvenida y, al entrar a cada módulo, su video. */
-function quizas(cambio){
+function quizas(){
   if(S.settings.modo==='simple'||S.settings.caminoPend||!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
-  if(UI.route==='tutorial'||ocupado())return;
+  if(UI.route==='tutorial')return;
+  if(ocupado())return esperar();
   if(porId(INICIO)&&!abierto(INICIO))return verTutorial(INICIO,null,true);
-  const v=cambio&&porRuta(UI.route);
+  const v=cambiado&&porRuta(UI.route);
   if(v&&!abierto(v.id)&&!bloqueado(UI.route))verTutorial(v.id,null,true);
 }
 
@@ -91,11 +96,14 @@ function boton(){
 }
 addEventListener('resize',boton);
 
-let antes=UI.route,espera=0;
+let antes=UI.route,espera=0,cambiado=false;   /* cambiado: ya se entró a algún módulo desde que abrió la app */
+function esperar(){clearTimeout(espera);espera=setTimeout(quizas,1500)}
+const vigia=new MutationObserver(m=>{if(ceder&&m.some(x=>[...x.addedNodes].some(n=>n.nodeType===1&&n.matches(VENTANAS))))ceder()});
+vigia.observe(document.body,{childList:true});vigia.observe(document.getElementById('modalRoot'),{childList:true});
 const _r=render;
 render=function(){
   _r();boton();
-  if(UI.route!==antes){antes=UI.route;clearTimeout(espera);espera=setTimeout(()=>quizas(true),350)}
+  if(UI.route!==antes){antes=UI.route;cambiado=true;clearTimeout(espera);espera=setTimeout(quizas,350)}
 };
 /* la lista completa se abre desde Datos y Ajustes */
 const _vs=vSettings;
@@ -106,6 +114,6 @@ document.addEventListener('click',e=>{
 });
 document.addEventListener('change',e=>{if(e.target.matches('[data-tutboton]')){S.settings.tutBoton=e.target.checked;save();boton()}});
 /* quien ya tenía cuenta ve la bienvenida la próxima vez que abre la app */
-addEventListener('load',()=>setTimeout(()=>quizas(false),1100));
+addEventListener('load',()=>setTimeout(quizas,1100));
 render();
 })();
