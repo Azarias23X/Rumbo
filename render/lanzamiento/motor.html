@@ -1,0 +1,221 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Plus Jakarta Sans','Inter',system-ui,sans-serif;background:#000;color:#fff}
+.sc{position:absolute;inset:0;overflow:hidden;display:none}
+.a{position:absolute}.c{left:60px;right:60px;text-align:center}
+.h1{font-weight:800;font-size:104px;line-height:1.06;letter-spacing:-2px}
+.h2{font-weight:800;font-size:78px;line-height:1.1;letter-spacing:-1px}
+.h3{font-weight:700;font-size:52px;line-height:1.25}
+.pill{display:inline-block;background:#fff;color:#141414;border-radius:99px;padding:30px 64px;font-weight:800;font-size:54px;box-shadow:0 20px 60px #0005}
+.grad{background:linear-gradient(95deg,#ff8a4d,#ff3d8b 55%,#8b5cf6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.bg-marca{background:radial-gradient(900px 900px at 20% 12%,#ff8a4d,transparent 62%),radial-gradient(1000px 1000px at 95% 40%,#e8368f,transparent 62%),linear-gradient(160deg,#3b2a78,#14102e)}
+.bg-noche{background:radial-gradient(900px 700px at 50% 30%,#2b2550,#0b0a14 75%)}
+.bg-gris{background:#d9d8d4;color:#222}
+.tel{position:absolute;left:220px;top:520px;width:640px;height:1313px;border-radius:84px;background:#0c0c0e;padding:18px;box-shadow:0 50px 120px #0009}
+.tel>div{position:relative;width:100%;height:100%;border-radius:66px;overflow:hidden;background:#f5f5f4}
+.tel img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top}
+.win{position:absolute;width:620px;background:#f4f4f2;color:#333;border-radius:30px;box-shadow:0 30px 70px #0006;overflow:hidden;font-size:34px}
+.win h4{background:#c9c8c4;padding:22px 30px;font-size:34px;display:flex;justify-content:space-between}
+.win p{padding:20px 30px;border-bottom:2px solid #e2e1de;display:flex;gap:20px;align-items:center}
+.box{width:36px;height:36px;border:4px solid #999;border-radius:8px;flex:none}
+.card{position:absolute;left:80px;right:80px;background:#fff;color:#141414;border-radius:40px;padding:36px 44px;box-shadow:0 26px 60px #0005;display:flex;align-items:center;gap:36px;font-size:48px;font-weight:800}
+.card small{display:block;font-size:34px;font-weight:600;color:#77756f}
+.chk{width:84px;height:84px;border-radius:50%;border:6px solid #cfcdc7;flex:none;display:grid;place-items:center}
+.chk.on{background:#22c55e;border-color:#22c55e}.chk svg{width:52px;height:52px;opacity:0}.chk.on svg{opacity:1}
+.ic{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#ff6a3d,#e8368f)}
+.ic svg{width:54px;height:54px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.globo{position:absolute;background:#fff;color:#141414;border-radius:44px;padding:34px 46px;font-size:48px;font-weight:700;max-width:760px;box-shadow:0 20px 50px #0007}
+.tachado{position:absolute;left:0;top:50%;height:10px;background:#d9371b;border-radius:8px}
+.aldo{position:absolute}.aldo svg{width:100%;height:100%;overflow:visible}
+#fl{position:absolute;inset:0;background:#fff;opacity:0;z-index:50;pointer-events:none}
+</style>
+<body><div id="defs"></div><div id="esc"></div><div id="fl"></div>
+<script>
+const V = +(new URLSearchParams(location.search).get('v') || 1);
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const out = x => 1 - Math.pow(1 - cl(x), 3), back = x => { x = cl(x); const s = 1.9; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+const ICO = {
+  hoy: '<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>',
+  hab: '<path d="M12 21c-5 0-8-3.500-8-8 5 0 8 2.500 8 8zM12 21c5 0 8-3.500 8-8-5 0-8 2.500-8 8zM12 14V4"/><circle cx="12" cy="5" r="2"/>',
+  pla: '<path d="M12 2v20M17 6H9.500a3.500 3.500 0 0 0 0 7h5a3.500 3.500 0 0 1 0 7H6"/>',
+  met: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
+  pesa: '<path d="M6 7v10M18 7v10M3 9v6M21 9v6M6 12h12"/>',
+  libro: '<path d="M12 6c-2-2-5-2-9-1v14c4-1 7-1 9 1 2-2 5-2 9-1V5c-4-1-7-1-9 1zM12 6v14"/>',
+  ok: '<path d="M4 12.500l5 5L20 6.500"/>'
+};
+const ico = k => `<div class="ic"><svg viewBox="0 0 24 24">${ICO[k]}</svg></div>`;
+const tilde = `<svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.500" stroke-linecap="round" stroke-linejoin="round">${ICO.ok}</svg>`;
+const llama = (w) => `<svg viewBox="0 0 100 130" width="${w}" height="${w * 1.3}"><defs><linearGradient id="fg" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#ff3d5a"/><stop offset=".6" stop-color="#ff8a1f"/><stop offset="1" stop-color="#ffd43b"/></linearGradient></defs><path fill="url(#fg)" d="M52 4c6 24 40 38 40 76 0 28-19 46-42 46S8 108 8 82c0-18 10-30 18-38 0 12 6 18 12 20C32 40 40 16 52 4z"/><path fill="#ffe58a" d="M50 66c4 14 20 20 20 36a20 20 0 0 1-40 0c0-10 6-16 10-20 0 7 3 10 6 11-2-11 0-20 4-27z"/></svg>`;
+
+/* ---- armado: cada escena tiene inicio, fin, html y (opcional) movimiento propio ---- */
+const ESC = [], SFX = [];
+function S(a, b, clase, html, mover, entra = 'zoom') {
+  const d = document.createElement('div'); d.className = 'sc ' + clase; d.innerHTML = html; document.getElementById('esc').appendChild(d);
+  ESC.push({ a, b, d, mover, entra, q: s => d.querySelector(s), qa: s => [...d.querySelectorAll(s)] });
+}
+const sfx = (t, k) => SFX.push([+t.toFixed(3), k]);
+/* texto que entra palabra por palabra (subtítulos grandes) */
+function palabras(txt, at, paso = .09, grad = []) {
+  return txt.split(' ').map((w, i) => `<span data-at="${(at + i * paso).toFixed(2)}" data-an="pop" style="display:inline-block;margin:0 .13em"${grad.includes(i) ? ' class="grad"' : ''}>${w}</span>`).join(' ');
+}
+const A = (at, an, html, style = '', cls = '') => `<div class="a ${cls}" data-at="${at}" data-an="${an}" style="${style}">${html}</div>`;
+const logo = (w) => `<img src="img/logo.svg" style="width:${w}px;height:${w}px">`;
+let ALDO = '';
+
+function cta(a, b, titulo, gi) {
+  sfx(a, 'impacto'); sfx(a + 1.5, 'ding');
+  S(a, b, 'bg-marca', A(.1, 'pop', logo(300), 'left:390px;top:330px')
+    + `<div class="a c h1" style="top:730px">${palabras(titulo, .35, .1, gi)}</div>`
+    + A(1.2, 'up', 'Hábitos · tareas · finanzas · metas<br>todo en un solo lugar', 'top:1150px;opacity:.9', 'c h3')
+    + A(1.5, 'pop', '<span class="pill">rumbopa.com</span>', 'top:1370px', 'c'), (s, t) => {
+      const p = s.q('.pill'); p.style.transform = `scale(${1 + Math.max(0, Math.sin((t - 2) * 5)) * .035})`;
+    });
+}
+const telefono = (imgs, top = 520) => `<div class="tel" style="top:${top}px"><div>${imgs.map(i => `<img src="img/${i}.png">`).join('')}</div></div>`;
+/* las pantallas pasan deslizando, como con el dedo */
+function deslizar(s, t, paso) {
+  const im = s.qa('.tel img');
+  im.forEach((e, i) => { const x = i === 0 ? 0 : 1 - out((t - i * paso) / .35); e.style.transform = `translateX(${x * 104}%)`; });
+  s.q('.tel').style.transform = `perspective(2200px) rotateY(${Math.sin(t * .9) * 5}deg) translateY(${Math.sin(t * 1.6) * 10}px)`;
+}
+function mapa(a, b, frase, gi) {
+  sfx(a, 'barrido'); sfx(a + .5, 'magia');
+  S(a, b, 'bg-noche', `<div class="a" style="inset:0;overflow:hidden"><img class="m" src="img/mapa.png" style="width:100%;height:100%;object-fit:cover;transform-origin:50% 62%"></div>
+    <div class="a" style="inset:0;background:linear-gradient(#0b0a14f2 0,#0b0a14cc 24%,transparent 42%,transparent 78%,#0b0a14e6)"></div>
+    <div class="a c h2" style="top:250px">${palabras(frase, .3, .1, gi)}</div>
+    <div class="aldo guia" style="left:40px;bottom:170px;width:360px;height:450px">${ALDO}</div>`,
+    (s, t) => { const k = out(t / (b - a)); s.q('.m').style.transform = `scale(${1.04 + k * .3})`; s.q('.guia').style.transform = `translate(${(1 - back((t - .3) / .5)) * -500}px,${Math.abs(Math.sin(t * 5)) * -24}px)`; }, 'arriba');
+}
+
+async function armar() {
+  ALDO = await (await fetch('img/aldo.svg')).text();
+  ALDO = ALDO.replace(' xmlns="http://www.w3.org/2000/svg"', '');
+  const tmp = document.createElement('div'); tmp.innerHTML = ALDO;
+  const svgs = [...tmp.querySelectorAll('svg')];
+  if (svgs.length > 1) { document.getElementById('defs').append(svgs[0]); ALDO = svgs[svgs.length - 1].outerHTML; }
+  ({ 1: apps, 2: racha, 3: anio }[V])();
+  await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
+  await document.fonts.ready;
+}
+
+/* ===== 1. Muchas apps → una ===== */
+function apps() {
+  sfx(.1, 'impacto');
+  S(0, 3, 'bg-noche', `<div class="a c h1" style="top:640px">${palabras('¿Cuántas apps usás para organizar tu vida?', .15, .16, [1, 2])}</div>`);
+  const win = (t, filas, x, y, at, rot) => A(at, 'pop', `<div class="win" style="transform:rotate(${rot}deg)"><h4><span>${t}</span><span>×</span></h4>${filas.map(f => `<p><span class="box"></span>${f}</p>`).join('')}</div>`, `left:${x}px;top:${y}px`, 'w');
+  [3.1, 4.2, 4.8, 5.3, 5.8, 6.2].forEach(x => sfx(x, 'pop')); sfx(6.3, 'subida');
+  const generica = `<div class="tel w0" style="top:380px"><div style="background:#ececea;color:#333;font-size:40px">
+    <div style="background:#8b8a86;color:#fff;padding:70px 44px 36px;font-size:50px;font-weight:700">Mis hábitos</div>
+    ${['Tomar agua', 'Caminar', 'Leer 10 minutos', 'Meditar', 'Estudiar', 'Dormir temprano'].map(h => `<p style="display:flex;gap:28px;align-items:center;padding:38px 44px;border-bottom:3px solid #d8d7d3"><span class="box"></span>${h}</p>`).join('')}
+    <p style="text-align:center;color:#999;padding:50px">+ Agregar hábito</p></div></div>`;
+  S(3, 7.4, 'bg-gris', generica
+    + win('Notas', ['idea!! no olvidar', 'comprar pan', '???'], 40, 360, 1.2, -5)
+    + win('mis_gastos_v3.xlsx', ['Alquiler …', 'Varios …', '#¡REF!'], 420, 450, 1.7, 4)
+    + win('Calendario', ['Reunión (¿hoy?)', 'Turno'], 60, 1150, 2.3, 3)
+    + win('Tareas', ['32 vencidas'], 410, 1020, 2.8, -4)
+    + win('Recordatorios', ['Recordar revisar notas'], 200, 1420, 3.2, -2)
+    + A(.2, 'up', '<span class="pill" style="font-size:50px;background:#141414;color:#fff"><b class="n">1 app abierta</b></span>', 'top:150px', 'c')
+    + A(3.3, 'pop', '<span class="pill" style="background:#d9371b;color:#fff;font-size:60px">¿Y lo importante?</span>', 'top:1700px', 'c'),
+    (s, t) => {
+      const na = 1 + [1.2, 1.7, 2.3, 2.8, 3.2].filter(x => t > x).length; s.q('.n').textContent = na === 1 ? '1 app abierta' : na + ' apps abiertas';
+      const temblor = cl((t - 2.3) / 2) * 16;
+      s.qa('.w').forEach((e, i) => { e.style.marginLeft = Math.sin(t * 40 + i * 2) * temblor + 'px'; });
+      const tel = s.q('.w0'), k = cl((t - 3.9) / .5);   /* todo se lo traga el centro */
+      tel.style.transform = `scale(${(1 - out(t / 1.2) * .06) * (1 - k * .95)}) rotate(${Math.sin(t * 40) * temblor * .05 - k * 200}deg)`;
+      if (k > 0) s.qa('.w').forEach((e, i) => { const r = e.firstElementChild; const cx = parseFloat(e.style.left) + 310, cy = parseFloat(e.style.top) + r.offsetHeight / 2;
+        e.style.transform = `translate(${(540 - cx) * k * k}px,${(960 - cy) * k * k}px) scale(${1 - k * .95}) rotate(${k * 260}deg)`; });
+    });
+  sfx(7.4, 'impacto'); sfx(7.5, 'magia');
+  S(7.4, 9.8, 'bg-marca', A(0, 'pop', logo(380), 'left:350px;top:520px')
+    + `<div class="a c h1" style="top:1010px">${palabras('Todo eso. En una sola.', .25, .14, [3, 4])}</div>`);
+  [9.8, 11.9, 14, 16.1].forEach(x => sfx(x, 'barrido'));
+  const fr = [['hoy', 'Tu día, claro', 'Lo urgente y lo importante primero'], ['habitos', 'Hábitos que se sostienen', 'Con rachas y seguimiento'], ['finanzas', 'Tu plata, a la vista', 'Sabé en qué se te va'], ['proyectos', 'Proyectos que avanzan', 'Tareas, fechas y metas']];
+  S(9.8, 18.2, 'bg-marca', fr.map((f, i) => `<div class="a c tit" style="top:130px"><div class="h2">${f[1]}</div><div class="h3" style="opacity:.85;margin-top:18px">${f[2]}</div></div>`).join('') + telefono(fr.map(f => f[0]), 490),
+    (s, t) => { deslizar(s, t, 2.1); s.qa('.tit').forEach((e, i) => { const x = t - i * 2.1, v = x > 0 && (x < 2.1 || i === 3); e.style.opacity = v ? out(x / .25) : 0; e.style.transform = `translateY(${(1 - back(x / .35)) * 70}px)`; }); });
+  mapa(18.2, 21.4, 'Y cada avance mueve tu mundo', [3, 4, 5]);
+  cta(21.4, 25.5, 'Tu vida en orden, como en un juego', [4, 5, 6, 7]);
+}
+
+/* ===== 2. La racha que te hace avanzar ===== */
+function racha() {
+  sfx(.05, 'impacto'); for (let i = 0; i < 14; i++) sfx(.3 + i * .12, 'tic');
+  S(0, 3.4, 'bg-noche', A(0, 'pop', llama(360), 'left:360px;top:300px', 'f')
+    + A(.2, 'pop', '<div class="n" style="font-size:300px;font-weight:800;line-height:1">1</div>', 'top:800px', 'c')
+    + `<div class="a c h2" style="top:1240px">${palabras('días de racha en TikTok', .4, .1)}</div>`,
+    (s, t) => { s.q('.n').textContent = Math.max(1, Math.round(out((t - .2) / 2.1) * 247)); s.q('.f').firstElementChild.style.transform = `scale(${1 + Math.sin(t * 11) * .03},${1 + Math.cos(t * 9) * .05})`; });
+  sfx(3.5, 'pop'); sfx(4.4, 'pop'); sfx(5.9, 'golpe');
+  S(3.4, 7.6, 'bg-noche', A(.1, 'left', '¡No cortes la racha!', 'left:70px;top:420px', 'globo')
+    + A(1, 'right', 'Jamás. 247 días seguidos', 'right:70px;top:640px;background:#ff3d8b;color:#fff', 'globo')
+    + `<div class="a c h1" style="top:1000px">${palabras('¿Y qué cambió en tu vida?', 2.3, .13, [2, 3, 4, 5])}</div>`);
+  sfx(7.6, 'barrido'); sfx(8, 'magia');
+  S(7.6, 9.9, 'bg-marca', `<div class="a c h1" style="top:700px">${palabras('Imaginá una racha que te haga progresar', .15, .12, [5, 6])}</div>`, null, 'arriba');
+  const tiempos = [.7, 1.7, 2.7, 3.7];
+  tiempos.forEach(x => { sfx(9.9 + x, 'ding'); sfx(9.9 + x + .15, 'moneda'); }); sfx(9.9 + 4.5, 'nivel');
+  const hab = [['pesa', 'Entrenar', '3 veces por semana'], ['libro', 'Leer 10 minutos', 'Todos los días'], ['pla', 'Anotar mis gastos', 'Antes de dormir'], ['met', 'Avanzar mi proyecto', 'Una tarea importante']];
+  S(9.9, 15.6, 'bg-marca', A(0, 'up', '<div class="h2">Tus hábitos de hoy</div>', 'top:170px', 'c')
+    + A(.1, 'up', `<div style="display:flex;gap:30px;justify-content:center;align-items:center">${llama(80)}<span class="h2"><b class="d">6</b> días</span></div>`, 'top:310px', 'c')
+    + hab.map((h, i) => A((.1 + i * .1).toFixed(2), 'left', `<div class="chk">${tilde}</div><div>${h[1]}<small>${h[2]}</small></div>`, `top:${540 + i * 210}px`, 'card') + A(tiempos[i], 'sube', '<span class="pill" style="font-size:46px;padding:14px 34px;background:#ffd43b">+XP</span>', `right:110px;top:${570 + i * 210}px`, 'xp')).join('')
+    + A(.3, 'up', '<div style="height:44px;border-radius:30px;background:#fff3;overflow:hidden"><div class="b" style="height:100%;width:35%;background:linear-gradient(90deg,#ffd43b,#ff8a1f)"></div></div><div class="h3 nv" style="text-align:center;margin-top:22px">Nivel 2</div>', 'left:90px;right:90px;top:1450px'),
+    (s, t) => {
+      const hechos = tiempos.filter(x => t >= x).length;
+      s.qa('.chk').forEach((e, i) => { e.classList.toggle('on', t >= tiempos[i]); e.style.transform = `scale(${t >= tiempos[i] ? 1 + Math.max(0, .35 - (t - tiempos[i])) : 1})`; });
+      s.qa('.xp').forEach((e, i) => { const x = t - tiempos[i]; e.style.opacity = x < 0 ? 0 : cl(1.2 - x); e.style.transform = `translateY(${-out(x / 1.1) * 130}px) scale(${back(x / .3)})`; });
+      s.q('.b').style.width = (35 + 65 * out((t - .7) / 3.6)) + '%'; s.q('.nv').textContent = t > 4.5 ? '¡Subiste a nivel 3!' : 'Nivel 2'; s.q('.d').textContent = hechos > 0 ? 7 : 6;
+    });
+  sfx(15.6, 'barrido');
+  mapa(15.6, 19.4, 'Tu constancia te hace avanzar en tu propio mundo', [5, 6, 7, 8]);
+  cta(19.4, 23.5, 'Que tu racha te lleve a algún lado', [4, 5, 6]);
+}
+
+/* ===== 3. Arrancar 2027 ===== */
+function anio() {
+  const chispas = Array.from({ length: 90 }, (_, i) => `<i class="a ch" style="width:16px;height:16px;border-radius:50%;background:${['#ffd43b', '#ff3d8b', '#8b5cf6', '#4ade80', '#60a5fa'][i % 5]}"></i>`).join('');
+  const fuegos = (s, t) => s.qa('.ch').forEach((e, i) => { const g = i % 3, x = (t - g * .7) % 2.1, c = [[260, 420], [820, 600], [480, 1500]][g], an = (i / 30) * Math.PI * 2 * 3;
+    e.style.opacity = x < 0 || x > 1.4 ? 0 : 1 - x / 1.4; e.style.left = c[0] + Math.cos(an) * out(x / 1.4) * (220 + (i % 5) * 40) + 'px'; e.style.top = c[1] + Math.sin(an) * out(x / 1.4) * (220 + (i % 5) * 40) + x * x * 90 + 'px'; });
+  sfx(.05, 'fuegos'); sfx(.8, 'fuegos'); sfx(1.5, 'fuegos');
+  S(0, 3.5, 'bg-noche', chispas + A(.1, 'pop', '31 de diciembre', 'top:640px;opacity:.85', 'c h2')
+    + `<div class="a c h1" style="top:820px">${palabras('¿Otra vez los mismos propósitos?', 1, .14, [3, 4])}</div>`, fuegos);
+  const L = ['Ir al gimnasio', 'Ahorrar', 'Leer más', 'Ordenarme de una vez'];
+  L.forEach((_, i) => { sfx(3.7 + i * .25, 'pop'); sfx(5.4 + i * .35, 'tachar'); }); sfx(7, 'golpe');
+  S(3.5, 8.3, 'bg-gris', A(0, 'up', '<div class="h2">Mis propósitos</div>', 'top:300px', 'c')
+    + L.map((x, i) => A((.2 + i * .25).toFixed(2), 'right', `<div class="chk"></div><div style="position:relative">${x}<i class="tachado"></i></div>`, `top:${500 + i * 190}px`, 'card')).join('')
+    + A(3.5, 'sello', '<div style="border:12px solid #d9371b;color:#d9371b;border-radius:28px;padding:26px 50px;font-size:76px;font-weight:800;background:#fffc;text-align:center">15 DE ENERO<br>ABANDONADOS</div>', 'left:170px;right:170px;top:1350px'),
+    (s, t) => { s.qa('.tachado').forEach((e, i) => { e.style.width = out((t - 1.9 - i * .35) / .25) * 100 + '%'; }); s.qa('.card').forEach((e, i) => { e.style.filter = t > 2.2 + i * .35 ? 'grayscale(1)' : ''; }); });
+  sfx(8.3, 'barrido'); sfx(9.3, 'impacto');
+  S(8.3, 11.1, 'bg-noche', `<div class="a c h1" style="top:600px">${palabras('No te falta voluntad.', .1, .12)}</div><div class="a c h1" style="top:980px">${palabras('Te falta un sistema.', 1.1, .14, [2, 3])}</div>`);
+  const P = [['pesa', 'Ir al gimnasio', 'Un hábito: 3 veces por semana'], ['pla', 'Ahorrar', 'Mirá en qué se va tu plata'], ['libro', 'Leer más', '10 minutos, con racha'], ['met', 'Ordenarme', 'Metas partidas en tareas']];
+  sfx(11.1, 'barrido'); P.forEach((_, i) => sfx(11.6 + i * .6, 'ding'));
+  S(11.1, 15.2, 'bg-marca', `<div class="a c h2" style="top:220px">${palabras('Con Rumbo, cada propósito tiene un plan', .1, .1, [1])}</div>`
+    + P.map((x, i) => A((.5 + i * .6).toFixed(2), 'left', `${ico(x[0])}<div>${x[1]}<small>${x[2]}</small></div>`, `top:${620 + i * 230}px`, 'card')).join(''), null, 'arriba');
+  [15.2, 16.4, 17.6].forEach(x => sfx(x, 'barrido'));
+  S(15.2, 18.9, 'bg-marca', `<div class="a c h2" style="top:170px">${palabras('Y lo seguís día a día', .1, .1, [3, 4])}</div>` + telefono(['hoy', 'habitos', 'estrategia'], 450), (s, t) => deslizar(s, t, 1.2));
+  mapa(18.9, 22.2, 'Tu vida en orden, como en un juego', [4, 5, 6, 7]);
+  cta(22.2, 26.5, 'Arrancá tu 2027 con Rumbo', [2, 4]);
+}
+
+/* ---- tiempo ---- */
+window.draw = function (t) {
+  let flash = 0;
+  for (const s of ESC) {
+    const on = t >= s.a && t < s.b; s.d.style.display = on ? 'block' : 'none'; if (!on) continue;
+    const x = t - s.a, e = out(x / .28);
+    s.d.style.transform = s.a === 0 ? '' : s.entra === 'arriba' ? `translateY(${(1 - e) * 100}%)` : `scale(${1.18 - .18 * e})`;
+    s.d.style.filter = x < .2 && s.a > 0 ? `blur(${(1 - x / .2) * 14}px)` : '';
+    s.d.style.zIndex = Math.round(s.a * 10);
+    if (s.a > 0 && s.entra === 'zoom') flash = Math.max(flash, x < .16 ? (1 - x / .16) * .55 : 0);
+    for (const n of s.d.querySelectorAll('[data-at]')) {
+      const y = x - +n.dataset.at, an = n.dataset.an, k = out(y / .35), b = back(y / .38);
+      n.style.opacity = y < 0 ? 0 : cl(y / .14);
+      if (an === 'pop') n.style.transform = `scale(${.4 + .6 * b})`;
+      else if (an === 'up') n.style.transform = `translateY(${(1 - b) * 90}px)`;
+      else if (an === 'left') n.style.transform = `translateX(${(1 - b) * -500}px)`;
+      else if (an === 'right') n.style.transform = `translateX(${(1 - b) * 500}px)`;
+      else if (an === 'sello') n.style.transform = `scale(${2.6 - 1.6 * k}) rotate(-9deg)`;
+    }
+    s.mover && s.mover(s, x);
+  }
+  document.getElementById('fl').style.opacity = flash;
+};
+window.listo = armar().then(() => ({ dur: Math.max(...ESC.map(s => s.b)), sfx: SFX }));
+</script></body>
