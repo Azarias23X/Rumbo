@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"
+ffmpeg -v error -y -framerate 24 -i out/f%05d.jpg -i mezcla.wav -vf "unsharp=5:5:.35:3:3:0,noise=alls=2:allf=t,scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p" -af volume=${G:-0}dB,alimiter=limit=.84:level=0 -ar 48000 -c:v libx264 -crf 18 -maxrate 6M -bufsize 12M -preset medium -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart -shortest rumbo-cumplir-tarea.mp4
