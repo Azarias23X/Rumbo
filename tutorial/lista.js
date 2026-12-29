@@ -74,7 +74,7 @@ window.RUMBO_TUTORIAL=[
   ],
   "titulo": "Estrategia y OKRs",
   "sub": "Cómo pasar de «quiero» a «lo estoy logrando»",
-  "dur": 85,
+  "dur": 84,
   "glosario": [
    [
     "OKR",
@@ -101,7 +101,7 @@ window.RUMBO_TUTORIAL=[
   ],
   "titulo": "Tablero de KPIs",
   "sub": "Los números que te dicen cómo venís",
-  "dur": 48,
+  "dur": 47,
   "glosario": [
    [
     "KPI",

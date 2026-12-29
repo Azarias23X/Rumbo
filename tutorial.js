@@ -1,34 +1,43 @@
-/* Tutorial en video: lista con progreso, reproductor con glosario, botón «Cómo funciona» en cada módulo y bienvenida.
-   Los videos y sus textos están en tutorial/ (lista.js). Es gratis para todos. */
+/* Tutorial en video. Cada video se abre solo la primera vez que se entra a su módulo; después queda en un botón
+   chico abajo a la izquierda, que se puede ocultar. La lista completa está en Datos y Ajustes. Los videos y sus textos están en tutorial/. */
 (()=>{
 const L=()=>window.RUMBO_TUTORIAL||[];
+const INICIO='01-bienvenida';
+const ico=(d,n=16)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+const PLAY='<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z" fill="currentColor"/>',OK='<path d="M5 12.5l4.5 4.5L19 7.5"/>';
 const visto=id=>!!(S.settings.tut&&S.settings.tut[id]);
-const marcar=id=>{S.settings.tut=S.settings.tut||{};if(S.settings.tut[id])return;S.settings.tut[id]=day();save()};
+const abierto=id=>!!(S.settings.tutAuto&&S.settings.tutAuto[id]);
+const anotar=(k,id)=>{S.settings[k]=S.settings[k]||{};if(S.settings[k][id])return;S.settings[k][id]=day();save()};
 const dur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const porRuta=r=>L().find(v=>v.mods.includes(r));
+/* algo abierto encima: no interrumpir */
+const ocupado=()=>!!document.querySelector('.tvid,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
 
 window.vTutorial=function(){
   const l=L(),n=l.filter(v=>visto(v.id)).length;
-  return `<div class="card grid" style="gap:8px"><div class="row sp wrap"><b>🎬 Aprendé Rumbo con Aldo</b><span class="sub">${n} de ${l.length} vistos</span></div>
+  return `<div class="card grid" style="gap:8px"><div class="row sp wrap"><b>Aprendé Rumbo con Aldo</b><span class="sub">${n} de ${l.length} vistos</span></div>
     <div class="bar"><i style="width:${l.length?Math.round(n/l.length*100):0}%"></i></div>
     <div class="sub">Videos cortos, uno por módulo, con las palabras raras explicadas.</div></div>
   <div class="grid" style="gap:8px">${l.map((v,i)=>`<button class="card row sp tut-item" data-tut="${v.id}">
-    <span class="tut-n ${visto(v.id)?'on':''}">${visto(v.id)?'✓':i+1}</span>
+    <span class="tut-n ${visto(v.id)?'on':''}">${visto(v.id)?ico(OK):i+1}</span>
     <span style="flex:1;min-width:0;text-align:left"><b style="display:block">${esc(v.titulo)}</b><span class="sub">${esc(v.sub)}</span></span>
-    <span class="sub mono">▶ ${dur(v.dur)}</span></button>`).join('')}</div>`;
+    <span class="sub mono">${dur(v.dur)}</span></button>`).join('')}</div>`;
 };
 
-window.verTutorial=function(id,alCerrar){
+window.verTutorial=function(id,alCerrar,solo){
   const l=L(),i=l.findIndex(v=>v.id===id),v=l[i];if(!v)return;
   document.querySelector('.tvid')?.remove();
+  anotar('tutAuto',v.id);
   const o=document.createElement('div');o.className='tvid';o.setAttribute('role','dialog');o.setAttribute('aria-label','Tutorial: '+v.titulo);
   const sig=l[i+1];
-  o.innerHTML=`<div class="tvid-w"><div class="row sp"><b>${esc(v.titulo)}</b><button class="ibtn" data-x aria-label="Cerrar">✕</button></div>
+  o.innerHTML=`<div class="tvid-w"><div class="row sp"><b>${esc(v.titulo)}</b><button class="btn ghost sm" data-x>${solo?'Saltar':'Cerrar'}</button></div>
     <video controls playsinline></video>
     <div class="tvid-msg sub">Cargando video…</div>
     <div class="tvid-err sub" hidden>No pude cargar el video. Revisá tu conexión a internet y probá de nuevo.</div>
-    ${v.glosario.length?`<div class="card grid" style="gap:8px"><b>📖 Palabras de este video</b>${v.glosario.map(([t,d])=>`<div><b>${esc(t)}</b><div class="sub">${esc(d)}</div></div>`).join('')}</div>`:''}
-    ${sig?`<button class="btn" data-sig>Siguiente: ${esc(sig.titulo)} →</button>`:''}</div>`;
+    ${v.glosario.length?`<div class="card grid" style="gap:8px"><b>Palabras de este video</b>${v.glosario.map(([t,d])=>`<div><b>${esc(t)}</b><div class="sub">${esc(d)}</div></div>`).join('')}</div>`:''}
+    ${sig&&!solo?`<button class="btn" data-sig>Siguiente: ${esc(sig.titulo)} →</button>`:''}
+    <button class="btn ghost" data-todos>Ver todos los tutoriales</button>
+    ${S.settings.tutBoton===false?'':'<button class="btn ghost" data-ocultar>Ocultar el botón flotante de ayuda</button>'}</div>`;
   document.body.appendChild(o);
   const vid=o.querySelector('video');
   /* Se baja entero y se reproduce desde memoria: el dominio no entrega el video por partes y iPhone lo necesita así. */
@@ -38,37 +47,56 @@ window.verTutorial=function(id,alCerrar){
   }).catch(()=>{if(o.isConnected)falla()});
   const soltar=()=>{ctl.abort();vid.pause();vid.removeAttribute('src');vid.load();if(url)URL.revokeObjectURL(url);o.remove()};
   const cerrar=()=>{soltar();render();alCerrar&&alCerrar()};
-  vid.ontimeupdate=()=>{if(vid.duration&&vid.currentTime/vid.duration>.9)marcar(v.id)};
+  vid.ontimeupdate=()=>{if(vid.duration&&vid.currentTime/vid.duration>.9)anotar('tut',v.id)};
   vid.onerror=()=>{if(vid.getAttribute('src'))falla()};
   o.querySelector('[data-x]').onclick=cerrar;
   o.onkeydown=e=>{if(e.key==='Escape')cerrar()};
   const s=o.querySelector('[data-sig]');if(s)s.onclick=()=>{soltar();verTutorial(sig.id,alCerrar)};
+  const oc=o.querySelector('[data-ocultar]');if(oc)oc.onclick=()=>{S.settings.tutBoton=false;save();oc.remove();boton();toast('Botón oculto. Lo volvés a activar en Datos y Ajustes.')};
+  o.querySelector('[data-todos]').onclick=()=>{soltar();go('tutorial')};
   o.querySelector('[data-x]').focus();
 };
 
-/* Bienvenida: se ofrece una sola vez, a quien recién empieza. Devuelve true si la mostró. */
+/* Primera vez de quien recién empieza (la llama la pantalla del nombre). Devuelve true si abrió el video. */
 window.tutorialBienvenida=function(despues){
-  const v=L()[0];if(!v||S.settings.tutAsked)return false;
-  S.settings.tutAsked=true;save();
-  const o=document.createElement('div');o.className='namegate';o.setAttribute('role','dialog');o.setAttribute('aria-label','Recorrido de bienvenida');
-  o.innerHTML=`<div class="card grid" style="max-width:380px;width:100%;gap:10px;text-align:center"><div style="font-size:40px">🎬</div>
-    <b style="font-size:18px">¿Te muestro cómo funciona?</b><div class="sub">Un video corto con Aldo. Después lo encontrás en «Tutorial».</div>
-    <button class="btn" data-si>Ver el recorrido (${dur(v.dur)})</button><button class="btn ghost" data-no>Ahora no</button></div>`;
-  document.body.appendChild(o);
-  o.querySelector('[data-si]').onclick=()=>{o.remove();verTutorial(v.id,despues)};
-  o.querySelector('[data-no]').onclick=()=>{o.remove();despues&&despues()};
-  return true;
+  if(!porId(INICIO)||abierto(INICIO))return false;
+  verTutorial(INICIO,despues,true);return true;
 };
+const porId=id=>L().find(v=>v.id===id);
 
-const _bv=bindView;
-bindView=function(){
-  _bv();
-  const v=porRuta(UI.route),c=document.querySelector('#view > .container');
-  if(v&&c&&!c.querySelector('.helpq')){
-    const q=document.createElement('button');q.className='helpq';q.id='helpBtn';q.textContent='▶ Cómo funciona';q.setAttribute('aria-label','Ver el video: '+v.titulo);
-    q.onclick=()=>verTutorial(v.id);c.prepend(q);
-  }
-  if(UI.route==='tutorial')document.querySelectorAll('[data-tut]').forEach(b=>b.onclick=()=>verTutorial(b.dataset.tut));
+/* Abre solo lo que todavía no se mostró: primero la bienvenida y, al entrar a cada módulo, su video. */
+function quizas(cambio){
+  if(!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
+  if(UI.route==='tutorial'||ocupado())return;
+  if(porId(INICIO)&&!abierto(INICIO))return verTutorial(INICIO,null,true);
+  const v=cambio&&porRuta(UI.route);
+  if(v&&!abierto(v.id)&&!bloqueado(UI.route))verTutorial(v.id,null,true);
+}
+
+/* botón chico y discreto, flotando abajo a la izquierda */
+const q=document.createElement('button');q.className='tut-q';q.id='tutBtn';q.hidden=true;q.innerHTML=ico(PLAY,20);document.body.appendChild(q);
+function boton(){
+  const v=porRuta(UI.route);q.hidden=!v||S.settings.tutBoton===false;if(q.hidden)return;
+  q.title='Cómo funciona';q.setAttribute('aria-label','Cómo funciona: '+v.titulo);q.onclick=()=>verTutorial(v.id);
+  const m=document.getElementById('mainWrap');q.style.left=((m?m.getBoundingClientRect().left:0)+12)+'px';
+}
+addEventListener('resize',boton);
+
+let antes=UI.route,espera=0;
+const _r=render;
+render=function(){
+  _r();boton();
+  if(UI.route!==antes){antes=UI.route;clearTimeout(espera);espera=setTimeout(()=>quizas(true),350)}
 };
+/* la lista completa se abre desde Datos y Ajustes */
+const _vs=vSettings;
+vSettings=function(){return `<div class="card grid" style="margin-bottom:14px;gap:10px"><div class="row sp"><div><b>Tutoriales en video</b><div class="sub">Cómo funciona cada módulo.</div></div><button class="btn sm" data-tutlista>Ver</button></div><label class="row" style="gap:8px;cursor:pointer"><input type="checkbox" data-tutboton style="width:auto" ${S.settings.tutBoton===false?'':'checked'}> <span class="sub">Mostrar el botón flotante de ayuda en cada módulo</span></label></div>`+_vs()};
+document.addEventListener('click',e=>{
+  if(e.target.closest('[data-tutlista]'))return go('tutorial');
+  const b=e.target.closest('[data-tut]');if(b)verTutorial(b.dataset.tut);
+});
+document.addEventListener('change',e=>{if(e.target.matches('[data-tutboton]')){S.settings.tutBoton=e.target.checked;save();boton()}});
+/* quien ya tenía cuenta ve la bienvenida la próxima vez que abre la app */
+addEventListener('load',()=>setTimeout(()=>quizas(false),1100));
 render();
 })();
