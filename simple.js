@@ -80,7 +80,9 @@ const hecho_h=h=>(h.checks||[]).includes(hoy());
 const toca=h=>!h.paused&&(h.freq!=='dias'||(h.days||[]).includes(new Date().getDay()));
 
 /* ---------- pantalla Hoy ---------- */
-const fila=c=>`<div class="card sm-fila"><button class="sm-ok" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Marcar como hecha: ${esc(c.title)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18)}</button><span>${esc(c.title)}</span><button class="sm-st ${c.top?'on':''}" data-sm="star" data-ref="${c.k}:${esc(c.o.id)}" aria-pressed="${c.top}" aria-label="Importante">${svg(ESTRELLA,20)}</button></div>`;
+/* fecha y aviso, debajo del título */
+const cuando=c=>{const f=c.due>hoy()?window.recDia(c.due):'',r=c.o.rem&&c.o.rem>window.recAhora()?window.recChip(c.o.rem,f&&c.o.rem.slice(0,10)===c.due):'';return f||r?`<small class="sm-cu">${f?`<span>${f}</span>`:''}${r}</small>`:''};
+const fila=c=>`<div class="card sm-fila"><button class="sm-ok" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Marcar como hecha: ${esc(c.title)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18)}</button><span>${esc(c.title)}${cuando(c)}</span>${window.recBoton(c.k+':'+c.o.id,c.o)}<button class="sm-st ${c.top?'on':''}" data-sm="star" data-ref="${c.k}:${esc(c.o.id)}" aria-pressed="${c.top}" aria-label="Importante">${svg(ESTRELLA,20)}</button></div>`;
 function vista(){
   const todas=cosas(),atr=atrasadas(),ids=new Set(atr.map(c=>c.o.id));
   const paraHoy=todas.filter(c=>!c.luego&&!ids.has(c.o.id)&&(!c.due||c.due<=hoy()||c.top));
@@ -101,6 +103,9 @@ function vista(){
   h+=`<div class="sm-tit">Lo importante de hoy <span>${imp.length}/3</span></div>${imp.map(fila).join('')||'<div class="sub sm-vacio">Tocá la estrella de hasta tres cosas.</div>'}`;
   h+=`<div class="sm-tit">Lo demás</div>${ver.map(fila).join('')||`<div class="sub sm-vacio">${imp.length?'Nada más por ahora.':'No tenés nada anotado. Buen momento para respirar.'}</div>`}`;
   if(resto.length>7&&!UI.smTodo)h+=`<button class="btn ghost sm" data-sm="todo" style="width:100%">Ver ${resto.length-7} más</button>`;
+  /* lo que cae de mañana en adelante: antes quedaba guardado pero no se veía */
+  const viene=todas.filter(c=>!c.luego&&!c.top&&c.due>hoy()).sort((a,b)=>(a.due+(a.o.rem||'').slice(10)).localeCompare(b.due+(b.o.rem||'').slice(10))),verV=UI.smViene?viene:viene.slice(0,5);
+  if(viene.length)h+=`<div class="sm-tit" id="smViene">Lo que viene <span>${viene.length}</span></div>${verV.map(fila).join('')}`+(viene.length>5?`<button class="btn ghost sm" data-sm="viene" style="width:100%">${UI.smViene?'Ver menos':'Ver '+(viene.length-5)+' más'}</button>`:'');
   if(habitos.length)h+=`<div class="sm-tit">Hábitos</div><div class="sm-habs">${habitos.map(x=>`<button class="sm-hab ${hecho_h(x)?'on':''}" data-act="hb.tog" data-id="${esc(x.id)}|${hoy()}" aria-pressed="${hecho_h(x)}">${hecho_h(x)?svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16):''}${esc(x.name)}</button>`).join('')}</div>`;
   if(despues.length)h+=`<details class="card sm-luego" ${UI.smLuego?'open':''}><summary>Algún día <span class="sub">${despues.length}</span></summary>${despues.map(c=>`<div class="row sp" style="gap:8px;margin-top:10px"><span style="min-width:0">${esc(c.title)}</span><button class="btn ghost sm" data-sm="hoy" data-ref="${c.k}:${esc(c.o.id)}">Traer a hoy</button></div>`).join('')}</details>`;
   return `<div class="smp">${h}</div>`+(window.rumboLegal?window.rumboLegal():'');
@@ -111,6 +116,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-sm]');if(!b)return;
   const a=b.dataset.sm,ref=b.dataset.ref;
   if(a==='todo'){UI.smTodo=true;return render()}
+  if(a==='viene'){UI.smViene=!UI.smViene;return render()}
   if(a==='ok')return hecho(ref);
   if(a==='deshacer'){if(borrada){const k=borrada.k,arr=k==='t'?S.tasks:k==='m'?S.minor:S.inbox;arr.splice(borrada.i,0,borrada.o);borrada=null;save();render()}return}
   if(a==='cero'){atrasadas().forEach(c=>mover(c,'luego'));save();toast('Listo. Empezás de cero.');return render()}
@@ -125,7 +131,9 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   if(e.target.id!=='smForm')return;e.preventDefault();
   const v=document.getElementById('smIn').value.trim();if(!v)return;
-  S.minor=S.minor||[];S.minor.unshift({id:uid(),title:v,done:false,due:hoy(),min:5});borrada=null;save();render();
+  /* si escribió una fecha, una hora o «recordame», se entiende igual que por voz */
+  const L=parseLocal(v),it=L.length===1&&['tarea','menor'].includes(L[0].kind)&&(L[0].rec||L[0].due>hoy())?L[0]:null,rem=it&&it.rec?capRem(it.due,it.time):'';
+  S.minor=S.minor||[];const nid=uid();S.minor.unshift({id:nid,title:it?it.title:v,done:false,due:rem?rem.slice(0,10):it?it.due:hoy(),min:5,...(rem?{rem}:{})});if(it)toast('Anotado para '+window.recDia(rem?rem.slice(0,10):it.due).toLowerCase()+(rem?' a las '+rem.slice(11):''));if(rem)window.recActivar(nid);borrada=null;save();render();
   document.getElementById('smIn').focus();
 });
 document.addEventListener('toggle',e=>{const mm=e.target.dataset&&e.target.dataset.mm;if(mm){if(e.target.open)UI.modoAbierto=mm;else if(UI.modoAbierto===mm)UI.modoAbierto=''}},true);
