@@ -10,7 +10,7 @@ let modo=false,cola=null,hechas=0,quedan=0,turno=0,reloj=0,arrastrando=false,ani
 const caja=()=>document.getElementById('mnWrap');
 const hoy=()=>day();
 const pendientes=()=>(S.minor||[]).filter(m=>!m.done&&(!m.due||m.due<=hoy())).sort((a,b)=>(a.due||'9').localeCompare(b.due||'9'));
-const tapado=()=>document.hidden||UI.route!=='today'||document.getElementById('modalRoot').children.length>0||!!document.querySelector('.tvid,.rsm,.coach,.namegate,.cap,.sheet,.cta,.wrp,.talk');
+const tapado=()=>document.hidden||UI.route!=='today'||document.getElementById('modalRoot').children.length>0||!!document.querySelector('.tvid,.foco,.rsm,.coach,.namegate,.cap,.sheet,.cta,.wrp,.talk');
 const programar=(ms,f)=>{clearTimeout(reloj);reloj=setTimeout(f,ms)};
 
 /* sonidos suaves */

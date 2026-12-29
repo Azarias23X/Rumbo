@@ -11,7 +11,7 @@ const anotar=(k,id)=>{S.settings[k]=S.settings[k]||{};if(S.settings[k][id])retur
 const dur=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 const porRuta=r=>L().find(v=>v.mods.includes(r));
 /* algo abierto encima: no interrumpir */
-const ocupado=()=>!!document.querySelector('.tvid,.rsm,.caminos,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
+const ocupado=()=>!!document.querySelector('.tvid,.foco,.rsm,.caminos,.namegate,.coach,.cap,.sheet,.talk,.cta,.wrp')||document.getElementById('modalRoot').children.length>0;
 
 window.vTutorial=function(){
   const l=L(),n=l.filter(v=>visto(v.id)).length;
