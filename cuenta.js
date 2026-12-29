@@ -184,9 +184,9 @@ function sync() {
 }
 function changed() { if (!user || !ready) return; clearTimeout(timer); timer = setTimeout(sync, 2000); }
 
-const STATE = { off: '', subiendo: '⏳ Sincronizando…', ok: '✅ Todo sincronizado', espera: '⏳ Esperando que cierres el formulario',
-  adjuntos: '⚠️ Datos sincronizados, pero algún adjunto no subió', sinred: '📴 Sin conexión: se subirá al volver', error: '⚠️ No se pudo sincronizar. Se reintentará.' };
-function setState(s) { state = s; const el = document.getElementById('ctaState'); if (el) el.textContent = STATE[s]; }
+const STATE = { off: '', subiendo: 'Sincronizando…', ok: 'Todo sincronizado', espera: 'Esperando que cierres el formulario',
+  adjuntos: 'Datos sincronizados, pero algún adjunto no subió', sinred: 'Sin conexión: se subirá al volver', error: 'No se pudo sincronizar. Se reintentará.' };
+function setState(s) { state = s; const el = document.getElementById('ctaState'); if (el) { el.textContent = STATE[s]; el.dataset.s = s; } }
 
 /* ---------- Primer ingreso en un equipo ---------- */
 function ask(title, text, options) {
@@ -343,9 +343,16 @@ function newPassword() {
 }
 
 /* Tarjeta en Datos y Ajustes */
-const card = () => `<div class="card grid" style="margin-bottom:14px"><b>☁️ Tu cuenta</b>${user
-  ? `<div class="sub">${esc(user.email || '')}</div><div class="sub" id="ctaState">${STATE[state]}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" id="ctaSync">Sincronizar ahora</button><button class="btn ghost sm" id="ctaOut">Cerrar sesión</button><button class="btn ghost sm" id="ctaDel" style="color:#d9371b">Borrar mi cuenta</button></div>`
-  : `<div class="sub">Tus datos están solo en este equipo.</div><button class="btn sm" id="ctaIn">Iniciar sesión o crear cuenta</button>`}</div>`;
+const nube = '<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.1 9.6 4.2 4.2 0 0 0 7 18z"/></svg>';
+const card = () => {
+  if (!user) return `<div class="card cta-card" style="margin-bottom:14px"><div class="cta-top"><span class="cta-av">${nube}</span><div><b>Tu cuenta</b><div>Tus datos están solo en este equipo.</div></div></div>
+    <div class="cta-p">Con una cuenta los guardás a salvo y los ves en todos tus equipos.</div><button class="btn cta-w" id="ctaIn">Iniciar sesión o crear cuenta</button></div>`;
+  const nom = ((window.rumboState?.() || {}).settings?.userName || '').trim(), mail = user.email || '';
+  return `<div class="card cta-card" style="margin-bottom:14px"><div class="cta-top"><span class="cta-av">${esc((nom || mail || 'R').charAt(0).toUpperCase())}</span><div><b>${esc(nom || 'Tu cuenta')}</b><div>${esc(mail)}</div></div></div>
+    <div class="cta-st" id="ctaState" data-s="${state}">${STATE[state]}</div>
+    <div class="cta-bot"><button class="btn sm cta-w" id="ctaSync">Sincronizar ahora</button><button class="btn sm cta-g" id="ctaOut">Cerrar sesión</button></div>
+    <button class="cta-del" id="ctaDel">Borrar mi cuenta</button></div>`;
+};
 const _vs = vSettings; vSettings = function () { return card() + _vs(); };
 const _bv = bindView; bindView = function () {
   _bv();
