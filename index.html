@@ -142,6 +142,7 @@ tr:last-child td{border-bottom:0}
 /* Block Editor */
 .blk{display:flex;gap:8px;align-items:flex-start;padding:5px 8px;border-radius:var(--rad-in);border:1px solid transparent}
 .blk:hover{background:var(--bg);border-color:var(--line)}
+.blk-ctl{display:flex;flex-direction:column;flex:none}#view .blk-ctl .btn{padding:2px 7px;border:0;background:transparent;line-height:1.3}
 .blk-callout{background:var(--p-med-bg);border-left:3px solid var(--acc);border-radius:var(--rad-in);padding:10px 12px;width:100%}
 .blk-code{font-family:ui-monospace,monospace;font-size:12.5px;background:var(--bg);padding:10px;border-radius:var(--rad-in)}
 .blk-math{font-family:ui-monospace,monospace;background:var(--bg);border:1px dashed var(--line);padding:9px 12px;border-radius:var(--rad-in);display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -1346,13 +1347,15 @@ function vKnowledge(){
   return `
   <div class="row sp wrap">
     <div class="seg">${[['editor','📝 Editor'],['lib','📚 Biblioteca'],['graph','🕸️ Grafo']].map(([k,l])=>`<button class="${UI.kTab===k?'on':''}" data-kt="${k}">${l}</button>`).join('')}</div>
-    <button class="btn sm" id="addKnowBtn">+ Nueva página</button>
+    <div class="row wrap" style="gap:8px"><button class="btn ghost xs" data-act="kn.help">▶ Entender Segundo Cerebro</button><button class="btn sm" id="addKnowBtn">+ Nueva página</button></div>
   </div>
   ${UI.kTab==='graph'?graphHTML():UI.kTab==='lib'?`
-    <div class="g3">${S.knowledge.map(k=>`<button class="card grid" data-kop="${k.id}" style="text-align:left;gap:6px">
-      <div class="row sp"><span class="pill p-acc">${k.format}</span><span class="pill">${k.status}</span></div>
-      <b>${esc(k.title)}</b><div class="sub">${k.blocks.length} bloques · ${k.updatedAt}</div>
-    </button>`).join('')}</div>`
+    <div class="g3">${S.knowledge.map(k=>`<div class="card grid" style="gap:8px;align-content:space-between">
+      <button data-kop="${k.id}" class="grid" style="text-align:left;gap:6px">
+        <span class="row sp"><span class="pill p-acc">${k.format}</span><span class="pill">${k.status}</span></span>
+        <b>${esc(k.title)}</b><span class="sub">${k.blocks.length} bloques · ${k.updatedAt}</span></button>
+      <div class="row" style="gap:6px"><button class="btn ghost xs" data-act="kn.edit" data-id="${k.id}">Editar</button><button class="btn ghost xs" data-act="kn.del" data-id="${k.id}" style="color:#d9371b">Eliminar</button></div>
+    </div>`).join('')||'<div class="card empty">Creá tu primera nota.</div>'}</div>`
   :`<div class="g2" style="grid-template-columns:220px 1fr">
     <div class="card grid" style="align-content:start;gap:4px">
       <div class="sub" style="font-weight:700;margin-bottom:4px">Árbol de páginas</div>
@@ -1361,14 +1364,17 @@ function vKnowledge(){
     ${pg?`<div class="card grid">
       <div class="row sp wrap">
         <input id="kTitle" value="${esc(pg.title)}" style="font-size:19px;font-weight:800;border:0;padding:0;background:transparent;flex:1">
-        <div class="row">
+        <div class="row wrap">
           <select id="kFmt" style="width:auto;padding:5px 9px;font-size:12px">${['nota','libro','curso','sop','idea','recurso'].map(f=>`<option ${pg.format===f?'selected':''}>${f}</option>`).join('')}</select>
           <button class="btn ghost xs" id="kSnap">Guardar versión (${pg.versions?.length||0})</button>
+          ${pg.versions?.length?`<button class="btn ghost xs" data-act="kn.ver" data-id="${pg.id}">Ver versiones</button>`:''}
           <button class="btn ghost xs" id="kMd">Exportar .md</button>
+          <button class="btn ghost xs" data-act="kn.edit" data-id="${pg.id}">Editar página</button>
+          <button class="btn ghost xs" data-act="kn.del" data-id="${pg.id}" style="color:#d9371b">Eliminar página</button>
         </div>
       </div>
       <div class="grid" style="gap:6px">${pg.blocks.map((b,i)=>`<div class="blk">
-        <div style="display:flex;flex-direction:column;gap:2px"><button class="btn ghost xs" data-bup="${i}">↑</button><button class="btn ghost xs" data-bdel="${i}">✕</button></div>
+        <div class="blk-ctl"><button class="btn ghost xs" data-bup="${i}" aria-label="Subir bloque">↑</button><button class="btn ghost xs" data-bdown="${i}" aria-label="Bajar bloque">↓</button><button class="btn ghost xs" data-bdel="${i}" aria-label="Eliminar bloque" style="color:#d9371b">✕</button></div>
         <div style="flex:1">
           ${b.type==='h'?`<input data-btxt="${i}" value="${esc(b.content)}" style="font-size:16px;font-weight:800;border:0;background:transparent">`:
             b.type==='check'?`<div class="row"><button class="chk ${b.checked?'on':''}" data-bchk="${i}">${b.checked?'✓':''}</button><input data-btxt="${i}" value="${esc(b.content)}" class="${b.checked?'done-t':''}" style="border:0;background:transparent"></div>`:
@@ -1376,7 +1382,7 @@ function vKnowledge(){
             b.type==='code'?`<textarea data-btxt="${i}" rows="2" class="blk-code">${esc(b.content)}</textarea>`:
             b.type==='math'?`<div class="blk-math"><input data-btxt="${i}" value="${esc(b.content)}" style="border:0;background:transparent;padding:0"><span class="pill p-acc">${evalMath(b.content)!==null?'= '+evalMath(b.content):'fx'}</span></div>`:
             b.type==='divider'?`<hr style="border:0;border-top:1px solid var(--line);margin:8px 0">`:
-            b.type==='toggle'?`<div class="grid" style="gap:5px"><button class="row" data-btog="${i}" style="font-weight:700">${b.open?'▾':'▸'} ${esc(b.content)}</button>${b.open?`<textarea data-bcol2="${i}" rows="2">${esc(b.col2||'')}</textarea>`:''}</div>`:
+            b.type==='toggle'?`<div class="grid" style="gap:5px"><div class="row" style="flex-wrap:nowrap"><button data-btog="${i}" aria-label="Abrir o cerrar" style="font-weight:700;padding:4px 6px">${b.open?'▾':'▸'}</button><input data-btxt="${i}" value="${esc(b.content)}" style="border:0;background:transparent;font-weight:700"></div>${b.open?`<textarea data-bcol2="${i}" rows="2">${esc(b.col2||'')}</textarea>`:''}</div>`:
             b.type==='cols'?`<div class="g2"><textarea data-btxt="${i}" rows="2">${esc(b.content)}</textarea><textarea data-bcol2="${i}" rows="2">${esc(b.col2||'')}</textarea></div>`:
             `<textarea data-btxt="${i}" rows="2" style="border:0;background:transparent">${esc(b.content)}</textarea>`}
         </div>
@@ -1391,6 +1397,13 @@ function vKnowledge(){
       </div>
     </div>`:'<div class="card empty">Creá tu primera nota.</div>'}
   </div>`}`;
+}
+
+/* si una página cambia de nombre, sus enlaces [[...]] en las demás la siguen */
+function knEnlaces(antes,ahora){
+  if(!antes.trim()||!ahora.trim()||antes===ahora)return;
+  const viejo=`[[${antes.toLowerCase()}]]`,cambiar=t=>{let i;while((i=t.toLowerCase().indexOf(viejo))>=0){t=t.slice(0,i)+'\u0000'+t.slice(i+viejo.length);}return t.split('\u0000').join(`[[${ahora}]]`);};
+  S.knowledge.forEach(k=>k.blocks.forEach(b=>{if(b.content)b.content=cambiar(b.content);if(b.col2)b.col2=cambiar(b.col2);}));
 }
 
 /* --- H. BUSINESS OS: CRM, FINANZAS, OPERACIONES, MARKETING, KPIs --- */
@@ -1695,7 +1708,8 @@ function bindView(){
   if($('#addKnowBtn')) $('#addKnowBtn').onclick=()=>{const id=uid();S.knowledge.unshift({id,title:'Nueva página',parentId:null,format:'nota',status:'en_curso',areaId:'',projectId:'',tags:[],updatedAt:day(),blocks:[{id:uid(),type:'text',content:''}],versions:[]});UI.kId=id;UI.kTab='editor';save();render();};
   const pg=byId(S.knowledge,UI.kId);
   if(pg&&UI.route==='knowledge'&&UI.kTab==='editor'){
-    if($('#kTitle')) $('#kTitle').oninput=e=>{pg.title=e.target.value;pg.updatedAt=day();save();};
+    if($('#kTitle')){let antes=pg.title;$('#kTitle').oninput=e=>{pg.title=e.target.value;pg.updatedAt=day();save();};
+      $('#kTitle').onchange=()=>{knEnlaces(antes,pg.title);antes=pg.title;save();render();};}
     if($('#kFmt')) $('#kFmt').onchange=e=>{pg.format=e.target.value;save();};
     if($('#kSnap')) $('#kSnap').onclick=()=>{pg.versions=pg.versions||[];pg.versions.unshift({ts:new Date().toLocaleString(),blocks:JSON.parse(JSON.stringify(pg.blocks))});save();render();toast('Versión guardada');};
     if($('#kMd')) $('#kMd').onclick=()=>{const md=`# ${pg.title}\n\n`+pg.blocks.map(b=>b.type==='h'?`## ${b.content}`:b.type==='check'?`- [${b.checked?'x':' '}] ${b.content}`:b.content).join('\n\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([md],{type:'text/markdown'}));a.download=`${pg.title}.md`;a.click();};
@@ -1703,7 +1717,10 @@ function bindView(){
     $$('[data-bcol2]').forEach(el=>el.oninput=e=>{pg.blocks[+el.dataset.bcol2].col2=e.target.value;save();});
     $$('[data-bchk]').forEach(el=>el.onclick=()=>{const b=pg.blocks[+el.dataset.bchk];b.checked=!b.checked;save();render();});
     $$('[data-btog]').forEach(el=>el.onclick=()=>{const b=pg.blocks[+el.dataset.btog];b.open=!b.open;save();render();});
-    $$('[data-bdel]').forEach(el=>el.onclick=()=>{pg.blocks.splice(+el.dataset.bdel,1);save();render();});
+    /* un bloque con texto se confirma antes de borrarlo */
+    $$('[data-bdel]').forEach(el=>el.onclick=()=>{const i=+el.dataset.bdel,b=pg.blocks[i],quitar=()=>{pg.blocks.splice(i,1);pg.updatedAt=day();save();closeModal();render();};
+      (b.content||b.col2||'').trim()&&b.type!=='divider'?window.rumboConfirmar('¿Eliminar este bloque?',quitar):quitar();});
+    $$('[data-bdown]').forEach(el=>el.onclick=()=>{const i=+el.dataset.bdown;if(i<pg.blocks.length-1){[pg.blocks[i+1],pg.blocks[i]]=[pg.blocks[i],pg.blocks[i+1]];save();render();}});
     $$('[data-bup]').forEach(el=>el.onclick=()=>{const i=+el.dataset.bup;if(i>0){[pg.blocks[i-1],pg.blocks[i]]=[pg.blocks[i],pg.blocks[i-1]];save();render();}});
     $$('[data-addb]').forEach(el=>el.onclick=()=>{pg.blocks.push({id:uid(),type:el.dataset.addb,content:el.dataset.addb==='toggle'?'Desplegable':'',checked:false,open:true,col2:''});save();render();});
   }
@@ -2481,6 +2498,28 @@ function FMopen(cfg){
  document.querySelectorAll('[data-fx]').forEach(b=>b.onclick=async()=>{collect();await cfg.extra[+b.dataset.fx].fn(d);paint()});
  $('#fmOk').onclick=()=>{collect();const m=cfg.valid&&cfg.valid(d);if(m)return toast(m);if(cfg.save(d)===false)return;rm.forEach(AT.del);closeModal();if(cfg.after)cfg.after();save();render();toast(cfg.msg||'Guardado')};
  const dl_=$('#fmDel');if(dl_)dl_.onclick=()=>{collect();ask(cfg.delMsg||'¿Eliminar este elemento? No se puede deshacer.',()=>{cfg.del(d);closeModal();if(cfg.after)cfg.after();save();render();toast('Eliminado')},()=>FMopen(Object.assign({},cfg,{data:d})))}}
+/* ---- Segundo Cerebro: editar, eliminar y recuperar versiones ---- */
+window.rumboConfirmar=ask;
+function knBorrar(id){S.knowledge=S.knowledge.filter(z=>z.id!==id);S.knowledge.forEach(z=>{if(z.parentId===id)z.parentId=null});if(UI.kId===id)UI.kId=S.knowledge[0]?.id||null}
+ACT['kn.del']=id=>{const k=byId(S.knowledge,id);ask('¿Eliminar la página «'+k.title+'»? No se puede deshacer.',()=>{knBorrar(id);save();closeModal();render();toast('Página eliminada')})};
+ACT['kn.edit']=id=>{const k=byId(S.knowledge,id);
+  const hijos=x=>S.knowledge.filter(z=>z.parentId===x).flatMap(z=>[z.id,...hijos(z.id)]),no=[id,...hijos(id)];   /* no puede colgar de sí misma */
+  const lista=(l,v)=>l.includes(v)?l:[v,...l];
+  FMopen({title:'Editar página',data:{title:k.title,format:k.format,status:k.status,parentId:k.parentId||'',tags:(k.tags||[]).join(', ')},
+    fields:[{k:'title',l:'Título'},{k:'format',l:'Tipo',t:'select',h:1,opts:lista(['nota','libro','curso','sop','idea','recurso'],k.format)},
+      {k:'status',l:'Estado',t:'select',h:1,opts:lista(['en_curso','destilado','borrador'],k.status)},
+      {k:'parentId',l:'Dentro de',t:'select',opts:[['','Ninguna (página principal)'],...S.knowledge.filter(z=>!no.includes(z.id)).map(z=>[z.id,z.title])]},
+      {k:'tags',l:'Etiquetas (separadas por coma)'}],
+    valid:x=>!x.title.trim()?'Poné un título':null,
+    save:x=>{const antes=k.title;Object.assign(k,{title:x.title.trim(),format:x.format,status:x.status,parentId:x.parentId||null,tags:x.tags.split(',').map(t=>t.trim()).filter(Boolean),updatedAt:T()});knEnlaces(antes,k.title)},
+    del:()=>knBorrar(id),delMsg:'¿Eliminar la página «'+k.title+'»? No se puede deshacer.'})};
+ACT['kn.ver']=id=>{const k=byId(S.knowledge,id);
+  info('Versiones guardadas',(k.versions||[]).map((v,i)=>`<div class="card-in grid" style="gap:6px"><b>${E(v.ts)}</b><div class="sub">${E(v.blocks.map(b=>b.content||'').join(' ').trim().slice(0,160)||'Sin texto')}</div><div class="row" style="gap:6px"><button class="btn ghost xs" data-act="kn.rest" data-id="${k.id}|${i}">Restaurar</button><button class="btn ghost xs" data-act="kn.vdel" data-id="${k.id}|${i}" style="color:#d9371b">Eliminar</button></div></div>`).join('')||'<div class="sub">No quedan versiones.</div>')};
+ACT['kn.rest']=x=>{const[id,i]=x.split('|'),k=byId(S.knowledge,id),v=k.versions[+i];
+  ask('¿Restaurar esta versión? Lo que hay ahora queda guardado como otra versión.',()=>{k.versions.unshift({ts:new Date().toLocaleString(),blocks:JSON.parse(JSON.stringify(k.blocks))});k.blocks=JSON.parse(JSON.stringify(v.blocks));k.updatedAt=T();save();closeModal();render();toast('Versión restaurada')},null,'Restaurar')};
+ACT['kn.vdel']=x=>{const[id,i]=x.split('|');ask('¿Eliminar esta versión guardada?',()=>{byId(S.knowledge,id).versions.splice(+i,1);save();render();ACT['kn.ver'](id)})};
+ACT['kn.help']=()=>window.verTutorial&&verTutorial('09b-cerebro-detalle');
+
 /* ---- Aviso a Aldo ---- */
 const aldo=(ev,d)=>{try{window.aldoSays&&window.aldoSays(ev,d)}catch(e){}};
 const bindHooks=[];const _bvM=bindView;bindView=function(){_bvM();hydrate($('#view'));bindHooks.forEach(f=>{try{f()}catch(e){console.error(e)}})};
