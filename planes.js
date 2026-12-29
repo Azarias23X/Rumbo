@@ -60,31 +60,41 @@ window.rumboPaywall = async function () {
   if (!box) return;
   const user = cloud.user();
   const ahorro = info.listo ? Math.round((1 - info.precios.anual / (info.precios.mensual * 12)) * 100) : 0;
+  const unico = window.rumboPlan?.why === 'pago';   // con tiempo pagado solo se puede sumar más
   box.innerHTML = `<b style="font-size:20px">⭐ Rumbo completo</b>
     <div class="sub">Sprints, Estrategia y OKRs, KPIs, Revisiones, Segundo Cerebro, Finanzas, CRM, Marketing, Operaciones, Automatizaciones, la IA incluida y todo el mapa de Aldo.</div>
     <div class="sub">Tus datos se conservan siempre, pagues o no.</div>
+    ${window.rumboInvitar?.disponible() ? '<button class="btn ghost" data-inv="compartir">Probalo 14 días gratis invitando a alguien</button>' : ''}
     ${!info.listo ? '<div class="sub"><b>Los pagos todavía no están disponibles.</b></div>'
       : !user ? '<button class="btn" id="plIn">Iniciá sesión o creá tu cuenta para suscribirte</button>'
       : `<label class="fl ck"><input type="checkbox" id="plOk"> <span>Acepto los <a href="legal/terminos.html" target="_blank">Términos</a> y la <a href="legal/privacidad.html" target="_blank">Política de privacidad</a></span></label>
+         ${unico ? '' : `<div class="card-in grid" style="gap:8px"><b>Suscripción · se renueva sola</b>
          <label class="sub" for="plMail">Email de tu cuenta de Mercado Pago</label>
          <input type="email" id="plMail" value="${esc(user.email || '')}" autocomplete="email">
          <button class="btn" data-plan="mensual">Mensual · ${pesos(info.precios.mensual)}</button>
          <button class="btn alt" data-plan="anual">Anual · ${pesos(info.precios.anual)}${ahorro > 0 ? ` (ahorrás ${ahorro}%)` : ''}</button>
-         <div class="sub">Se renueva solo hasta que lo canceles desde Datos y Ajustes. El pago se hace en la página de Mercado Pago.</div>`}
+         <div class="sub">Se cobra sola hasta que la canceles desde Datos y Ajustes.</div></div>`}
+         <div class="card-in grid" style="gap:8px"><b>${unico ? 'Sumar más tiempo' : 'Pagar una sola vez'}</b>
+         <button class="btn ghost" data-unico="mensual">1 mes · ${pesos(info.precios.mensual)}</button>
+         <button class="btn ghost" data-unico="anual">1 año · ${pesos(info.precios.anual)}</button>
+         <div class="sub">Sin renovación ni cuenta obligatoria: tarjeta, dinero en Mercado Pago o efectivo.</div></div>
+         <div class="sub">El pago se hace en la página de Mercado Pago.</div>`}
     <div class="sub" id="plMsg" aria-live="polite" style="color:#d9371b"></div>`;
   const login = box.querySelector('#plIn');
   if (login) login.onclick = () => { closeModal(); localStorage.removeItem('rumbo_sin_cuenta'); cloud.login(); };
-  box.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
+  box.querySelectorAll('[data-plan],[data-unico]').forEach(b => b.onclick = async () => {
     const msg = box.querySelector('#plMsg');
     if (!box.querySelector('#plOk').checked) { msg.textContent = 'Para seguir, aceptá los términos.'; return; }
     msg.textContent = 'Abriendo Mercado Pago…'; b.disabled = true;
     try {
-      const r = await call({ action: 'crear', plan: b.dataset.plan, email: box.querySelector('#plMail').value });
+      const r = await call(b.dataset.unico ? { action: 'pagar', plan: b.dataset.unico }
+        : { action: 'crear', plan: b.dataset.plan, email: box.querySelector('#plMail').value });
       if (!/^https:\/\//.test(r.url || '')) throw new Error('Mercado Pago no devolvió el enlace de pago.');
       location.href = r.url;
     } catch (e) { msg.textContent = e.message; b.disabled = false; }
   });
 };
+window.rumboPlanRefresh = () => refresh();
 window.rumboPlanActivo = () => real?.estado === 'authorized';
 
 /* ---------- Tarjetas en Datos y Ajustes ---------- */
@@ -95,12 +105,15 @@ function card() {
   const sub = p.estado === 'authorized';
   const texto = p.why === 'admin' ? 'Sos administrador: tenés todo sin pagar.'
     : p.why === 'cortesia' ? 'Tenés acceso completo de cortesía.'
+    : p.why === 'pago' ? `Pago único: tenés todo hasta el ${fecha(p.hasta)}. No se renueva solo.`
+    : p.why === 'prueba' ? `Prueba gratis: tenés todo hasta el ${fecha(p.hasta)}.`
     : sub ? `Suscripción ${esc(p.plan)} activa.`
     : p.why === 'suscripcion' ? `Suscripción cancelada: tenés todo hasta el ${fecha(p.hasta)}.`
     : !p.paywall ? '' : 'Estás en la versión gratis.';
   let html = `<div class="card grid" style="margin-bottom:14px"><b>⭐ Tu plan</b><div class="sub">${texto}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${!p.pro ? '<button class="btn sm" id="plGo">Ver Rumbo completo</button>' : ''}
-    ${sub ? '<button class="btn ghost sm" id="plCancel">Cancelar suscripción</button>' : ''}</div></div>`;
+    <div class="row" style="gap:8px;flex-wrap:wrap">${!p.pro || p.why === 'prueba' || p.why === 'pago' ? `<button class="btn sm" id="plGo">${p.why === 'pago' ? 'Sumar más tiempo' : 'Ver Rumbo completo'}</button>` : ''}
+    </div>${sub || p.estado === 'paused' ? `<button class="btn ghost" id="plCancel">Dar de baja la renovación ${p.plan === 'anual' ? 'anual' : 'mensual'}</button>
+    <div class="sub">No se te vuelve a cobrar. Lo que ya pagaste lo seguís usando hasta que termine.</div>` : ''}</div>`;
   if (real?.admin) {
     html += `<div class="card grid" style="margin-bottom:14px"><b>🛠️ Administrador</b>
       <label class="fl ck"><input type="checkbox" id="plPrev" ${preview ? 'checked' : ''}> Ver la app como usuario gratis (solo en este equipo)</label>
@@ -138,8 +151,8 @@ if (typeof vSettings === 'function') {
     document.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => loadPanel('quitar', b.dataset.quitar));
     document.querySelectorAll('[data-resolver]').forEach(b => b.onclick = () => loadPanel('resolver', b.dataset.resolver));
     on('plCancel', 'onclick', async () => {
-      if (!confirm('¿Cancelar la suscripción? Seguís con todo hasta el fin del período ya pagado.')) return;
-      try { await call({ action: 'cancelar' }); await refresh(); redraw(); toast('Suscripción cancelada'); }
+      if (!confirm('¿Dar de baja la renovación? No se te vuelve a cobrar y seguís con todo hasta el fin del período ya pagado.')) return;
+      try { await call({ action: 'cancelar' }); await refresh(); redraw(); toast('Listo: la renovación quedó dada de baja'); }
       catch (e) { toast(e.message); }
     });
   };
@@ -147,10 +160,10 @@ if (typeof vSettings === 'function') {
 
 /* ---------- Arranque ---------- */
 async function start() {
-  const volvio = new URLSearchParams(location.search).has('pago');
+  const q = new URLSearchParams(location.search), volvio = q.has('pago'), pago = q.get('payment_id');
   if (volvio && cloud.user()) {
     history.replaceState(null, '', location.pathname);
-    try { await call({ action: 'actualizar' }); } catch (e) { /* llegará el aviso */ }
+    try { await call({ action: 'actualizar', pago }); } catch (e) { /* llegará el aviso */ }
     await refresh();
     toast(real?.why !== 'gratis' ? '⭐ ¡Listo! Tenés Rumbo completo.' : 'Estamos esperando la confirmación del pago.');
     return;

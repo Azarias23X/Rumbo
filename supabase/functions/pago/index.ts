@@ -1,4 +1,4 @@
-// Rumbo · suscripciones con Mercado Pago. El token vive solo acá (secreto MP_ACCESS_TOKEN).
+// Rumbo · suscripciones y pagos únicos con Mercado Pago. El token vive solo acá (secreto MP_ACCESS_TOKEN).
 // En Supabase, desactivá "Verify JWT" para esta función: la sesión se comprueba adentro
 // y los avisos de Mercado Pago llegan sin sesión.
 import { createClient } from 'npm:@supabase/supabase-js@2';
@@ -61,6 +61,25 @@ async function sincronizar(id: string) {
   if (error) throw error;
 }
 
+// Pago único: igual que arriba, se le pregunta a Mercado Pago y se guarda lo que conteste.
+async function sincronizarPago(id: string, solo?: string) {
+  const p = await mp('/v1/payments/' + encodeURIComponent(id));
+  const [uid, plan] = String(p.external_reference ?? '').split('|');
+  // Los cobros de las suscripciones no llevan "|plan": se ignoran acá.
+  if (!/^[0-9a-f-]{36}$/.test(uid) || !['mensual', 'anual'].includes(plan) || p.currency_id !== 'ARS') return;
+  if (solo && uid !== solo) return;
+  const { error } = await admin.rpc('registrar_pago', {
+    p_id: String(p.id), p_user: uid, p_plan: plan, p_estado: String(p.status), p_monto: Number(p.transaction_amount)
+  });
+  if (error) throw error;
+}
+
+// Hasta cuándo tiene tiempo pagado de una sola vez (null si no tiene o falta pagos.sql).
+async function finPagos(uid: string) {
+  const { data } = await admin.rpc('fin_pagos', { p_user: uid });
+  return data && new Date(data) > new Date() ? String(data) : null;
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   const url = new URL(req.url);
@@ -68,6 +87,11 @@ Deno.serve(async (req) => {
   try {
     // Aviso de Mercado Pago
     const tipo = String(b.type ?? url.searchParams.get('type') ?? url.searchParams.get('topic') ?? '');
+    if (tipo === 'payment') {
+      const id = String(b.data?.id ?? url.searchParams.get('data.id') ?? url.searchParams.get('id') ?? '');
+      if (/^\d{1,32}$/.test(id)) await sincronizarPago(id);
+      return json({ ok: true });
+    }
     if (tipo.startsWith('subscription') || tipo === 'preapproval') {
       const id = String(b.data?.id ?? url.searchParams.get('data.id') ?? url.searchParams.get('id') ?? '');
       if (!/^[\w-]{1,64}$/.test(id)) return json({ ok: true });
@@ -100,8 +124,25 @@ Deno.serve(async (req) => {
     if (!env('MP_ACCESS_TOKEN')) return json({ error: 'Los pagos todavía no están disponibles.' }, 503);
     const actual = await fila(user.id);
 
+    if (b.action === 'pagar') {
+      if (actual?.estado === 'authorized') return json({ error: 'Ya tenés una suscripción activa.' }, 409);
+      // Si pagos.sql no se ejecutó, no se cobra: el pago no daría acceso.
+      const { error } = await admin.rpc('fin_pagos', { p_user: user.id });
+      if (error) { console.error(error); return json({ error: 'El pago único todavía no está disponible.' }, 503); }
+      const plan = b.plan === 'anual' ? 'anual' : 'mensual';
+      const vuelta = env('APP_URL') || 'https://rumbopa.com/?pago=1';
+      const pref = await mp('/checkout/preferences', 'POST', {
+        items: [{ title: 'Rumbo completo · 1 ' + (plan === 'anual' ? 'año' : 'mes'), quantity: 1, currency_id: 'ARS', unit_price: precios()[plan] }],
+        external_reference: user.id + '|' + plan,
+        back_urls: { success: vuelta, pending: vuelta, failure: vuelta },
+        auto_return: 'approved',
+        notification_url: env('SUPABASE_URL') + '/functions/v1/pago?source_news=webhooks'
+      });
+      return json({ url: pref.init_point });
+    }
     if (b.action === 'crear') {
       if (actual?.estado === 'authorized') return json({ error: 'Ya tenés una suscripción activa.' }, 409);
+      if (await finPagos(user.id)) return json({ error: 'Todavía tenés tiempo pagado. Podés suscribirte cuando termine.' }, 409);
       const anual = b.plan === 'anual';
       const email = String(b.email ?? '').trim().slice(0, 254);
       if (!/^\S+@\S+\.\S+$/.test(email)) return json({ error: 'Escribí el email de tu cuenta de Mercado Pago.' }, 400);
@@ -121,6 +162,7 @@ Deno.serve(async (req) => {
     }
     if (b.action === 'actualizar') {
       if (actual) await sincronizar(actual.mp_id);
+      if (/^\d{1,32}$/.test(String(b.pago ?? ''))) await sincronizarPago(String(b.pago), user.id);
       return json({ ok: true });
     }
     if (b.action === 'cancelar') {
