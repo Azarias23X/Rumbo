@@ -45,6 +45,7 @@ Deno.serve(async (req) => {
   if (!(await take())) return json({ error: 'límite diario' }, 429);
 
   const models = [env('GEMINI_MODEL'), 'gemini-flash-lite-latest', 'gemini-flash-latest'].filter(Boolean);
+  let detail = '';
   for (const model of models) {
     const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
       method: 'POST',
@@ -55,12 +56,17 @@ Deno.serve(async (req) => {
         generationConfig: { maxOutputTokens: 2048 }
       })
     });
-    if (r.status === 404) continue;          // ese modelo ya no existe: probar el siguiente
-    if (!r.ok) { console.error(model, r.status, await r.text()); break; }
+    if (!r.ok) {
+      const body = await r.text();
+      console.error(model, r.status, body);
+      try { detail = `Gemini ${r.status}: ${JSON.parse(body).error?.message ?? ''}`.slice(0, 200); } catch { detail = `Gemini ${r.status}`; }
+      if (r.status === 404) continue;        // ese modelo ya no existe: probar el siguiente
+      break;
+    }
     const j = await r.json();
     const out = j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('').trim();
     if (out) return json({ text: out });
     break;
   }
-  return json({ error: 'la IA no respondió' }, 502);
+  return json({ error: 'la IA no respondió', detail }, 502);
 });

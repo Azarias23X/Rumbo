@@ -20,21 +20,41 @@ if (AI) {
   AI.server = () => has.ai && !!cloud.user();
   AI.on = () => AI.server() || on0();
   AI.ask = async (system, text, ctx, opts) => {
-    // Quien puso su propia clave sigue usando la suya; la búsqueda web solo existe con clave propia.
-    if (AI.server() && !on0() && !(opts && opts.tools)) {
+    // La IA incluida va primero; la búsqueda web solo existe con clave propia.
+    if (cloud.user() && !(opts && opts.tools) && !(checkedFor && !has.ai)) {
       try {
-        const name = ((window.rumboState && window.rumboState().settings.userName) || '').trim();
-        const r = await call('ai', {
-          system: system + (name ? ' La persona se llama ' + name + '.' : ''),
-          text: text + (ctx ? '\n\nContexto: ' + JSON.stringify(ctx) : '')
-        });
-        if (r && r.text) { AI.last = 'servidor'; return r.text; }
+        const r = await askServer(system, text, ctx);
+        if (r) { AI.last = 'servidor'; return r; }
       } catch (e) {
         if (e && e.context && e.context.status === 429) window.toast && toast('Llegaste al límite de IA de hoy');
       }
     }
     return ask0(system, text, ctx, opts);
   };
+}
+async function askServer(system, text, ctx) {
+  const name = ((window.rumboState && window.rumboState().settings.userName) || '').trim();
+  const r = await call('ai', {
+    system: system + (name ? ' La persona se llama ' + name + '.' : ''),
+    text: text + (ctx ? '\n\nContexto: ' + JSON.stringify(ctx) : '')
+  });
+  return (r && r.text) || '';
+}
+/* Diagnóstico: dice en palabras por qué la IA incluida responde o no. */
+async function testAI() {
+  if (!cloud.user()) return 'Iniciá sesión para usar la IA incluida.';
+  try {
+    const st = await call('ai', { action: 'status' });
+    if (!st.ai) return 'Falta el secreto GEMINI_API_KEY en Supabase (Edge Functions → Secrets). El nombre tiene que ser exactamente ese.';
+    has = st; checkedFor = cloud.user().id;
+    const r = await askServer('Respondé en una frase corta, en español.', 'Saludá a quien está probando la conexión.');
+    return r ? '✅ Funciona. La IA respondió: «' + r + '»' : 'La función no devolvió texto.';
+  } catch (e) {
+    let body = {};
+    try { body = await e.context.json(); } catch (x) { /* sin detalle */ }
+    const code = e && e.context && e.context.status;
+    return 'No funcionó (' + (code || 'sin conexión') + '): ' + (body.error || e.message) + (body.detail ? ' · ' + body.detail : '');
+  }
 }
 window.rumboGif = async q => {
   if (!has.gif || !cloud.user()) return null;
@@ -85,7 +105,7 @@ async function tick() {
   try {
     const user = cloud.user();
     if (user && checkedFor !== user.id) {
-      try { has = await call('ai', { action: 'status' }); checkedFor = user.id; } catch (e) { has = { ai: false, gif: false }; checkedFor = user.id; }
+      try { has = await call('ai', { action: 'status' }); checkedFor = user.id; } catch (e) { /* se reintenta */ }
     }
     if (!supported) pushState = 'nosupport';
     else if (!user) pushState = 'login';
@@ -121,12 +141,18 @@ const TXT = {
 if (typeof vSettings === 'function') {
   const view = vSettings;
   vSettings = function () {
-    const ai = AI && AI.server() ? '<div class="card sub" style="margin-bottom:14px">🤖 <b>IA incluida activa.</b> No hace falta que pongas ninguna clave. Lo que le preguntás se procesa con Google Gemini.</div>' : '';
+    const ai = cloud.user() ? '<div class="card grid" style="margin-bottom:14px"><b>🤖 IA incluida</b><div class="sub">No hace falta poner ninguna clave. Lo que le preguntás a la IA se procesa con Google Gemini.</div><button class="btn sm" id="srvTest">Probar IA incluida</button><div class="sub" id="srvRes" aria-live="polite"></div></div>' : '';
     let html = view().replace('<div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn alt sm" data-act="nt.on">',
       '<div class="sub"><b>' + TXT[pushState] + '</b></div>$&');
     if (ai) html = html.replace('Modo local (sin IA)', 'IA incluida');
     return ai + html;
   };
 }
+document.addEventListener('click', async e => {
+  if (!e.target.closest('#srvTest')) return;
+  const out = document.getElementById('srvRes');
+  out.textContent = 'Probando…';
+  out.textContent = await testAI();
+});
 window.rumboServer = { tick, state: () => ({ pushState, ...has }) };
 })();
