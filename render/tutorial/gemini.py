@@ -36,3 +36,10 @@ if __name__ == '__main__' and sys.argv[1] == 'muestras':
     texto = 'Muchos tienen metas. Pocos saben si se están acercando. Soy Aldo, y hoy te enseño a medirlo.'
     for v in sys.argv[3:]:
         print(v, tts(texto, v, estilo, f'{sys.argv[2]}/{v}.wav'))
+
+# Narración completa: python gemini.py guion guion.json salida.wav Voz
+if __name__ == '__main__' and sys.argv[1] == 'guion':
+    g = json.load(open(sys.argv[2], encoding='utf-8'))
+    lineas = [f[-1].replace('«', '').replace('»', '') for e in g['escenas'] for f in e['frases']]
+    estilo = g['estilo'] + ' Pause clearly (about one second) after each line of the transcript.'
+    print(tts('\n\n'.join(lineas), sys.argv[4], estilo, sys.argv[3]))
