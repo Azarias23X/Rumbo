@@ -63,6 +63,7 @@ window.rumboPaywall = async function () {
   box.innerHTML = `<b style="font-size:20px">⭐ Rumbo completo</b>
     <div class="sub">Sprints, Estrategia y OKRs, KPIs, Revisiones, Segundo Cerebro, Finanzas, CRM, Marketing, Operaciones, Automatizaciones, la IA incluida y todo el mapa de Aldo.</div>
     <div class="sub">Tus datos se conservan siempre, pagues o no.</div>
+    ${window.rumboInvitar?.disponible() ? '<button class="btn ghost" data-inv="compartir">Probalo 14 días gratis invitando a alguien</button>' : ''}
     ${!info.listo ? '<div class="sub"><b>Los pagos todavía no están disponibles.</b></div>'
       : !user ? '<button class="btn" id="plIn">Iniciá sesión o creá tu cuenta para suscribirte</button>'
       : `<label class="fl ck"><input type="checkbox" id="plOk"> <span>Acepto los <a href="legal/terminos.html" target="_blank">Términos</a> y la <a href="legal/privacidad.html" target="_blank">Política de privacidad</a></span></label>
@@ -85,6 +86,7 @@ window.rumboPaywall = async function () {
     } catch (e) { msg.textContent = e.message; b.disabled = false; }
   });
 };
+window.rumboPlanRefresh = () => refresh();
 window.rumboPlanActivo = () => real?.estado === 'authorized';
 
 /* ---------- Tarjetas en Datos y Ajustes ---------- */
@@ -95,11 +97,12 @@ function card() {
   const sub = p.estado === 'authorized';
   const texto = p.why === 'admin' ? 'Sos administrador: tenés todo sin pagar.'
     : p.why === 'cortesia' ? 'Tenés acceso completo de cortesía.'
+    : p.why === 'prueba' ? `Prueba gratis: tenés todo hasta el ${fecha(p.hasta)}.`
     : sub ? `Suscripción ${esc(p.plan)} activa.`
     : p.why === 'suscripcion' ? `Suscripción cancelada: tenés todo hasta el ${fecha(p.hasta)}.`
     : !p.paywall ? '' : 'Estás en la versión gratis.';
   let html = `<div class="card grid" style="margin-bottom:14px"><b>⭐ Tu plan</b><div class="sub">${texto}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap">${!p.pro ? '<button class="btn sm" id="plGo">Ver Rumbo completo</button>' : ''}
+    <div class="row" style="gap:8px;flex-wrap:wrap">${!p.pro || p.why === 'prueba' ? '<button class="btn sm" id="plGo">Ver Rumbo completo</button>' : ''}
     ${sub ? '<button class="btn ghost sm" id="plCancel">Cancelar suscripción</button>' : ''}</div></div>`;
   if (real?.admin) {
     html += `<div class="card grid" style="margin-bottom:14px"><b>🛠️ Administrador</b>
