@@ -219,52 +219,121 @@ const semilla=()=>{if(S.resumen==null)S.resumen={vistos:{},semilla:Math.floor(Ma
 const estiloDe=lun=>ESTILOS[(Math.round(lun.getTime()/6048e5)+semilla().semilla)%ESTILOS.length];
 function pintar(cv,est,d,t){const c=cv.getContext('2d');c.setTransform(cv.width/W,0,0,cv.height/H,0,0);c.globalAlpha=1;c.setLineDash([]);est.draw(c,d,t)}
 
+/* ---------- el cofre ---------- */
+const clavos=(xs,y)=>xs.map(x=>`<circle cx="${x}" cy="${y}" r="3.4" fill="#fff1b8" stroke="#7a4a0b" stroke-width="1.4"/>`).join('');
+const COFRE=`<svg viewBox="0 0 220 190" aria-hidden="true">
+<defs><linearGradient id="cfM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b9702f"/><stop offset="1" stop-color="#6e3b14"/></linearGradient>
+<linearGradient id="cfO" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe58a"/><stop offset=".5" stop-color="#f4b527"/><stop offset="1" stop-color="#b9730a"/></linearGradient>
+<radialGradient id="cfL"><stop offset="0" stop-color="#fff6c4"/><stop offset="1" stop-color="#fff6c4" stop-opacity="0"/></radialGradient></defs>
+<ellipse cx="110" cy="178" rx="92" ry="9" fill="#000" opacity=".25"/>
+<ellipse class="luz" cx="110" cy="84" rx="105" ry="70" fill="url(#cfL)"/>
+<g class="tesoro"><circle cx="72" cy="86" r="13" fill="url(#cfO)" stroke="#8a5708" stroke-width="2"/><circle cx="96" cy="78" r="15" fill="url(#cfO)" stroke="#8a5708" stroke-width="2"/><circle cx="125" cy="80" r="14" fill="url(#cfO)" stroke="#8a5708" stroke-width="2"/><circle cx="148" cy="87" r="12" fill="url(#cfO)" stroke="#8a5708" stroke-width="2"/><path d="M110 56l12 15-12 17-12-17z" fill="#59d5ff" stroke="#1673a8" stroke-width="2"/></g>
+<g stroke="#4a2408" stroke-width="3" stroke-linejoin="round">
+<path d="M24 92h172v72q0 10-10 10H34q-10 0-10-10z" fill="url(#cfM)"/>
+<path d="M27 118h166M27 144h166" fill="none" stroke-width="2" opacity=".55"/>
+<path d="M44 92h20v82H44zM156 92h20v82h-20z" fill="url(#cfO)"/>
+<path d="M24 92h172v12H24z" fill="url(#cfO)"/>
+<path d="M24 160h16v14h-6q-10 0-10-10zM196 160h-16v14h6q10 0 10-10z" fill="url(#cfO)"/></g>
+${clavos([54,166],116)}${clavos([54,166],142)}${clavos([54,166],163)}${clavos([34,84,136,186],98)}
+<g class="tapa"><g stroke="#4a2408" stroke-width="3" stroke-linejoin="round">
+<path d="M24 92V66Q26 24 70 20h80q44 4 46 46v26z" fill="url(#cfM)"/>
+<path d="M30 48q80-12 160 0M25 70q85-10 170 0" fill="none" stroke-width="2" opacity=".55"/>
+<path d="M44 92V30q9-7 20-9v71zM156 92V21q11 2 20 9v62z" fill="url(#cfO)"/>
+<path d="M24 80h172v12H24z" fill="url(#cfO)"/></g>
+<path d="M36 46q10-18 32-20" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".35"/>
+${clavos([54,166],36)}${clavos([54,166],60)}${clavos([34,84,136,186],86)}</g>
+<g class="cerrojo" stroke="#4a2408" stroke-width="3" stroke-linejoin="round"><path d="M92 84h36v30q-4 14-18 18-14-4-18-18z" fill="url(#cfO)"/><circle cx="110" cy="102" r="6" fill="#4a2408"/><path d="M107 105h6l2 12h-10z" fill="#4a2408" stroke="none"/></g>
+</svg>`;
+
+/* ---------- sonido: cada estilo tiene su propia música ---------- */
+const AIRES={neon:[104,110,'sawtooth',[0,8,3,10]],pergamino:[88,147,'triangle',[0,5,7,0]],cosmos:[76,131,'sine',[0,7,9,5]],revista:[118,131,'square',[0,5,9,7]],
+  arcade:[140,165,'square',[0,5,7,5]],vinilo:[96,123,'triangle',[0,9,2,7]],comic:[132,147,'square',[0,3,5,7]],ticket:[110,131,'triangle',[0,7,5,7]],
+  montana:[92,147,'triangle',[0,7,9,5]],fiesta:[126,165,'sawtooth',[0,5,7,5]],jardin:[84,175,'sine',[0,4,5,7]],carta:[100,110,'sawtooth',[0,8,5,7]]};
+function partitura(ac,destinos,id){
+  const [bpm,base,onda,prog]=AIRES[id],bus=ac.createGain(),t0=ac.currentTime+.06,paso=60/bpm/2,FIN=7;
+  bus.gain.value=2.1;destinos.forEach(x=>bus.connect(x));
+  bus.gain.setValueAtTime(2.1,t0+FIN-.8);bus.gain.linearRampToValueAtTime(.0001,t0+FIN);
+  const st=n=>Math.pow(2,n/12);
+  const nota=(f,t,dur,v,w='sine',f2)=>{const o=ac.createOscillator(),g=ac.createGain(),a=t0+t;o.type=w;o.frequency.setValueAtTime(f,a);if(f2)o.frequency.exponentialRampToValueAtTime(f2,a+dur);
+    g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(v,a+.012);g.gain.exponentialRampToValueAtTime(.001,a+dur);o.connect(g).connect(bus);o.start(a);o.stop(a+dur+.02)};
+  const ruido=ac.createBuffer(1,ac.sampleRate,ac.sampleRate),datosR=ruido.getChannelData(0);for(let i=0;i<datosR.length;i++)datosR[i]=az(i%9973)*2-1;
+  const soplo=(t,dur,v,f,f2,tipo='bandpass')=>{const s=ac.createBufferSource(),q=ac.createBiquadFilter(),g=ac.createGain(),a=t0+t;s.buffer=ruido;q.type=tipo;q.frequency.setValueAtTime(f,a);if(f2)q.frequency.exponentialRampToValueAtTime(f2,a+dur);
+    g.gain.setValueAtTime(.001,a);g.gain.linearRampToValueAtTime(v,a+Math.min(.04,dur/3));g.gain.exponentialRampToValueAtTime(.001,a+dur);s.connect(q).connect(g).connect(bus);s.start(a);s.stop(a+dur+.02)};
+  /* base: bombo, platillo, bajo, acorde y melodía */
+  const mel=[0,4,7,12,7,4,9,7];
+  for(let i=0;i*paso<FIN-.3;i++){const t=i*paso,r=base*st(prog[Math.floor(i/4)%4]);
+    if(i%2===0)nota(140,t,.16,.22,'sine',45);
+    soplo(t,.05,i%2?.07:.03,7000,0,'highpass');
+    if(i%4===0){nota(r/2,t,paso*3,.12,'triangle');[0,4,7].forEach(n=>nota(r*st(n),t,paso*3.6,.028,onda))}
+    if(t>1)nota(r*2*st(mel[i%8]),t,paso*.9,onda==='sine'?.07:.032,onda)}
+  /* efectos al compás de la animación */
+  soplo(0,.45,.16,300,4000);
+  [.5,.72,.94,1.16].forEach((t,i)=>nota(520*st([0,2,4,7][i]),t,.14,.14,'sine',900*st([0,2,4,7][i])));
+  [0,4,7,12].forEach((n,i)=>nota(base*4*st(n),2.4+i*.08,.7,.07,'triangle'));
+  if(id==='arcade')for(let i=0;i<20;i++)nota(880+(i%5)*110,.4+i*.09,.05,.05,'square');
+  if(id==='ticket')for(let i=0;i<22;i++)soplo(i*.1,.05,.14,2500,1800);
+  if(id==='comic'){nota(180,2.2,.45,.3,'sine',40);soplo(2.2,.3,.25,900,200)}
+  if(id==='vinilo')for(let i=0;i<50;i++)soplo(az(i)*6.5,.012,.12,4000,0,'highpass');
+  if(id==='cosmos')nota(220,0,2,.08,'sine',880);
+  if(id==='fiesta')[1.6,2.9,4.3].forEach(t=>{soplo(t,.35,.18,1200,5000);nota(900,t,.3,.07,'sine',1800)});
+  if(id==='jardin')for(let i=0;i<9;i++)nota(1800+az(i)*900,1.2+i*.55,.09,.04,'sine',2600);
+  if(id==='carta')for(let i=0;i<10;i++)nota(base*8*st([0,4,7,11,12][i%5]),3+i*.09,.3,.035,'sine');
+  return {parar(){try{bus.gain.cancelScheduledValues(0);bus.gain.value=0;bus.disconnect()}catch(e){}}};
+}
+
 /* ---------- apertura y compartir ---------- */
 let AC=null;
-function fanfarria(){if(typeof snd!=='undefined'&&!snd)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();[523,659,784,1047].forEach((f,i)=>{const o=AC.createOscillator(),g=AC.createGain(),a=AC.currentTime+i*.11;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(.09,a+.02);g.gain.exponentialRampToValueAtTime(.001,a+.5);o.connect(g).connect(AC.destination);o.start(a);o.stop(a+.52)})}catch(e){}}
+const audio=()=>{try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();AC.resume();return AC}catch(e){return null}};
+const callado=()=>typeof snd!=='undefined'&&!snd;
 const blobDe=(est,d)=>new Promise(r=>{const cv=document.createElement('canvas');cv.width=1080;cv.height=1920;pintar(cv,est,d,6);cv.toBlob(r,'image/png')});
 function entregar(blob,nombre){
   const f=new File([blob],nombre,{type:blob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]}))return navigator.share({files:[f],text:'Mi semana en Rumbo · rumbopa.com'}).catch(()=>{});
   const a=document.createElement('a'),u=URL.createObjectURL(blob);a.href=u;a.download=nombre;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);toast('Guardado en tus descargas');
 }
-const tipoVideo=()=>window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&['video/mp4;codecs=avc1','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));
+const tipoVideo=()=>window.MediaRecorder&&HTMLCanvasElement.prototype.captureStream&&['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4'].find(x=>MediaRecorder.isTypeSupported(x));
 
 function abrir(lun,yaVisto){
   if(document.querySelector('.rsm'))return;
   const d=datos(lun),est=estiloDe(lun),R=semilla(),primera=!R.vistos[d.id];
   const o=document.createElement('div');o.className='rsm';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Tu resumen semanal');
   o.innerHTML=`<div class="rsm-w"><div class="row sp"><b>Tu resumen · ${esc(d.rango)}</b><button class="btn ghost sm" data-x>Cerrar</button></div>
-    <button class="rsm-sello" ${yaVisto?'hidden':''}><span class="rsm-cofre"><i></i></span><b>¿Qué te tocó esta semana?</b><span>Tocá para abrir</span></button>
+    <button class="rsm-sello" ${yaVisto?'hidden':''}><span class="rsm-cofre">${COFRE}</span><b>¿Qué te tocó esta semana?</b><span>Tocá para abrir</span></button>
     <div class="rsm-ver" hidden><canvas width="${W}" height="${H}"></canvas><div class="sub" data-est></div>
       <button class="btn alt" data-img disabled>Compartir imagen</button>${tipoVideo()?'<button class="btn ghost" data-vid>Crear video animado</button>':''}
       <button class="btn ghost sm" data-otra>Ver la animación otra vez</button></div></div>`;
   document.body.appendChild(o);
   const cv=o.querySelector('canvas'),sello=o.querySelector('.rsm-sello');let t0=0,raf=0,img=null,video=null,grabando=null;
   const cuadro=ts=>{if(!o.isConnected)return;if(!t0)t0=ts;pintar(cv,est,d,(ts-t0)/1000);raf=requestAnimationFrame(cuadro)};
-  const reproducir=()=>{cancelAnimationFrame(raf);t0=0;raf=requestAnimationFrame(cuadro)};
+  let suena=null;
+  const callar=()=>{if(suena){suena.parar();suena=null}};
+  const reproducir=(grabar)=>{cancelAnimationFrame(raf);t0=0;raf=requestAnimationFrame(cuadro);callar();
+    const ac=audio();if(!ac)return;const salidas=[];if(!callado())salidas.push(ac.destination);if(grabar)salidas.push(grabar);
+    if(salidas.length)suena=partitura(ac,salidas,est.id)};
   const mostrar=async()=>{
-    sello.classList.add('abre');await cargar();if(!o.isConnected)return;
-    setTimeout(async()=>{if(!o.isConnected)return;sello.hidden=true;o.querySelector('.rsm-ver').hidden=false;reproducir();if(!yaVisto)fanfarria();
+    sello.classList.add('abre');if(!yaVisto)audio();await cargar();if(!o.isConnected)return;
+    setTimeout(async()=>{if(!o.isConnected)return;sello.hidden=true;o.querySelector('.rsm-ver').hidden=false;reproducir();
       R.vistos[d.id]=est.id;save();
       o.querySelector('[data-est]').textContent=`Estilo «${est.n}» · descubriste ${new Set(Object.values(R.vistos)).size} de ${ESTILOS.length}`;
       img=await blobDe(est,d);const b=o.querySelector('[data-img]');if(b)b.disabled=false;
-    },yaVisto?0:600);
+    },yaVisto?0:900);
   };
   sello.onclick=mostrar;if(yaVisto)mostrar();
   o.querySelector('[data-img]').onclick=()=>img&&entregar(img,'mi-semana-rumbo.png');
-  o.querySelector('[data-otra]').onclick=reproducir;
+  o.querySelector('[data-otra]').onclick=()=>reproducir();
   const bv=o.querySelector('[data-vid]');
   if(bv)bv.onclick=()=>{
     if(video)return entregar(video,'mi-semana-rumbo.mp4');
     const tipo=tipoVideo(),partes=[];bv.disabled=true;bv.textContent='Grabando 7 segundos…';
-    try{reproducir();grabando=new MediaRecorder(cv.captureStream(30),{mimeType:tipo,videoBitsPerSecond:6e6});
+    try{const ac=audio(),salida=ac&&ac.createMediaStreamDestination();reproducir(salida);
+      const flujo=new MediaStream([...cv.captureStream(30).getVideoTracks(),...(salida?salida.stream.getAudioTracks():[])]);
+      grabando=new MediaRecorder(flujo,{mimeType:tipo,videoBitsPerSecond:6e6,audioBitsPerSecond:128000});
       grabando.ondataavailable=e=>e.data.size&&partes.push(e.data);
       grabando.onstop=()=>{if(!o.isConnected)return;video=new Blob(partes,{type:'video/mp4'});bv.disabled=false;bv.textContent='Compartir video'};
       grabando.start();setTimeout(()=>grabando.state!=='inactive'&&grabando.stop(),7000)}
     catch(e){bv.hidden=true;toast('Este equipo no puede crear el video')}
   };
-  const cerrar=()=>{cancelAnimationFrame(raf);if(grabando&&grabando.state!=='inactive')grabando.stop();o.remove();render()};
+  const cerrar=()=>{callar();cancelAnimationFrame(raf);if(grabando&&grabando.state!=='inactive')grabando.stop();o.remove();render()};
   o.querySelector('[data-x]').onclick=cerrar;o.onkeydown=e=>{if(e.key==='Escape')cerrar()};
   o.querySelector('[data-x]').focus();
 }
@@ -275,7 +344,7 @@ function tarjeta(){
   const lun=semanaLista(),d=datos(lun),visto=!!semilla().vistos[d.id];
   const el=document.createElement('div');el.id='rsmCard';
   if(!d.vacio&&!visto){
-    el.className='card rsm-lista';el.innerHTML=`<span class="rsm-cofre mini"><i></i></span><div style="flex:1;min-width:0"><b>¡Llegó tu resumen semanal!</b><div>Estilo sorpresa · ${esc(d.rango)}</div></div><button class="btn sm">Abrir</button>`;
+    el.className='card rsm-lista';el.innerHTML=`<span class="rsm-cofre mini">${COFRE}</span><div style="flex:1;min-width:0"><b>¡Llegó tu resumen semanal!</b><div>Estilo sorpresa · ${esc(d.rango)}</div></div><button class="btn sm">Abrir</button>`;
     el.onclick=()=>abrir(lun);
     return {el,arriba:true};
   }
@@ -294,11 +363,11 @@ bindView=function(){
   if(!hero||document.getElementById('rsmCard'))return;
   const {el,arriba}=tarjeta();
   if(arriba){const plan=cont.querySelector('.plan-card')||cont.querySelector('.mnw')||hero;el.style.marginBottom='14px';plan.parentNode.insertBefore(el,plan)}
-  else hero.after(el);
+  else{el.style.marginTop='14px';cont.appendChild(el)}
 };
 window.verResumen=()=>{const l=semanaLista(),d=datos(l);if(d.vacio)return toast('Tu primer resumen se abre el domingo a las '+HORA+':00');abrir(l,!!semilla().vistos[d.id])};
 /* para pruebas y para armar muestras */
-window.rumboResumen={ESTILOS,datos,pintar,cargar,semanaLista,proxima,abrir};
+window.rumboResumen={partitura,ESTILOS,datos,pintar,cargar,semanaLista,proxima,abrir};
 addEventListener('load',()=>{if(/[?&]resumen=1/.test(location.search))setTimeout(window.verResumen,1200)});
 render();
 })();

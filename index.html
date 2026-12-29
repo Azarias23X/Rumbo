@@ -383,10 +383,11 @@ button.crest{border:3px solid #3b2410;cursor:pointer}.compass{pointer-events:aut
 .rsm canvas{width:auto;max-width:100%;max-height:66vh;aspect-ratio:9/16;border-radius:18px;margin:auto;box-shadow:0 10px 30px #0004;animation:rsmentra .5s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes rsmentra{from{transform:scale(.6) rotate(-6deg);opacity:0}}
 .rsm-sello{display:grid;justify-items:center;gap:14px;padding:60px 20px;border:0;border-radius:24px;background:linear-gradient(150deg,#ff6a3d,#e8368f 55%,#7048e8);color:#fff;font:inherit;cursor:pointer;min-height:60vh;align-content:center}
-.rsm-sello b{font-size:24px}.rsm-sello.abre{animation:rsmabre .6s ease-in forwards}@keyframes rsmabre{60%{transform:scale(1.06)}to{transform:scale(1.2);opacity:0;filter:brightness(2.5)}}
-.rsm-cofre{position:relative;width:130px;height:96px;border-radius:16px;background:linear-gradient(#ffd43b,#f08c00);box-shadow:inset 0 0 0 6px #7a4a0b;display:block;animation:rsmtiembla 2.2s ease-in-out infinite}
-.rsm-cofre::before{content:'';position:absolute;left:0;right:0;top:34px;height:8px;background:#7a4a0b}.rsm-cofre i{position:absolute;left:50%;top:26px;width:24px;height:30px;margin-left:-12px;border-radius:7px;background:#fff6d5;border:4px solid #7a4a0b}
-.rsm-cofre.mini{width:52px;height:40px;flex:none;border-radius:8px;box-shadow:inset 0 0 0 3px #7a4a0b}.rsm-cofre.mini::before{top:13px;height:4px}.rsm-cofre.mini i{top:9px;width:11px;height:14px;margin-left:-5.5px;border-width:2px;border-radius:3px}
+.rsm-sello b{font-size:24px}.rsm-sello.abre{animation:rsmabre .9s ease-in forwards}@keyframes rsmabre{75%{transform:scale(1.04);opacity:1}to{transform:scale(1.2);opacity:0;filter:brightness(2.5)}}
+.rsm-cofre{display:block;width:230px;max-width:80%;filter:drop-shadow(0 10px 14px #0004);animation:rsmtiembla 2.2s ease-in-out infinite}.rsm-cofre svg{display:block;width:100%;height:auto;overflow:visible}
+.rsm-cofre .tapa,.rsm-cofre .cerrojo{transition:transform .55s cubic-bezier(.3,1.6,.5,1),opacity .3s;transform-origin:110px 30px}.rsm-cofre .luz,.rsm-cofre .tesoro{opacity:0;transition:opacity .4s .1s}
+.rsm-sello.abre .tapa{transform:translateY(-46px) scaleY(.62)}.rsm-sello.abre .cerrojo{transform:translateY(18px);opacity:0}.rsm-sello.abre .luz,.rsm-sello.abre .tesoro{opacity:1}.rsm-sello.abre .rsm-cofre{animation:none}
+.rsm-cofre.mini{width:68px;flex:none;filter:drop-shadow(0 4px 6px #0004)}
 @keyframes rsmtiembla{0%,70%,100%{transform:rotate(0) scale(1)}74%{transform:rotate(-8deg) scale(1.05)}78%{transform:rotate(8deg) scale(1.05)}82%{transform:rotate(-5deg)}86%{transform:rotate(3deg)}}
 .rsm-lista{display:flex;align-items:center;gap:12px;cursor:pointer;border:0;color:#fff;background:linear-gradient(120deg,#ff6a3d,#e8368f,#7048e8,#ff6a3d);background-size:300% 100%;animation:rsmcorre 6s linear infinite;box-shadow:0 8px 22px #e8368f55}
 .rsm-lista .btn{background:#fff;color:#7048e8}@keyframes rsmcorre{to{background-position:-300% 0}}
@@ -960,6 +961,14 @@ function vToday(){
   </div>
 
   <div class="g2">
+    ${tb.top3?`<div class="card grid">
+      <div class="row sp"><b>⭐ Top 3 Prioridades del Día</b><span class="sub">${top3.length}/3</span></div>
+      <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
+      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">⚠️ Vencidas / Atención (${overdue.length})</b><div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
+    </div>`:''}
+  </div>
+
+  <div class="g2">
     ${tb.inbox?`<div class="card grid">
       <div class="row sp"><b>📥 Inbox GTD</b><span class="sub">${S.inbox.length} sin procesar</span></div>
       <div class="row">
@@ -973,14 +982,6 @@ function vToday(){
       </div>`).join(''):'<div class="sub">Inbox despejado.</div>'}</div>
     </div>`:''}
 
-    ${tb.top3?`<div class="card grid">
-      <div class="row sp"><b>⭐ Top 3 Prioridades del Día</b><span class="sub">${top3.length}/3</span></div>
-      <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
-      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">⚠️ Vencidas / Atención (${overdue.length})</b><div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
-    </div>`:''}
-  </div>
-
-  <div class="g2">
     ${tb.timeblock?`<div class="card grid">
       <div class="row sp wrap"><b>⏱️ Time Blocking & Foco</b><span class="pill p-acc mono">${mm}:${ss}</span></div>
       <div class="row wrap">
