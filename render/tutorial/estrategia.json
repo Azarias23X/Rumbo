@@ -1,0 +1,32 @@
+{
+ "titulo": "Estrategia y OKRs",
+ "escenas": [
+  {"id": "intro", "frases": [["¡Hola! En un minuto te muestro para qué sirve Estrategia y OKRs."]]},
+  {"id": "sigla", "frases": [
+    ["OKR significa Objetivos y Resultados Clave.", "O ka erre significa Objetivos y Resultados Clave."],
+    ["El objetivo es a dónde querés llegar."],
+    ["Los resultados clave son los números que te dicen si estás llegando."]]},
+  {"id": "ejemplo", "frases": [
+    ["Por ejemplo. Objetivo: ponerme en forma."],
+    ["Resultados clave: correr 5 km sin parar,", "Resultados clave: correr cinco kilómetros sin parar,"],
+    ["y entrenar 3 veces por semana.", "y entrenar tres veces por semana."],
+    ["Si no se puede medir, no es un resultado clave."]]},
+  {"id": "indice", "frases": [
+    ["En Panorama tenés tu Índice Rumbo: de 0 a 100, cómo venís en general.", "En Panorama tenés tu Índice Rumbo: de cero a cien, cómo venís en general."],
+    ["El tablero muestra qué está fuerte y qué necesita atención."],
+    ["Y más abajo, la app te cuenta qué está pasando."]]},
+  {"id": "lista", "frases": [
+    ["En la pestaña OKRs están tus objetivos."],
+    ["Cada uno muestra su avance, y te avisa si viene atrasado."]]},
+  {"id": "crear", "frases": [
+    ["Para crear uno, tocá «+ OKR».", "Para crear uno, tocá más o ka erre."],
+    ["Escribí el objetivo y por qué te importa."],
+    ["Después agregá un resultado clave, con su meta y su unidad. Y guardá."]]},
+  {"id": "checkin", "frases": [
+    ["Cada semana, tocá «Check-in» y anotá cuánto avanzaste.", "Cada semana, tocá chec in y anotá cuánto avanzaste."],
+    ["Algunos se actualizan solos, si los conectás con un proyecto."]]},
+  {"id": "cierre", "frases": [
+    ["Un consejo: pocos objetivos y bien claros. Con 2 o 3 alcanza.", "Un consejo: pocos objetivos y bien claros. Con dos o tres alcanza."],
+    ["¡Nos vemos en el próximo video!"]]}
+ ]
+}

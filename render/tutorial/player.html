@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="es"><head><meta charset="utf-8"><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:720px;height:1280px;overflow:hidden;font-family:'Plus Jakarta Sans',Inter,system-ui,sans-serif;background:radial-gradient(circle at 15% 10%,#ff8a4c 0,transparent 45%),radial-gradient(circle at 95% 30%,#d9368f 0,transparent 50%),radial-gradient(circle at 40% 100%,#3b3f9e 0,transparent 60%),#2a1d4f;color:#fff}
+#top{position:absolute;left:32px;right:32px;top:30px;display:flex;align-items:center;justify-content:space-between;font-weight:800;font-size:27px}
+#top small{font-size:19px;opacity:.85;font-weight:700;background:#ffffff26;border-radius:30px;padding:6px 16px}
+#prog{position:absolute;left:32px;right:32px;top:88px;height:6px;border-radius:6px;background:#ffffff33}
+#prog i{display:block;height:100%;border-radius:6px;background:#ffd45e}
+#phone{position:absolute;left:110px;top:118px;width:500px;height:900px;border-radius:44px;background:#111;padding:10px;box-shadow:0 30px 70px #0008}
+#scr{position:relative;width:480px;height:880px;border-radius:35px;overflow:hidden;background:#f5f4f2}
+#world{position:absolute;left:0;top:0;width:390px;transform-origin:0 0}
+#world img{display:block;width:390px}
+#ring{position:absolute;border:4px solid #ff2e88;border-radius:14px;box-shadow:0 0 0 6px #ff2e8840}
+#tap{position:absolute;width:60px;height:60px;margin:-30px;border-radius:50%;background:#ff2e8866;border:3px solid #fff}
+#card{position:absolute;left:40px;right:40px;top:130px;height:850px;display:flex;flex-direction:column;justify-content:center;gap:26px;text-align:center}
+.big{font-size:62px;font-weight:800;line-height:1.1;text-wrap:balance}
+.mid{font-size:34px;font-weight:700;line-height:1.3;text-wrap:balance}
+.box{background:#fff;color:#241b3d;border-radius:30px;padding:28px 30px;font-size:31px;font-weight:700;line-height:1.3;text-align:left;box-shadow:0 18px 40px #0005}
+.box b{display:block;font-size:21px;letter-spacing:.08em;text-transform:uppercase;color:#d9368f;margin-bottom:6px}
+.letra{display:flex;align-items:center;gap:22px}.letra span{flex:none;width:92px;height:92px;border-radius:24px;background:linear-gradient(135deg,#ff7a3d,#d9368f);color:#fff;display:grid;place-items:center;font-size:48px;font-weight:800}
+.barra{height:14px;border-radius:8px;background:#eee4f0;margin-top:14px}.barra i{display:block;height:100%;border-radius:8px;background:linear-gradient(90deg,#ff7a3d,#d9368f)}
+#aldo{position:absolute;left:0;bottom:6px;width:200px;height:250px}
+#aldo img{position:absolute;inset:0;width:100%;height:100%}
+#cap{position:absolute;left:186px;right:22px;bottom:34px;min-height:176px;display:flex;align-items:center;background:#fffdf6;color:#2b1d12;border:5px solid #6b4115;border-radius:28px;padding:18px 24px;font-size:29px;font-weight:700;line-height:1.3;box-shadow:0 14px 34px #0007}
+#cred{position:absolute;right:30px;bottom:6px;font-size:14px;opacity:.75}
+</style></head><body>
+<div id="top"><span id="tit"></span><small>Tutorial Rumbo</small></div><div id="prog"><i></i></div>
+<div id="phone"><div id="scr"><div id="world"><img id="shot"><div id="ring"></div><div id="tap"></div></div></div></div>
+<div id="card"></div>
+<div id="aldo"></div><div id="cap"><span></span></div><div id="cred"></div>
+<script>
+const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,p)=>a+(b-a)*p;
+let T, K=480/390;                       // pantalla: 390 px lógicos → 480 en el video
+const imgs={};
+window.load=async(t,shots)=>{T=t;$('#tit').textContent=t.titulo;
+  for(const n of shots){const i=new Image();i.src='/cap/'+n+'.png';await i.decode();imgs[n]=i}
+  $('#aldo').innerHTML=['capa','body','brows','eyes','eyesc','smile','open','hat_base'].map(l=>`<img data-l="${l}" src="/mapa/aldo_${l}.webp">`).join('');
+  await Promise.all([...document.querySelectorAll('#aldo img')].map(i=>i.decode()))};
+// cada escena: tarjeta (texto grande) o pantalla (captura, encuadre, resaltado y toque)
+const S={
+ intro:(f,p)=>card(`<div class="mid">Módulo</div><div class="big">Estrategia<br>y OKRs</div><div class="mid">Cómo pasar de «quiero» a «lo estoy logrando»</div>`,p),
+ sigla:(f,p)=>card(`<div class="big">¿Qué es un OKR?</div>
+   <div class="box letra" style="${app(f>=1)}"><span>O</span><div>Objetivo<br><small>A dónde querés llegar</small></div></div>
+   <div class="box letra" style="${app(f>=2)}"><span>KR</span><div>Resultados clave<br><small>Los números que lo demuestran</small></div></div>`,p),
+ ejemplo:(f,p)=>card(`<div class="big">Un ejemplo</div>
+   <div class="box"><b>Objetivo</b>Ponerme en forma</div>
+   <div class="box" style="${app(f>=1)}"><b>Resultado clave 1</b>Correr 5 km sin parar<div class="barra"><i style="width:${f>=1?mix(0,60,ease(p*2-.6)):0}%"></i></div></div>
+   <div class="box" style="${app(f>=2)}"><b>Resultado clave 2</b>Entrenar 3 veces por semana<div class="barra"><i style="width:${f>=2?mix(0,66,ease(p*3-1.6)):0}%"></i></div></div>`,p),
+ indice:(f,p,q)=>f<1?screen('pan',0,0,1,[14,161,362,357]):f<2?screen('pan',mix(0,330,ease(q*2)),0,1,[14,532,362,308]):screen('pan',mix(330,770,ease(q*2)),0,1,[14,963,362,405]),
+ lista:(f,p,q)=>f<1?screen('okr',0,0,1,[107,71,80,30],q>.35?[147,86]:null):screen('okr',mix(0,130,ease(q*2)),0,1,[14,217,362,494]),
+ crear:(f,p,q)=>f<1?screen('okr',0,0,1,[292,114,62,30],q>.45?[323,129]:null):f<2?screen(q<.3?'form0':'form1',0,0,1,[20,194,350,124]):screen('form2',0,0,1,q<.72?[20,495,350,176]:[280,724,100,36],q>.82?[330,742]:null),
+ checkin:(f,p,q)=>f<1?(q<.45?screen('okr',130,0,1,[31,470,328,30],q>.25?[195,485]:null):screen('check',0,0,1,[20,570,350,44])):screen('okr',mix(300,520,ease(q)),0,1,[31,880,328,126]),
+ cierre:(f,p)=>card(`<div class="big">Pocos objetivos,<br>bien claros</div><div class="box"><b>Recordá</b>Objetivo: a dónde vas.<br>Resultados clave: cómo sabés que llegás.</div><div class="mid" style="${app(f>=1)}">¡Nos vemos en el próximo!</div>`,p)
+};
+const app=v=>`opacity:${v?1:0};transform:translateY(${v?0:30}px);transition:none`;
+function card(h){$('#phone').style.display='none';const c=$('#card');c.style.display='flex';c.innerHTML=h}
+function screen(n,y,x,z,ring,tap){$('#card').style.display='none';$('#phone').style.display='block';
+  const im=$('#shot');if(im.dataset.n!==n){im.dataset.n=n;im.src=imgs[n].src}
+  $('#world').style.transform=`scale(${K*z}) translate(${-x}px,${-y}px)`;
+  const r=$('#ring');r.style.display=ring?'block':'none';if(ring)Object.assign(r.style,{left:ring[0]-4+'px',top:ring[1]-4+'px',width:ring[2]+8+'px',height:ring[3]+8+'px'});
+  const t=$('#tap');t.style.display=tap?'block':'none';if(tap){t.style.left=tap[0]+'px';t.style.top=tap[1]+'px';t.style.transform=`scale(${1+.25*Math.sin(window.now*9)})`}}
+window.frame=t=>{window.now=t;
+  const e=T.escenas.find(s=>t<s.t1)||T.escenas.at(-1);
+  let f=0;e.frases.forEach((x,i)=>{if(t>=x.t0-.1)f=i});
+  const x=e.frases[f],next=e.frases[f+1],p=clamp((t-e.t0)/(e.t1-e.t0)),q=clamp((t-x.t0)/((next?next.t0:e.t1)-x.t0));
+  S[e.id](f,p,q);
+  const c=$('#card');if(c.style.display!=='none'){const a=ease((t-e.t0)/.35);c.style.opacity=a;c.style.transform=`translateY(${(1-a)*24}px)`}
+  else $('#phone').style.transform=`translateY(${(1-ease((t-e.t0)/.35))*20}px)`;
+  $('#cap span').textContent=x.txt;
+  $('#prog i').style.width=(t/T.dur*100)+'%';
+  const habla=t>=x.t0&&t<x.t1&&T.boca[Math.floor(t*T.fps)]&&Math.floor(t*8)%2===0,cierra=(t%3.6)>3.45;
+  const ver={capa:1,body:1,brows:1,eyes:!cierra,eyesc:cierra,smile:!habla,open:habla,hat_base:1};
+  document.querySelectorAll('#aldo img').forEach(i=>i.style.display=ver[i.dataset.l]?'block':'none');
+  $('#aldo').style.transform=`translateY(${Math.sin(t*2.2)*4}px)`;
+  $('#cred').textContent=t>T.dur-4?'Voz sintética: Piper es_AR «daniela» (datos OpenSLR 61, CC BY-SA 4.0)':'';
+};
+</script></body></html>
