@@ -99,7 +99,7 @@ Deno.serve(async (req) => {
           frequency: anual ? 12 : 1, frequency_type: 'months',
           transaction_amount: precios()[anual ? 'anual' : 'mensual'], currency_id: 'ARS'
         },
-        back_url: env('APP_URL') || 'https://azarias23x.github.io/Rumbo/?pago=1',
+        back_url: env('APP_URL') || 'https://rumbopa.com/?pago=1',
         status: 'pending'
       });
       await sincronizar(s.id);
