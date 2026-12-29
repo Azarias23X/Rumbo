@@ -43,6 +43,14 @@ async function loadPanel(accion = 'ver', email = null, activo = null) {
   panel = data; await refresh(); redraw();
 }
 
+/* ---------- Enlaces legales ---------- */
+const completo = () => ['titular', 'cuit', 'domicilio', 'email'].every(k => (window.RUMBO_LEGAL || {})[k]);
+// Se muestran cuando ya cargaste tus datos o cuando el cobro está encendido.
+window.rumboLegal = () => !(completo() || window.rumboPlan?.paywall) ? '' :
+  '<div class="legal" style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;margin:14px 0">'
+  + [['arrepentimiento', 'Botón de arrepentimiento'], ['baja', 'Botón de baja'], ['terminos', 'Términos'], ['privacidad', 'Privacidad']]
+    .map(([p, t]) => `<a href="legal/${p}.html" style="color:inherit;text-decoration:underline">${t}</a>`).join('') + '</div>';
+
 /* ---------- Suscripción ---------- */
 const pesos = n => '$' + Number(n).toLocaleString('es-AR');
 window.rumboPaywall = async function () {
@@ -57,7 +65,8 @@ window.rumboPaywall = async function () {
     <div class="sub">Tus datos se conservan siempre, pagues o no.</div>
     ${!info.listo ? '<div class="sub"><b>Los pagos todavía no están disponibles.</b></div>'
       : !user ? '<button class="btn" id="plIn">Iniciá sesión o creá tu cuenta para suscribirte</button>'
-      : `<label class="sub" for="plMail">Email de tu cuenta de Mercado Pago</label>
+      : `<label class="fl ck"><input type="checkbox" id="plOk"> <span>Acepto los <a href="legal/terminos.html" target="_blank">Términos</a> y la <a href="legal/privacidad.html" target="_blank">Política de privacidad</a></span></label>
+         <label class="sub" for="plMail">Email de tu cuenta de Mercado Pago</label>
          <input type="email" id="plMail" value="${esc(user.email || '')}" autocomplete="email">
          <button class="btn" data-plan="mensual">Mensual · ${pesos(info.precios.mensual)}</button>
          <button class="btn alt" data-plan="anual">Anual · ${pesos(info.precios.anual)}${ahorro > 0 ? ` (ahorrás ${ahorro}%)` : ''}</button>
@@ -67,6 +76,7 @@ window.rumboPaywall = async function () {
   if (login) login.onclick = () => { closeModal(); localStorage.removeItem('rumbo_sin_cuenta'); cloud.login(); };
   box.querySelectorAll('[data-plan]').forEach(b => b.onclick = async () => {
     const msg = box.querySelector('#plMsg');
+    if (!box.querySelector('#plOk').checked) { msg.textContent = 'Para seguir, aceptá los términos.'; return; }
     msg.textContent = 'Abriendo Mercado Pago…'; b.disabled = true;
     try {
       const r = await call({ action: 'crear', plan: b.dataset.plan, email: box.querySelector('#plMail').value });
@@ -97,6 +107,9 @@ function card() {
       ${!panel ? '<div class="sub">Cargando…</div>' : `
       <label class="fl ck"><input type="checkbox" id="plOn" ${panel.activo ? 'checked' : ''}> Cobro activado para todos</label>
       <div class="sub">Suscripciones activas: ${Number(panel.suscriptores)}</div>
+      ${completo() ? '' : '<div class="sub" style="color:#d9371b">Antes de cobrar, completá tus datos en legal/datos.js.</div>'}
+      ${(panel.solicitudes || []).length ? '<b>Solicitudes pendientes (responder en 24 h)</b><div class="sub">Antes de actuar, confirmá por email que la pidió el titular.</div>' : ''}
+      ${(panel.solicitudes || []).map(s => `<div class="card-in grid" style="gap:4px"><b>${esc(s.tipo)} · ${esc(s.codigo)}</b><div class="sub" style="overflow-wrap:anywhere">${esc(s.nombre)} · ${esc(s.email)} · ${new Date(s.creado).toLocaleString('es-AR')}</div>${s.detalle ? `<div class="sub" style="overflow-wrap:anywhere">${esc(s.detalle)}</div>` : ''}<button class="btn ghost sm" data-resolver="${esc(s.codigo)}">Marcar resuelta</button></div>`).join('')}
       <b>Acceso gratis (cortesía)</b>
       <form id="plAdd" class="row" style="gap:8px"><input type="email" id="plNew" placeholder="email@ejemplo.com" required style="flex:1;min-width:0"><button class="btn sm">Dar acceso</button></form>
       ${panel.cortesias.map(c => `<div class="row sp"><span class="sub" style="min-width:0;overflow-wrap:anywhere">${esc(c)}</span><button class="btn ghost sm" data-quitar="${esc(c)}">Quitar</button></div>`).join('') || '<div class="sub">Nadie todavía.</div>'}`}
@@ -108,8 +121,9 @@ if (typeof vSettings === 'function') {
   const view = vSettings;
   vSettings = function () {
     if (real?.admin && !panel) loadPanel();
-    return card() + view();
+    return card() + view() + window.rumboLegal();
   };
+  if (typeof vToday === 'function') { const hoy = vToday; vToday = function () { return hoy() + window.rumboLegal(); }; }
   const bind = bindView;
   bindView = function () {
     bind();
@@ -122,6 +136,7 @@ if (typeof vSettings === 'function') {
     });
     on('plAdd', 'onsubmit', e => { e.preventDefault(); loadPanel('dar', document.getElementById('plNew').value); });
     document.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => loadPanel('quitar', b.dataset.quitar));
+    document.querySelectorAll('[data-resolver]').forEach(b => b.onclick = () => loadPanel('resolver', b.dataset.resolver));
     on('plCancel', 'onclick', async () => {
       if (!confirm('¿Cancelar la suscripción? Seguís con todo hasta el fin del período ya pagado.')) return;
       try { await call({ action: 'cancelar' }); await refresh(); redraw(); toast('Suscripción cancelada'); }

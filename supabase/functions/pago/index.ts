@@ -78,6 +78,20 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    // Botones de arrepentimiento y de baja: la ley pide que funcionen sin iniciar sesión.
+    if (b.action === 'solicitud') {
+      const nombre = String(b.nombre ?? '').trim().slice(0, 100);
+      const email = String(b.email ?? '').trim().slice(0, 200);
+      const detalle = String(b.detalle ?? '').trim().slice(0, 600);
+      if (!['arrepentimiento', 'baja'].includes(b.tipo) || !nombre || !/^\S+@\S+\.\S+$/.test(email)) {
+        return json({ error: 'Completá tu nombre y un email válido.' }, 400);
+      }
+      const { data, error } = await admin.rpc('crear_solicitud', { p_tipo: b.tipo, p_nombre: nombre, p_email: email, p_detalle: detalle });
+      if (error) { console.error(error); return json({ error: 'No se pudo registrar la solicitud.' }, 503); }
+      if (!data) return json({ error: 'Ya recibimos varias solicitudes. Probá más tarde.' }, 429);
+      return json({ codigo: data });
+    }
+
     if (b.action === 'info') return json({ listo: !!env('MP_ACCESS_TOKEN'), precios: precios() });
 
     const token = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '');

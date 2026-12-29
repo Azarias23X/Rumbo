@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón de arrepentimiento · Rumbo</title>
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<main>
+<h1>Botón de arrepentimiento</h1>
+<p>Si te suscribiste hace 10 días corridos o menos, podés arrepentirte sin costo y sin dar motivos. No necesitás iniciar sesión.</p>
+<form data-tipo="arrepentimiento">
+<label>Nombre y apellido<input name="nombre" autocomplete="name" maxlength="100" required></label>
+<label>Email de tu cuenta de Rumbo<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+<label>Comentario (opcional)<textarea name="detalle" rows="3" maxlength="600"></textarea></label>
+<button type="submit">Quiero arrepentirme de la compra</button>
+</form>
+<p id="res" aria-live="polite"></p>
+<nav><a href="../">Volver a Rumbo</a></nav>
+</main>
+<script src="../config.js"></script>
+<script src="datos.js"></script>
+<script src="legal.js"></script>
+</body>
+</html>
