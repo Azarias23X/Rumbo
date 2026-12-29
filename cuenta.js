@@ -358,16 +358,6 @@ document.addEventListener('click', e => {   // con sesión, "demo" y "en blanco"
   }
 }, true);
 
-/* ---------- Aviso de mudanza (solo en la dirección vieja) ---------- */
-if (location.hostname.endsWith('.github.io') && typeof vToday === 'function') {
-  const aviso = () => `<div class="card grid" style="margin-bottom:14px;gap:8px"><b>📦 Rumbo se mudó a rumbopa.com</b>
-    <div class="sub">${user ? 'Entrá en la dirección nueva con tu misma cuenta y vas a encontrar tus datos.'
-      : 'En la dirección nueva no van a estar los datos de este equipo. Antes, iniciá sesión en Datos y Ajustes o descargá una copia.'}</div>
-    <div class="row" style="gap:8px;flex-wrap:wrap"><a class="btn sm" href="https://rumbopa.com/">Ir a rumbopa.com</a>${user ? '' : '<button class="btn ghost sm" onclick="rumboBackup.exportar()">Descargar copia</button>'}</div></div>`;
-  const vt = vToday; vToday = function () { return aviso() + vt(); };
-  window.render();
-}
-
 /* ---------- Arranque ---------- */
 let linking = null;
 sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout: no llamar a Supabase dentro del aviso
