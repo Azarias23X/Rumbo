@@ -112,7 +112,8 @@ function card() {
     : !p.paywall ? '' : 'Estás en la versión gratis.';
   let html = `<div class="card grid" style="margin-bottom:14px"><b>⭐ Tu plan</b><div class="sub">${texto}</div>
     <div class="row" style="gap:8px;flex-wrap:wrap">${!p.pro || p.why === 'prueba' || p.why === 'pago' ? `<button class="btn sm" id="plGo">${p.why === 'pago' ? 'Sumar más tiempo' : 'Ver Rumbo completo'}</button>` : ''}
-    ${sub ? '<button class="btn ghost sm" id="plCancel">Cancelar suscripción</button>' : ''}</div></div>`;
+    </div>${sub || p.estado === 'paused' ? `<button class="btn ghost" id="plCancel">Dar de baja la renovación ${p.plan === 'anual' ? 'anual' : 'mensual'}</button>
+    <div class="sub">No se te vuelve a cobrar. Lo que ya pagaste lo seguís usando hasta que termine.</div>` : ''}</div>`;
   if (real?.admin) {
     html += `<div class="card grid" style="margin-bottom:14px"><b>🛠️ Administrador</b>
       <label class="fl ck"><input type="checkbox" id="plPrev" ${preview ? 'checked' : ''}> Ver la app como usuario gratis (solo en este equipo)</label>
@@ -150,8 +151,8 @@ if (typeof vSettings === 'function') {
     document.querySelectorAll('[data-quitar]').forEach(b => b.onclick = () => loadPanel('quitar', b.dataset.quitar));
     document.querySelectorAll('[data-resolver]').forEach(b => b.onclick = () => loadPanel('resolver', b.dataset.resolver));
     on('plCancel', 'onclick', async () => {
-      if (!confirm('¿Cancelar la suscripción? Seguís con todo hasta el fin del período ya pagado.')) return;
-      try { await call({ action: 'cancelar' }); await refresh(); redraw(); toast('Suscripción cancelada'); }
+      if (!confirm('¿Dar de baja la renovación? No se te vuelve a cobrar y seguís con todo hasta el fin del período ya pagado.')) return;
+      try { await call({ action: 'cancelar' }); await refresh(); redraw(); toast('Listo: la renovación quedó dada de baja'); }
       catch (e) { toast(e.message); }
     });
   };
