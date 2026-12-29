@@ -1,0 +1,2 @@
+cd "$(dirname "$0")"
+ffmpeg -v error -y -framerate 24 -i out/f%05d.jpg -i mezcla.wav -vf "unsharp=5:5:.3:3:3:0,scale=in_color_matrix=bt601:in_range=full:out_color_matrix=bt709:out_range=tv,format=yuv420p" -af loudnorm=I=-15:TP=-1.5 -ar 48000 -c:v libx264 -crf 18 -maxrate 6M -bufsize 12M -preset medium -color_primaries bt709 -color_trc bt709 -colorspace bt709 -color_range tv -c:a aac -b:a 192k -movflags +faststart -shortest rumbo-gasto-hormiga.mp4
