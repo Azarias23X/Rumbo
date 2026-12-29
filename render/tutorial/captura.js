@@ -10,9 +10,11 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   const p = await c.newPage(); p.on('pageerror', e => console.log('error de la app:', e.message));
   await p.goto(`http://localhost:${PORT}/`); await p.waitForTimeout(800);
   await p.evaluate((extra) => { S = demoState(); __fin(); S.settings.userName = 'Ana'; S.settings.theme = 'light'; S.settings.preSeen = day(); S.settings.wrapSeen = day().slice(0, 7);
-    S.settings.modules = Object.fromEntries(MOD_LIST.map(m => [m.id, true])); if (extra) eval(extra); save(); closeModal(); }, G.datos || '');
+    S.settings.modules = Object.fromEntries(MOD_LIST.map(m => [m.id, true])); S.settings.nameAsked = true; S.settings.caminos = ['todo']; S.settings.tutBoton = false; S.settings.tutAuto = {}; (window.RUMBO_TUTORIAL || []).forEach(v => S.settings.tutAuto[v.id] = 1); window.RUMBO_TUTORIAL && ['04-habitos','05-reino','06-sprints','08-revisiones','09-cerebro','10-crm','11-finanzas','12-operaciones','13-marketing','15-automatizaciones','16-cuenta'].forEach(i => S.settings.tutAuto[i] = 1);
+    if (extra) eval(extra); save(); closeModal(); }, G.datos || '');
+  await p.addStyleTag({ content: '#tutBtn,#rsmCard{display:none!important}' });
   let fijos = false;          // el menú de abajo y el micrófono se ven solo cuando la frase habla de ellos
-  const limpiar = () => p.evaluate(f => { document.querySelectorAll('.namegate,.coach,.abub,.toast').forEach(e => e.remove());
+  const limpiar = () => p.evaluate(f => { document.querySelectorAll('.namegate,.coach,.abub,.toast,.tvid,.caminos,.rsm').forEach(e => e.remove());
     for (const e of document.querySelectorAll('#capFab,#mobNavInner')) { const x = e.id === 'mobNavInner' ? e.parentElement : e; x.style.visibility = f ? '' : 'hidden'; } }, fijos);
   // objetivo: selector CSS, "t:texto" (botón), "card:texto" / "in:texto" (tarjeta que lo contiene), "ph:texto" (campo)
   const buscar = q => p.evaluateHandle(q => {
