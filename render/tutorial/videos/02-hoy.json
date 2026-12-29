@@ -1,0 +1,143 @@
+{
+ "titulo": "Hoy y Captura rápida",
+ "sub": "Tu punto de partida cada día",
+ "glosario": [
+  [
+   "Inbox",
+   "La bandeja donde anotás todo rápido para ordenarlo después."
+  ],
+  [
+   "GTD",
+   "Getting Things Done: método para organizar pendientes sacándolos de la cabeza."
+  ],
+  [
+   "Top 3",
+   "Las tres prioridades del día."
+  ],
+  [
+   "Time blocking",
+   "Reservar bloques de horario para una sola tarea."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "El día se gana o se pierde en cómo lo empezás."
+    },
+    {
+     "d": "Por eso Rumbo abre en la pantalla Hoy."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Arrancá con tu check-in: un minuto para contar cómo estás.",
+     "v": {
+      "ir": "today",
+      "marca": "card:Empezá el día"
+     }
+    },
+    {
+     "d": "En el Inbox dejás todo lo que se te cruce, sin ordenar nada.",
+     "v": {
+      "ir": "today",
+      "marca": "card:Inbox"
+     }
+    },
+    {
+     "d": "Después lo convertís en tarea o en nota, con un toque.",
+     "v": {
+      "toca": true,
+      "marca": "t:→ Tarea"
+     }
+    },
+    {
+     "d": "El Top 3 son las tres cosas que sí o sí querés terminar hoy.",
+     "v": {
+      "marca": "card:Top 3"
+     }
+    },
+    {
+     "d": "Y con «Foco» trabajás por bloques, con un reloj y sin distracciones.",
+     "tts": "Y con Foco trabajás por bloques, con un reloj y sin distracciones.",
+     "v": {
+      "marca": "card:Foco"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Inbox GTD",
+   "frases": [
+    {
+     "d": "«GTD» viene de un método en inglés para hacer las cosas."
+    },
+    {
+     "d": "La idea es simple: sacalo de tu cabeza y anotalo."
+    },
+    {
+     "d": "Después, con calma, decidís qué hacer."
+    }
+   ],
+   "items": [
+    {
+     "en": 1,
+     "d": "📥 Anotá primero",
+     "t": "Paso 1"
+    },
+    {
+     "en": 2,
+     "d": "🧭 Ordená después",
+     "t": "Paso 2"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Y lo más rápido: tocá el micrófono y hablá.",
+     "v": {
+      "toca": true,
+      "ir": "today",
+      "fijos": true,
+      "marca": "#capFab"
+     }
+    },
+    {
+     "d": "Decí «gasté 15 mil en el súper», y Rumbo lo anota donde corresponde.",
+     "tts": "Decí gasté quince mil en el súper, y Rumbo lo anota donde corresponde.",
+     "v": {
+      "js": "openCapture({listen:false})",
+      "marca": ".capmic"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Vaciá la cabeza",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🎤 Anotá todo apenas se te ocurra."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Tu cabeza está para pensar, no para acordarse de todo."
+    },
+    {
+     "d": "¡A empezar el día!"
+    }
+   ]
+  }
+ ]
+}

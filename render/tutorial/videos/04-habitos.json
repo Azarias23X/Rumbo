@@ -1,0 +1,100 @@
+{
+ "titulo": "Hábitos y Métricas",
+ "sub": "La constancia, a la vista",
+ "glosario": [
+  [
+   "Hábito",
+   "Algo que querés repetir, con una meta de veces por semana."
+  ],
+  [
+   "Racha",
+   "Períodos seguidos cumpliendo sin cortar."
+  ],
+  [
+   "Métrica",
+   "Cualquier número que quieras seguir en el tiempo."
+  ]
+ ],
+ "datos": "for(let i=1;i<=20;i++){S.dailyLogs.push({date:day(-i),energy:2+(i*7)%4,mood:2+(i*5)%4,sleep:6+(i%3),openDone:true,closeDone:i%2==0});S.habits.forEach((h,k)=>{if((i+k)%3)h.checks.push(day(-i))})}",
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "No te cambia la vida lo que hacés una vez. Te cambia lo que repetís."
+    },
+    {
+     "d": "De eso se tratan los hábitos."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Acá están tus hábitos de hoy: un toque y queda marcado.",
+     "v": {
+      "ir": "habits",
+      "marca": "card:Hábitos de hoy"
+     }
+    },
+    {
+     "d": "El registro del día guarda ánimo, energía y sueño, con colores.",
+     "v": {
+      "marca": "card:Registro de hoy"
+     }
+    },
+    {
+     "d": "En «Hábitos» ves tu racha: cuántas semanas seguidas venís cumpliendo.",
+     "tts": "En la pestaña Hábitos ves tu racha: cuántas semanas seguidas venís cumpliendo.",
+     "v": {
+      "tab": "Hábitos",
+      "marca": "card:racha"
+     }
+    },
+    {
+     "d": "En «Métricas» medís lo que quieras: peso, ahorro, lecturas.",
+     "tts": "En Métricas medís lo que quieras: peso, ahorro, lecturas.",
+     "v": {
+      "ir": "habits",
+      "clic": [
+       "t:Métricas"
+      ],
+      "marca": "t:+ Métrica"
+     }
+    },
+    {
+     "d": "Y en «Análisis» descubrís qué hábitos te dan más energía.",
+     "tts": "Y en Análisis descubrís qué hábitos te dan más energía.",
+     "v": {
+      "ir": "habits",
+      "clic": [
+       "t:Análisis"
+      ],
+      "marca": "card:influyen"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Chico y constante",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🌱 Empezá con uno o dos hábitos, no con diez."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Mi consejo: arrancá con uno solo, tan fácil que no puedas decir que no."
+    },
+    {
+     "d": "La constancia hace el resto."
+    }
+   ]
+  }
+ ]
+}

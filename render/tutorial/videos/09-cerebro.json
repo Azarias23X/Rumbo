@@ -1,0 +1,123 @@
+{
+ "titulo": "Segundo Cerebro",
+ "sub": "Lo que aprendés, guardado y conectado",
+ "glosario": [
+  [
+   "Segundo Cerebro",
+   "Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés."
+  ],
+  [
+   "Bloque",
+   "Cada pieza de una página: un texto, un título, una lista."
+  ],
+  [
+   "Grafo",
+   "Dibujo de puntos y líneas que muestra cómo se enlazan las páginas."
+  ],
+  [
+   "Backlinks",
+   "Páginas que enlazan hacia la que estás leyendo."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Las buenas ideas se escapan. Acá no."
+    },
+    {
+     "d": "Te presento tu Segundo Cerebro."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es un Segundo Cerebro?",
+   "frases": [
+    {
+     "d": "Es un lugar fuera de tu cabeza para guardar lo que aprendés."
+    },
+    {
+     "d": "Notas, libros, cursos, ideas y procedimientos."
+    },
+    {
+     "d": "Y se conectan entre sí, como los recuerdos."
+    }
+   ],
+   "items": [
+    {
+     "en": 1,
+     "d": "📝 Notas · 📚 Libros · 🎓 Cursos · 💡 Ideas",
+     "t": "Qué guardás"
+    },
+    {
+     "en": 2,
+     "d": "🔗 Una página lleva a otra",
+     "t": "Conectado"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "En el editor escribís tus páginas, organizadas como un árbol.",
+     "v": {
+      "ir": "knowledge",
+      "marca": "card:Árbol de páginas"
+     }
+    },
+    {
+     "d": "Armás cada página con bloques: texto, títulos, listas y más.",
+     "v": {
+      "ir": "knowledge",
+      "marca": "t:+ Checklist"
+     }
+    },
+    {
+     "d": "En «Biblioteca» buscás todo lo que guardaste.",
+     "tts": "En Biblioteca buscás todo lo que guardaste.",
+     "v": {
+      "ir": "knowledge",
+      "clic": [
+       "t:Biblioteca"
+      ],
+      "marca": "t:Biblioteca"
+     }
+    },
+    {
+     "d": "Y el «Grafo» te muestra cómo se conectan tus ideas.",
+     "tts": "Y el Grafo te muestra cómo se conectan tus ideas.",
+     "v": {
+      "ir": "knowledge",
+      "clic": [
+       "t:Grafo"
+      ],
+      "marca": "t:Grafo"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Escribilo hoy",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "💡 Si te sirvió, anotalo con tus palabras."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Lo que anotás con tus palabras, lo aprendés dos veces."
+    },
+    {
+     "d": "¡Seguimos!"
+    }
+   ]
+  }
+ ]
+}

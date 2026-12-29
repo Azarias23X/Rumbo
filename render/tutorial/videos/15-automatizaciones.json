@@ -1,0 +1,105 @@
+{
+ "titulo": "Automatizaciones e IA",
+ "sub": "Que la app trabaje por vos",
+ "glosario": [
+  [
+   "Automatización",
+   "Regla que hace algo sola cuando pasa otra cosa."
+  ],
+  [
+   "IA",
+   "Inteligencia artificial: acá ayuda a planificar y responder. Puede equivocarse."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Hay cosas que no deberías tener que hacer a mano."
+    },
+    {
+     "d": "Para eso están las automatizaciones."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es una automatización?",
+   "frases": [
+    {
+     "d": "Es una regla: si pasa esto, hacé aquello."
+    },
+    {
+     "d": "La activás una vez y se cumple sola."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Si → Entonces",
+     "t": "La regla"
+    },
+    {
+     "en": 1,
+     "d": "🤖 Sin que te acuerdes",
+     "t": "Automático"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Por ejemplo: ganás un cliente y se crea el proyecto con sus tareas y el cobro.",
+     "v": {
+      "ir": "automations",
+      "marca": "in:CRM Ganado"
+     }
+    },
+    {
+     "d": "O una tarea lleva días trabada, y te avisa.",
+     "tts": "O una tarea lleva días trabada, y te avisa.",
+     "v": {
+      "ir": "automations",
+      "marca": "in:Alerta WIP"
+     }
+    },
+    {
+     "d": "Abajo está el asistente: te ayuda a partir un objetivo en pasos.",
+     "v": {
+      "ir": "automations",
+      "marca": "t:Desglosar Objetivo"
+     }
+    },
+    {
+     "d": "O revisa si tenés demasiada carga encima.",
+     "v": {
+      "ir": "automations",
+      "marca": "t:Auditoría de Carga"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "La IA propone, vos decidís",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🧭 Revisá siempre lo que te sugiere."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "La inteligencia artificial te da una mano, pero el rumbo lo ponés vos."
+    },
+    {
+     "d": "¡Seguimos!"
+    }
+   ]
+  }
+ ]
+}

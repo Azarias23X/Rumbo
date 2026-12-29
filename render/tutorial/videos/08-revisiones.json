@@ -1,0 +1,96 @@
+{
+ "titulo": "Revisiones y Decisiones",
+ "sub": "Frenar un rato para ajustar el rumbo",
+ "glosario": [
+  [
+   "Revisión",
+   "Repaso diario, semanal, mensual o anual de cómo venís."
+  ],
+  [
+   "Auditar una decisión",
+   "Volver a mirarla después y anotar si salió bien."
+  ]
+ ],
+ "datos": "for(let i=1;i<=20;i++){S.dailyLogs.push({date:day(-i),energy:2+(i*7)%4,mood:2+(i*5)%4,sleep:6+(i%3),openDone:true,closeDone:i%2==0});S.habits.forEach((h,k)=>{if((i+k)%3)h.checks.push(day(-i))})}",
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "El que nunca frena a mirar el mapa, camina en círculos."
+    },
+    {
+     "d": "Para eso están las revisiones."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Cuando toca una revisión, Rumbo te lo recuerda.",
+     "v": {
+      "ir": "reviews",
+      "marca": "card:Toca hacer"
+     }
+    },
+    {
+     "d": "Respondés unas preguntas y queda guardada con tus números.",
+     "v": {
+      "ir": "reviews",
+      "toca": true,
+      "marca": "t:Hacerla ahora"
+     }
+    },
+    {
+     "d": "Abajo ves tu energía, tu ánimo y tus tareas en el tiempo.",
+     "v": {
+      "ir": "reviews",
+      "marca": "card:Energía, ánimo"
+     }
+    },
+    {
+     "d": "En «Decisiones» anotás por qué elegiste algo importante.",
+     "tts": "En Decisiones anotás por qué elegiste algo importante.",
+     "v": {
+      "ir": "reviews",
+      "clic": [
+       "t:Decisiones"
+      ],
+      "marca": "t:+ Decisión"
+     }
+    },
+    {
+     "d": "Y más adelante la auditás: ¿acertaste o no?",
+     "v": {
+      "ir": "reviews",
+      "clic": [
+       "t:Decisiones"
+      ],
+      "marca": "t:Auditar"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Aprendé de vos",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🗓️ Reservá 15 minutos cada semana."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Tu mejor maestro sos vos, si te tomás el tiempo de mirarte."
+    },
+    {
+     "d": "¡Hasta la próxima!"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "titulo": "Proyectos y Tareas",
+ "sub": "Ver todo el trabajo de un vistazo",
+ "glosario": [
+  [
+   "Kanban",
+   "Tablero de columnas donde cada tarjeta avanza según su estado."
+  ],
+  [
+   "WIP",
+   "Work In Progress: trabajo en curso al mismo tiempo. Conviene limitarlo."
+  ],
+  [
+   "Gantt",
+   "Línea de tiempo que muestra cuándo empieza y termina cada tarea."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Un proyecto grande asusta. Partido en tareas, se camina."
+    },
+    {
+     "d": "Vení, te muestro cómo."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Cada tarea es una tarjeta, y cada columna es un estado.",
+     "v": {
+      "ir": "projects",
+      "marca": ".col"
+     }
+    },
+    {
+     "d": "Cambiá el estado y la tarjeta avanza: por hacer, en curso, hecho.",
+     "v": {
+      "ir": "projects",
+      "marca": ".tcard select"
+     }
+    },
+    {
+     "d": "Con «más Tarea» sumás una nueva.",
+     "tts": "Con más tarea sumás una nueva.",
+     "v": {
+      "toca": true,
+      "ir": "projects",
+      "marca": "t:+ Tarea"
+     }
+    },
+    {
+     "d": "Y la misma información la podés ver como tabla, lista, calendario o línea de tiempo.",
+     "v": {
+      "ir": "projects",
+      "marca": "t:Kanban"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Dos palabras raras",
+   "frases": [
+    {
+     "d": "Kanban es este tablero de columnas, nacido en las fábricas japonesas."
+    },
+    {
+     "d": "Y WIP es el trabajo que tenés abierto a la vez."
+    },
+    {
+     "d": "Rumbo te avisa si abrís demasiado: terminar vale más que empezar."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Tablero de columnas por estado",
+     "t": "Kanban"
+    },
+    {
+     "en": 1,
+     "d": "Lo que está «en curso» al mismo tiempo",
+     "t": "WIP"
+    },
+    {
+     "en": 2,
+     "d": "⚠️ Máximo sugerido: 3",
+     "t": "Límite"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "En Proyectos agrupás tareas con una misma meta y una fecha.",
+     "v": {
+      "ir": "projects",
+      "marca": "t:+ Proyecto"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Terminá antes de empezar",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "✅ Pocas cosas en curso, y bien terminadas."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "No premies lo que empezás. Premiá lo que terminás."
+    },
+    {
+     "d": "¡Seguimos!"
+    }
+   ]
+  }
+ ]
+}

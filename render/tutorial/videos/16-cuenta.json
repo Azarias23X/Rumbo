@@ -1,0 +1,119 @@
+{
+ "titulo": "Tu cuenta, avisos y plan",
+ "sub": "Lo último antes de salir a caminar",
+ "glosario": [
+  [
+   "Exportar JSON",
+   "Descargar un archivo con todos tus datos como copia de respaldo."
+  ],
+  [
+   "Notificación",
+   "Aviso que aparece en tu celular aunque la app esté cerrada."
+  ],
+  [
+   "Instalar como app",
+   "Agregar Rumbo a la pantalla de inicio para abrirla como cualquier app."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Último tramo: cuidar lo tuyo."
+    },
+    {
+     "d": "Tu cuenta, tus avisos y tus datos."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Tu cuenta",
+   "frases": [
+    {
+     "d": "Entrá con tu correo o con Google para guardar tu progreso."
+    },
+    {
+     "d": "Así podés seguir desde otro dispositivo."
+    },
+    {
+     "d": "Si ves un candado, ese módulo es parte de Rumbo completo."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "✉️ Correo o Google",
+     "t": "Ingreso"
+    },
+    {
+     "en": 1,
+     "d": "📱 💻 Tu progreso te sigue",
+     "t": "En todos lados"
+    },
+    {
+     "en": 2,
+     "d": "🔒 Rumbo completo",
+     "t": "El candado"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "En «Datos y Ajustes» podés instalar Rumbo como una app.",
+     "tts": "En Datos y Ajustes podés instalar Rumbo como una app.",
+     "v": {
+      "ir": "settings",
+      "marca": "t:Instalar Rumbo"
+     }
+    },
+    {
+     "d": "Activá las notificaciones para que te recuerde lo importante.",
+     "v": {
+      "ir": "settings",
+      "toca": true,
+      "marca": "t:Activar notificaciones"
+     }
+    },
+    {
+     "d": "Poné tu nombre, así sé cómo llamarte.",
+     "v": {
+      "ir": "settings",
+      "marca": "card:Tu perfil"
+     }
+    },
+    {
+     "d": "Y de vez en cuando, exportá una copia de tus datos.",
+     "v": {
+      "ir": "settings",
+      "toca": true,
+      "marca": "t:Exportar JSON"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Ya tenés el mapa",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🗺️ Volvé a estos videos cuando quieras."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Ya conocés el camino. Ahora te toca andarlo."
+    },
+    {
+     "d": "Yo voy con vos. ¡Buen rumbo!"
+    }
+   ]
+  }
+ ]
+}

@@ -11,26 +11,30 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
   await p.goto(`http://localhost:${PORT}/`); await p.waitForTimeout(800);
   await p.evaluate((extra) => { S = demoState(); __fin(); S.settings.userName = 'Ana'; S.settings.theme = 'light'; S.settings.preSeen = day(); S.settings.wrapSeen = day().slice(0, 7);
     S.settings.modules = Object.fromEntries(MOD_LIST.map(m => [m.id, true])); if (extra) eval(extra); save(); closeModal(); }, G.datos || '');
-  const limpiar = () => p.evaluate(() => { document.querySelectorAll('.namegate,.coach,.abub,.toast,.talk,.cta').forEach(e => e.remove());
-    document.querySelectorAll('body *').forEach(e => { if (getComputedStyle(e).position === 'fixed' && !e.closest('#modalRoot')) e.style.visibility = 'hidden'; }); });
+  let fijos = false;          // el menú de abajo y el micrófono se ven solo cuando la frase habla de ellos
+  const limpiar = () => p.evaluate(f => { document.querySelectorAll('.namegate,.coach,.abub,.toast').forEach(e => e.remove());
+    for (const e of document.querySelectorAll('#capFab,#mobNavInner')) { const x = e.id === 'mobNavInner' ? e.parentElement : e; x.style.visibility = f ? '' : 'hidden'; } }, fijos);
   // objetivo: selector CSS, "t:texto" (botón), "card:texto" / "in:texto" (tarjeta que lo contiene), "ph:texto" (campo)
   const buscar = q => p.evaluateHandle(q => {
-    const raiz = document.querySelector('#modalRoot').children.length ? document.querySelector('#modalRoot') : document.querySelector('#view');
+    const raiz = document.querySelector('.cap') || document.querySelector('.sheet') || (document.querySelector('#modalRoot').children.length ? document.querySelector('#modalRoot') : null) || (q.startsWith('#') ? document : document.querySelector('#view'));
     const vis = e => e.getBoundingClientRect().width > 0;
-    const m = q.match(/^(t|card|in|ph):(.*)$/s);
+    const m = q.match(/^(t|card|in|ph|x):(.*)$/s);
     if (!m) return [...raiz.querySelectorAll(q)].find(vis) || null;
     const [, k, txt] = m, low = s => (s || '').toLowerCase();
     if (k === 'ph') return [...raiz.querySelectorAll('input,textarea')].find(e => vis(e) && low(e.placeholder).includes(low(txt))) || null;
-    const sel = k === 't' ? 'button,label,summary,a,b,[data-act]' : k === 'card' ? '.card' : '.card-in';
+    const sel = k === 'x' ? 'div,section,span,p,h2,h3' : k === 't' ? 'button,label,summary,a,b,[data-act]' : k === 'card' ? '.card' : '.card-in';
     const L = [...raiz.querySelectorAll(sel)].filter(e => vis(e) && low(e.innerText).includes(low(txt)));
-    return L.sort((a, b) => a.innerText.length - b.innerText.length)[0] || null;
+    L.sort((a, b) => a.innerText.length - b.innerText.length);
+    if (k === 'x') return L.find(e => e.getBoundingClientRect().width > 140) || L[0] || null;
+    return L[0] || null;
   }, q);
   const shots = {}; let ruta = '';
   for (const [i, e] of G.escenas.entries()) {
     if (e.tipo !== 'app') continue;
     for (const [f, fr] of e.frases.entries()) {
       const v = fr.v || {}, k = i + '_' + f, s = shots[k] = { imgs: [] };
-      if (v.ir && !v.igual) { await p.evaluate(r => { closeModal(); go(r); window.scrollTo(0, 0); }, v.ir); await p.waitForTimeout(500); ruta = v.ir; }
+      fijos = !!v.fijos;
+      if (v.ir && !v.igual) { await p.evaluate(r => { closeModal(); document.querySelectorAll('.cap,.sheet,.talk').forEach(e => e.remove()); go(r); window.scrollTo(0, 0); }, v.ir); await p.waitForTimeout(500); ruta = v.ir; }
       await limpiar();
       for (const a of [v.tab && 't:' + v.tab, ...(v.clic || [])].filter(Boolean)) {
         const h = await buscar(a); const el = h.asElement();

@@ -1,0 +1,142 @@
+{
+ "titulo": "Operaciones y SOP",
+ "sub": "Que el trabajo salga igual de bien siempre",
+ "glosario": [
+  [
+   "SOP",
+   "Procedimiento operativo estándar: los pasos para hacer algo siempre igual."
+  ],
+  [
+   "Onboarding",
+   "El recibimiento de un cliente o persona nueva."
+  ],
+  [
+   "Stock",
+   "La mercadería o insumos que tenés."
+  ],
+  [
+   "Stock mínimo",
+   "Cantidad a partir de la cual conviene reponer."
+  ],
+  [
+   "Proveedor",
+   "Quien te vende lo que necesitás."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Si cada vez lo hacés distinto, cada vez te cuesta de nuevo."
+    },
+    {
+     "d": "La solución se llama SOP."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es un SOP?",
+   "frases": [
+    {
+     "d": "SOP significa procedimiento operativo estándar."
+    },
+    {
+     "d": "En criollo: la receta de cómo se hace algo."
+    },
+    {
+     "d": "La escribís una vez, y cualquiera puede seguirla."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Procedimiento operativo estándar",
+     "s": "Standard Operating Procedure",
+     "letra": "SOP"
+    },
+    {
+     "en": 1,
+     "d": "🍳 Como una receta de cocina",
+     "t": "En criollo"
+    },
+    {
+     "en": 2,
+     "d": "Paso 1, paso 2, paso 3…",
+     "t": "Siempre igual"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "En «SOP» guardás tus procedimientos, con sus pasos.",
+     "tts": "En la pestaña SOP guardás tus procedimientos, con sus pasos.",
+     "v": {
+      "ir": "ops",
+      "clic": [
+       "t:SOP ("
+      ],
+      "marca": "card:SOP: Onboarding"
+     }
+    },
+    {
+     "d": "Con «Instanciar tareas», cada paso se convierte en una tarea.",
+     "tts": "Con el botón instanciar tareas, cada paso se convierte en una tarea.",
+     "v": {
+      "ir": "ops",
+      "clic": [
+       "t:SOP ("
+      ],
+      "toca": true,
+      "marca": "t:Instanciar tareas"
+     }
+    },
+    {
+     "d": "En «Stock» llevás tu mercadería, y te avisa si queda poca.",
+     "tts": "En Stock llevás tu mercadería, y te avisa si queda poca.",
+     "v": {
+      "ir": "ops",
+      "clic": [
+       "t:Stock"
+      ],
+      "marca": "card:Bajo mínimo"
+     }
+    },
+    {
+     "d": "Y en el «Panel» ves el valor del inventario y qué reponer.",
+     "tts": "Y en el Panel ves el valor del inventario y qué reponer.",
+     "v": {
+      "ir": "ops",
+      "clic": [
+       "t:Panel"
+      ],
+      "marca": "card:Reposición"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Escribí tu primera receta",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "📋 Elegí algo que repetís y anotá sus pasos."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Empezá por eso que siempre tenés que explicar de nuevo."
+    },
+    {
+     "d": "¡Manos a la obra!"
+    }
+   ]
+  }
+ ]
+}

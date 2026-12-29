@@ -1,0 +1,86 @@
+{
+ "titulo": "Marketing y Contenido",
+ "sub": "De la idea a la publicación",
+ "glosario": [
+  [
+   "Contenido",
+   "Lo que publicás: videos, posteos, newsletters."
+  ],
+  [
+   "Canal",
+   "Dónde lo publicás: Instagram, YouTube, etc."
+  ],
+  [
+   "Newsletter",
+   "Boletín que se envía por correo."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Las ideas para publicar siempre aparecen cuando no podés anotarlas."
+    },
+    {
+     "d": "Acá tienen su lugar."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Cada pieza de contenido es una tarjeta.",
+     "v": {
+      "ir": "marketing",
+      "marca": "x:Caso de éxito"
+     }
+    },
+    {
+     "d": "Avanza por etapas: idea, borrador, programado y publicado.",
+     "v": {
+      "ir": "marketing",
+      "marca": "t:→ borrador"
+     }
+    },
+    {
+     "d": "Con «más Idea» sumás una nueva, con su canal y su objetivo.",
+     "tts": "Con más idea sumás una nueva, con su canal y su objetivo.",
+     "v": {
+      "ir": "marketing",
+      "toca": true,
+      "marca": "t:+ Idea"
+     }
+    },
+    {
+     "d": "Y arriba ves cuánto publicaste y cuánto ganaste con eso.",
+     "v": {
+      "ir": "marketing",
+      "marca": "card:Publicadas este mes"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Constancia antes que perfección",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "📅 Elegí un día fijo para publicar."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Publicado y sencillo le gana a perfecto y guardado."
+    },
+    {
+     "d": "¡Que se escuche tu voz!"
+    }
+   ]
+  }
+ ]
+}

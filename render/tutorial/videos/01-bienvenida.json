@@ -1,0 +1,113 @@
+{
+ "titulo": "Bienvenida a Rumbo",
+ "sub": "Tu vida y tus proyectos, en un solo lugar",
+ "glosario": [
+  [
+   "Módulo",
+   "Cada sección de la app: Tareas, Hábitos, Finanzas, etc."
+  ],
+  [
+   "XP",
+   "Puntos de experiencia que ganás al hacer cosas. Suben tu nivel en el Reino."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Si tenés mil cosas en la cabeza y no sabés por dónde empezar, llegaste al lugar justo."
+    },
+    {
+     "d": "Soy Aldo, y te voy a mostrar Rumbo."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es Rumbo?",
+   "frases": [
+    {
+     "d": "Es tu sistema para organizar la vida y el trabajo."
+    },
+    {
+     "d": "Tareas, hábitos, plata, clientes y metas: todo conectado."
+    },
+    {
+     "d": "Y cada cosa que hacés hace avanzar tu aventura."
+    }
+   ],
+   "items": [
+    {
+     "en": 1,
+     "d": "✅ Tareas · 🌿 Hábitos · 💰 Plata · 🎯 Metas",
+     "t": "Todo conectado"
+    },
+    {
+     "en": 2,
+     "d": "🗺️ Ganás experiencia y avanzás por el mapa",
+     "t": "Como un juego"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Abajo tenés el menú, con lo que más vas a usar.",
+     "v": {
+      "ir": "today",
+      "fijos": true,
+      "marca": "#mobNavInner"
+     }
+    },
+    {
+     "d": "En «Más» están todos los módulos.",
+     "v": {
+      "clic": [
+       "#mobMoreBtn"
+      ],
+      "fijos": true,
+      "marca": ".sheet, #modalRoot .grid"
+     }
+    },
+    {
+     "d": "Con el botón «más» de arriba creás una tarea en segundos.",
+     "tts": "Con el botón más de arriba creás una tarea en segundos.",
+     "v": {
+      "ir": "today",
+      "marca": "#quickBtn"
+     }
+    },
+    {
+     "d": "Y con el micrófono anotás lo que sea, hablando.",
+     "v": {
+      "ir": "today",
+      "fijos": true,
+      "marca": "#capFab"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "No hace falta usar todo",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🌱 Empezá por Hoy, tus tareas y un par de hábitos."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "No hace falta que uses todo de golpe."
+    },
+    {
+     "d": "Empezá de a poco, y el rumbo aparece solo."
+    }
+   ]
+  }
+ ]
+}

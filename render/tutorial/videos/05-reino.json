@@ -1,0 +1,129 @@
+{
+ "titulo": "El Reino de Aldo",
+ "sub": "Tus tareas hacen avanzar la aventura",
+ "glosario": [
+  [
+   "XP",
+   "Experiencia: puntos por tareas, hábitos y foco."
+  ],
+  [
+   "Jefe",
+   "Enemigo que bloquea el mapa; pierde vida con la XP que ganás."
+  ],
+  [
+   "Temporada",
+   "Período de 90 días de aventura."
+  ],
+  [
+   "RPG",
+   "Juego de rol: tu personaje crece a medida que avanzás."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Este es mi mundo. Y avanza solo si avanzás vos."
+    },
+    {
+     "d": "Te cuento cómo se juega."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Cómo se juega",
+   "frases": [
+    {
+     "d": "Cada tarea y cada hábito te dan experiencia, o XP."
+    },
+    {
+     "d": "Con XP subís de nivel y yo camino por el mapa."
+    },
+    {
+     "d": "Y con las monedas me comprás equipo."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "⭐ Experiencia",
+     "t": "XP"
+    },
+    {
+     "en": 1,
+     "d": "🗺️ Subís de nivel y avanzás",
+     "t": "Nivel"
+    },
+    {
+     "en": 2,
+     "d": "🪙 Para el mercado",
+     "t": "Monedas"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Arriba ves mi nivel, mi salud y mi racha.",
+     "v": {
+      "ir": "rpg",
+      "marca": ".rtop"
+     }
+    },
+    {
+     "d": "La salud baja si dejás tareas vencidas. Cuidame.",
+     "v": {
+      "ir": "rpg",
+      "marca": ".rtop"
+     }
+    },
+    {
+     "d": "Este es el mapa. Hay jefes, y cada XP que ganás les quita vida.",
+     "v": {
+      "ir": "rpg",
+      "marca": ".mapwrap"
+     }
+    },
+    {
+     "d": "En el mercado me conseguís sombreros, capas y amuletos.",
+     "v": {
+      "ir": "rpg",
+      "toca": true,
+      "marca": "[data-h=\"shop\"]"
+     }
+    },
+    {
+     "d": "Y podés hablarme para pedirme tus pendientes o sumar una tarea.",
+     "v": {
+      "ir": "rpg",
+      "toca": true,
+      "marca": "t:Hablar con Aldo"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Jugá con tu vida real",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "⚔️ Para vencer a un jefe: hacé tus tareas."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "No hay atajos: acá se gana haciendo."
+    },
+    {
+     "d": "Te espero en el camino."
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,147 @@
+{
+ "titulo": "Finanzas",
+ "sub": "Saber a dónde se va tu plata",
+ "glosario": [
+  [
+   "Ingreso / egreso",
+   "Plata que entra / plata que sale."
+  ],
+  [
+   "Balance",
+   "Lo que queda al restar egresos de ingresos."
+  ],
+  [
+   "Margen neto",
+   "Qué parte de lo que facturás te queda después de gastos."
+  ],
+  [
+   "Gasto hormiga",
+   "Gastos chicos y frecuentes que suman mucho."
+  ],
+  [
+   "Mora",
+   "Recargo por pagar fuera de término."
+  ]
+ ],
+ "datos": "[['Sueldo','ingreso','Sueldo',900000,'necesario',0],['Supermercado','egreso','Comida',180000,'necesario',1],['Alquiler','egreso','Vivienda',300000,'necesario',2],['Cafés','egreso','Comida',24000,'hormiga',3],['Salidas','egreso','Ocio',60000,'opcional',4]].forEach(x=>S.finance.push({id:'px'+x[5],title:x[0],type:x[1],scope:'personal',category:x[2],amount:x[3],nature:x[4],kind:'variable',status:'pagado',date:day(-x[5])}))",
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "¿Fin de mes y no sabés en qué se fue la plata?"
+    },
+    {
+     "d": "Vamos a ponerle luz."
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "El resumen separa tu plata personal de la de tu emprendimiento.",
+     "v": {
+      "ir": "finance",
+      "marca": ".card"
+     }
+    },
+    {
+     "d": "En «Personal» cargás ingresos y egresos, y ves en qué gastás.",
+     "tts": "En Personal cargás ingresos y egresos, y ves en qué gastás.",
+     "v": {
+      "clic": [
+       "t:Personal"
+      ],
+      "ir": "finance",
+      "marca": "card:¿En qué gasto"
+     }
+    },
+    {
+     "d": "En el emprendimiento ves tu margen: lo que queda después de los gastos.",
+     "v": {
+      "ir": "finance",
+      "clic": [
+       "t:Emprendimiento"
+      ],
+      "marca": "card:Margen neto"
+     }
+    },
+    {
+     "d": "En «Deudas» anotás cuánto debés y cuándo vence.",
+     "tts": "En Deudas anotás cuánto debés y cuándo vence.",
+     "v": {
+      "ir": "finance",
+      "clic": [
+       "t:Deudas"
+      ],
+      "marca": "t:+ Nueva deuda"
+     }
+    },
+    {
+     "d": "Y en «Previstos», lo que vas a cobrar o pagar.",
+     "tts": "Y en Previstos, lo que vas a cobrar o pagar.",
+     "v": {
+      "ir": "finance",
+      "clic": [
+       "t:Previstos"
+      ],
+      "marca": "t:+ Ingreso o egreso previsto"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "Palabras de plata",
+   "frases": [
+    {
+     "d": "Ingreso es lo que entra, y egreso lo que sale."
+    },
+    {
+     "d": "Balance es lo que queda."
+    },
+    {
+     "d": "Y los gastos hormiga son esos chiquitos que se comen el sueldo."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Entra ↑ · Sale ↓",
+     "t": "Ingreso y egreso"
+    },
+    {
+     "en": 1,
+     "d": "Ingresos − egresos",
+     "t": "Balance"
+    },
+    {
+     "en": 2,
+     "d": "🐜 El café, la app, el delivery...",
+     "t": "Gasto hormiga"
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Anotá en el momento",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🎤 Decí «gasté 5 mil en café» y listo."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Lo que no se anota, se olvida. Y lo que se olvida, se repite."
+    },
+    {
+     "d": "¡Cuidá tu bolsa, viajero!"
+    }
+   ]
+  }
+ ]
+}

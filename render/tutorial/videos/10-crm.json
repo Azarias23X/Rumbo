@@ -1,0 +1,119 @@
+{
+ "titulo": "CRM Comercial",
+ "sub": "Que ningún cliente se te pierda",
+ "glosario": [
+  [
+   "CRM",
+   "Registro de clientes e interesados, con su historial y próximos pasos."
+  ],
+  [
+   "Lead",
+   "Persona interesada que todavía no compró."
+  ],
+  [
+   "Pipeline",
+   "La plata que suman las ventas en curso."
+  ],
+  [
+   "Embudo",
+   "Las etapas por las que pasa un cliente."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "Un cliente que no llamás es plata que se enfría."
+    },
+    {
+     "d": "Para eso está el CRM."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es un CRM?",
+   "frases": [
+    {
+     "d": "CRM significa gestión de la relación con clientes."
+    },
+    {
+     "d": "En simple: tu agenda de clientes, con memoria."
+    },
+    {
+     "d": "Cada uno está en una etapa, de interesado a ganado."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Gestión de clientes",
+     "s": "Customer Relationship Management",
+     "letra": "CRM"
+    },
+    {
+     "en": 2,
+     "d": "Lead → Propuesta → Negociación → Ganado",
+     "t": "El embudo"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Arriba ves cuánta plata hay en juego: eso es el «pipeline».",
+     "tts": "Arriba ves cuánta plata hay en juego: eso es el pipeline.",
+     "v": {
+      "ir": "crm",
+      "marca": "x:Pipeline"
+     }
+    },
+    {
+     "d": "Si se te pasó un seguimiento, Rumbo te avisa.",
+     "v": {
+      "ir": "crm",
+      "marca": "card:Seguimiento vencido"
+     }
+    },
+    {
+     "d": "Con «más Contacto» sumás a alguien.",
+     "tts": "Con más contacto sumás a alguien.",
+     "v": {
+      "ir": "crm",
+      "toca": true,
+      "marca": "t:+ Contacto"
+     }
+    },
+    {
+     "d": "Y movés su tarjeta a medida que la venta avanza.",
+     "v": {
+      "ir": "crm",
+      "marca": "x:Diego Paredes"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Seguí a tiempo",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "📞 Cada contacto con su próxima fecha."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "La venta casi nunca está en el primer mensaje. Está en el seguimiento."
+    },
+    {
+     "d": "¡A vender!"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "titulo": "Sprints y Scrum",
+ "sub": "Trabajar en tramos cortos",
+ "glosario": [
+  [
+   "Scrum",
+   "Forma de organizar el trabajo en tramos cortos con revisión al final."
+  ],
+  [
+   "Sprint",
+   "Tramo de una o dos semanas con un objetivo."
+  ],
+  [
+   "Puntos",
+   "Medida del esfuerzo de una tarea."
+  ],
+  [
+   "Burndown",
+   "Gráfico del trabajo que falta."
+  ],
+  [
+   "Retrospectiva",
+   "Repaso de qué salió bien y qué mejorar."
+  ],
+  [
+   "Backlog",
+   "Lista de tareas pendientes del tramo."
+  ]
+ ],
+ "escenas": [
+  {
+   "tipo": "portada",
+   "frases": [
+    {
+     "d": "¿Y si en vez de pensar en todo el año, pensás en dos semanas?"
+    },
+    {
+     "d": "A eso se le llama sprint."
+    }
+   ]
+  },
+  {
+   "tipo": "tarjeta",
+   "titulo": "¿Qué es Scrum?",
+   "frases": [
+    {
+     "d": "Scrum es una forma de trabajar en tramos cortos."
+    },
+    {
+     "d": "Cada tramo es un sprint: elegís qué entra y lo terminás."
+    },
+    {
+     "d": "Los puntos miden cuánto cuesta cada tarea, no cuántas horas."
+    }
+   ],
+   "items": [
+    {
+     "en": 0,
+     "d": "Método de trabajo por tramos",
+     "t": "Scrum"
+    },
+    {
+     "en": 1,
+     "d": "Un tramo corto con tareas elegidas",
+     "t": "Sprint"
+    },
+    {
+     "en": 2,
+     "d": "Chica: 2 · Mediana: 5 · Grande: 8",
+     "t": "Puntos"
+    }
+   ]
+  },
+  {
+   "tipo": "app",
+   "frases": [
+    {
+     "d": "Arriba ves tu sprint, sus fechas y los puntos que cargaste.",
+     "v": {
+      "ir": "sprints",
+      "marca": "card:Sprint 12"
+     }
+    },
+    {
+     "d": "Si te pasás de tu capacidad, aparece «Sobrecarga».",
+     "tts": "Si te pasás de tu capacidad, aparece el aviso de sobrecarga.",
+     "v": {
+      "ir": "sprints",
+      "marca": "x:Sobrecarga"
+     }
+    },
+    {
+     "d": "El «burndown» muestra cuánto trabajo te queda día a día.",
+     "tts": "El gráfico burndown muestra cuánto trabajo te queda día a día.",
+     "v": {
+      "marca": "card:Burndown"
+     }
+    },
+    {
+     "d": "Y al final, la retrospectiva: qué salió bien y qué vas a mejorar.",
+     "v": {
+      "marca": "card:Retrospectiva"
+     }
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "titulo": "Prometé menos, cumplí más",
+   "items": [
+    {
+     "en": 0,
+     "t": "Hacé esto",
+     "d": "🏁 Cargá solo lo que de verdad podés terminar."
+    }
+   ],
+   "pie": "¡Nos vemos en el próximo tramo!",
+   "frases": [
+    {
+     "d": "Un sprint liviano que se termina vale oro."
+    },
+    {
+     "d": "¡Al próximo tramo!"
+    }
+   ]
+  }
+ ]
+}
