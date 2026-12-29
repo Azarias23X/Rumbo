@@ -6,7 +6,7 @@ ORDEN = [('01-bienvenida', ['settings_no'], None), ('02-hoy', ['today'], None), 
          ('06-sprints', ['sprints'], None), ('07-estrategia', ['strategy'], {'titulo': 'Estrategia y OKRs', 'sub': 'Cómo pasar de «quiero» a «lo estoy logrando»', 'glosario': [
              ['OKR', 'Objetivos y Resultados Clave: a dónde querés llegar y cómo sabés que llegás.'], ['Resultado clave', 'Una marca que se puede medir.'],
              ['Check-in', 'Anotar cada tanto cuánto avanzaste.'], ['Índice Rumbo', 'Puntaje de 0 a 100 que resume cómo venís en todo.']]}),
-         ('08-revisiones', ['reviews'], None), ('09-cerebro', ['knowledge'], None), ('10-crm', ['crm'], None), ('11-finanzas', ['finance'], None), ('12-operaciones', ['ops'], None),
+         ('08-revisiones', ['reviews'], None), ('09-cerebro', ['knowledge'], None), ('09b-cerebro-detalle', ['settings_no'], None), ('10-crm', ['crm'], None), ('11-finanzas', ['finance'], None), ('12-operaciones', ['ops'], None),
          ('13-marketing', ['marketing'], None), ('14-kpis', ['kpis'], None), ('15-automatizaciones', ['automations'], None), ('16-cuenta', ['settings'], None)]
 L, faltan = [], []
 for vid, mods, meta in ORDEN:

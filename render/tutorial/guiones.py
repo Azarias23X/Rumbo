@@ -110,6 +110,39 @@ video('09-cerebro', 'Segundo Cerebro', 'Lo que aprendés, guardado y conectado',
   cierre('Escribilo hoy', '💡 Si te sirvió, anotalo con tus palabras.', 'Lo que anotás con tus palabras, lo aprendés dos veces.', '¡Seguimos!')],
   [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se enlazan las páginas.'], ['Backlinks', 'Páginas que enlazan hacia la que estás leyendo.']])
 
+CEREBRO = """S.knowledge.unshift({id:'pg_h',title:'Notas: Hábitos Atómicos',parentId:null,format:'libro',status:'en_curso',areaId:'',projectId:'',tags:['Libro','Hábitos'],updatedAt:day(),blocks:[{id:'b1',type:'callout',content:'Idea central: mejorar 1% por día.'},{id:'b2',type:'h',content:'Lo que me llevo'},{id:'b3',type:'text',content:'Si es fácil, lo repito. Ver [[Arquitectura Rumbo OS]].'},{id:'b4',type:'check',content:'Probar la regla de los dos minutos',checked:false}],versions:[{ts:'20/12/2026',blocks:[{id:'v1',type:'text',content:'Primer borrador del resumen.'}]}]});UI.kId='pg_h';UI.kTab='editor';"""
+
+K = dict(ir='knowledge')
+EDITOR = ['t:Editor', 't:Notas: Hábitos']
+video('09b-cerebro-detalle', 'Entender Segundo Cerebro', 'La guía completa, paso a paso', [
+  portada('Leés algo buenísimo, y a la semana ya no te acordás de nada.', 'Hoy te enseño a que eso no te pase más.'),
+  tarjeta('¿Qué es un Segundo Cerebro?', ['Es un lugar fuera de tu cabeza donde guardás lo que aprendés.', 'Tu cabeza tiene ideas. No está hecha para almacenarlas.', 'Funciona en tres pasos: capturar, ordenar y usar.'],
+          [I(0, '🧠 Tu memoria, por escrito', t='La idea'), I(2, '📥 Capturar → 🗂️ Ordenar → 🚀 Usar', t='El método')]),
+  app(A('Todo empieza con una página. Con «más Nueva página» creás una.', 't:+ Nueva página', tts='Todo empieza con una página. Con el botón más nueva página, creás una.', toca=True, clic=EDITOR, **K),
+      A('Una página puede ser una nota, un libro, un curso, una idea o un recurso.', '#kFmt', clic=EDITOR, **K),
+      A('El título está arriba: tocalo y escribí el que quieras.', '#kTitle', clic=EDITOR, **K),
+      A('En el árbol ves todas tus páginas, y saltás de una a otra.', 'card:Árbol de páginas', clic=EDITOR, **K)),
+  tarjeta('Los bloques', ['Cada página se arma con bloques, como piezas.', 'Usá texto para explicar, y títulos para separar temas.', 'La lista de control es para lo que tenés que hacer.', 'Y el desplegable esconde los detalles hasta que los abrís.'],
+          [I(1, '📝 Texto · 🔠 Título · 💬 Destacado', t='Para explicar'), I(2, '☑️ Checklist', t='Para hacer'), I(3, '▸ Desplegable · ➗ Fórmula · ▥ Columnas', t='Para ordenar')]),
+  app(A('Los agregás con estos botones, al final de la página.', '[data-addb="text"]', clic=EDITOR, **K),
+      A('Con las flechas subís o bajás un bloque, y con la cruz lo borrás.', '.blk-ctl', clic=EDITOR, **K),
+      A('Para cambiar una página entera, tocá «Editar página».', 't:Editar página', tts='Para cambiar una página entera, tocá Editar página.', toca=True, clic=EDITOR, **K),
+      A('Ahí elegís el título, el tipo, el estado y las etiquetas.', '#fm_status', clic=EDITOR + ['t:Editar página'], **K),
+      A('Y con «Dentro de» la metés en otra página, como una carpeta.', '#fm_parentId', tts='Y con la opción Dentro de, la metés en otra página, como una carpeta.', clic=EDITOR + ['t:Editar página'], **K),
+      A('Si ya no la querés, «Eliminar página». Siempre te pregunta antes.', 't:Eliminar página', tts='Si ya no la querés, tocá Eliminar página. Siempre te pregunta antes.', clic=EDITOR, **K)),
+  tarjeta('Conectar ideas', ['Acá está la magia.', 'Escribí el nombre de otra página entre dobles corchetes, y quedan enlazadas.', 'Si le cambiás el nombre, el enlace la sigue.'],
+          [I(1, '[[Nombre de la página]]', t='Así se enlaza'), I(2, '🔗 No se rompe al renombrar', t='Tranquilo')]),
+  app(A('Abajo, en «Backlinks», ves qué otras páginas apuntan a esta.', 'x:Backlinks entrantes', tts='Abajo, en backlinks, ves qué otras páginas apuntan a esta.', clic=['t:Editor', 't:Arquitectura Rumbo'], **K),
+      A('En «Biblioteca» ves todo junto, y desde ahí también editás o eliminás.', 't:Biblioteca', tts='En Biblioteca ves todo junto, y desde ahí también editás o eliminás.', clic=['t:Biblioteca'], **K),
+      A('Y el «Grafo» dibuja tus ideas y las líneas que las unen.', 't:Grafo', tts='Y el Grafo dibuja tus ideas y las líneas que las unen.', clic=['t:Grafo'], **K),
+      A('Antes de un cambio grande, tocá «Guardar versión».', '#kSnap', tts='Antes de un cambio grande, tocá Guardar versión.', clic=EDITOR, **K),
+      A('Si te arrepentís, la recuperás desde «Ver versiones».', 't:Ver versiones', tts='Si te arrepentís, la recuperás desde Ver versiones.', toca=True, clic=EDITOR, **K),
+      A('Y con «Exportar» te llevás la página en un archivo.', '#kMd', tts='Y con Exportar, te llevás la página en un archivo.', clic=EDITOR, **K)),
+  tarjeta('Un ejemplo', ['Terminás un capítulo de un libro.', 'Anotás tres ideas, con tus palabras.', 'Las enlazás con un proyecto, y creás una tarea para probar una.'],
+          [I(0, '📚 Leés', t='Paso 1'), I(1, '✍️ Anotás con tus palabras', t='Paso 2'), I(2, '🔗 Enlazás y ponés en práctica', t='Paso 3')]),
+  cierre('Empezá con una sola', '💡 Escribí hoy una página sobre lo último que aprendiste.', 'No busques que quede perfecto. Buscá que te sirva.', 'Lo que anotás y conectás, se queda con vos.')],
+  [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Destilado', 'Página que ya resumiste en lo esencial.'], ['Enlace', 'El nombre de otra página entre dobles corchetes: [[así]].'], ['Backlinks', 'Páginas que enlazan hacia la que estás leyendo.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se conectan.']], datos=CEREBRO)
+
 video('10-crm', 'CRM Comercial', 'Que ningún cliente se te pierda', [
   portada('Un cliente que no llamás es plata que se enfría.', 'Para eso está el CRM.'),
   tarjeta('¿Qué es un CRM?', ['CRM significa gestión de la relación con clientes.', 'En simple: tu agenda de clientes, con memoria.', 'Cada uno está en una etapa, de interesado a ganado.'],
