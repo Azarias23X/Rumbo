@@ -207,7 +207,7 @@ function video1() {
   /* "Rumbo junta tu día, tus hábitos, tu plata y tus proyectos." (voz: 0 / 1.3 / 2.25 / 2.95) */
   escena({ len: 1.85, voz: 3, tr: 'ola', sfx: [[.3, 'pop']],
     html: tx('Rumbo junta', 80, 130, .25) + tx('tu día.', 200, 240, .95, 1, .12) + tel(['hoy']),
-    mover: (s, t) => pose(s.q('.tel'), kf(t, [[0, { y: 1500, rx: 40, rz: -18, s: .9 }], [.8, { y: 190, rx: 12, ry: -16, rz: -5, s: .98 }], [1.85, { y: 80, rx: 6, ry: -6, rz: -2, s: 1.12 }]])) });
+    mover: (s, t) => pose(s.q('.tel'), kf(t, [[0, { y: 1500, rx: 40, rz: -18, s: .9 }], [.8, { y: 330, rx: 12, ry: -16, rz: -5, s: .98 }], [1.85, { y: 280, rx: 6, ry: -6, rz: -2, s: 1.07 }]])) });
   escena({ len: .95, tr: 'giro', sfx: [[.3, 'ding']],
     html: tx('tus hábitos.', 160, 200, .05, 1, .1) + tel(['habitos']),
     mover: (s, t) => pose(s.q('.tel'), kf(t, [[0, { y: 620, x: 120, ry: 34, rz: 8, s: 1.35 }], [.95, { y: 480, x: -20, ry: -8, rz: -3, s: 1.55 }]], out)) });
