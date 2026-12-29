@@ -1,0 +1,13 @@
+{"titulo":"Tablero de KPIs","sub":"Los números que te dicen cómo venís",
+ "escenas":[
+ {"tipo":"portada","frases":[{"d":"¿Cómo sabés si te está yendo bien, sin adivinar?"},{"d":"Soy Aldo, y para eso están los KPIs."}]},
+ {"tipo":"tarjeta","titulo":"¿Qué es un KPI?","frases":[{"d":"KPI significa indicador clave de desempeño.","tts":"KPI significa indicador clave de desempeño."},{"d":"Es un número que te muestra, de un vistazo, si vas bien."},{"d":"Como el tablero de un auto: velocidad, nafta, temperatura."}],
+  "items":[{"en":0,"letra":"KPI","d":"Indicador clave","s":"de desempeño"},{"en":2,"t":"Como en un auto","d":"Mirás el tablero y sabés cómo venís."}]},
+ {"tipo":"app","frases":[
+  {"d":"El primero: ingresos contra tu meta del mes.","v":{"ir":"kpis","marca":"card:Ingresos vs Meta"}},
+  {"d":"Después, el cumplimiento global: cuánto de lo que planeaste ya está hecho.","v":{"marca":"card:Cumplimiento Global"}},
+  {"d":"La rentabilidad por hora: cuánto te deja cada hora de trabajo.","v":{"marca":"card:Rentabilidad / Hora"}},
+  {"d":"Y las horas por área: a qué le estás dedicando tu tiempo de verdad.","v":{"marca":"card:Horas Registradas"}}]},
+ {"tipo":"cierre","titulo":"Lo que se mide, se mejora","items":[{"en":0,"t":"Hacé esto","d":"📊 Mirá tu tablero una vez por semana."}],"pie":"¡Nos vemos en el próximo tramo!",
+  "frases":[{"d":"No hace falta mirarlos todo el día: con una vez por semana alcanza."},{"d":"Lo que se mide, se mejora. ¡Seguimos!"}]}
+ ]}
