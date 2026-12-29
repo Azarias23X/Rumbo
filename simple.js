@@ -20,6 +20,8 @@ function poner(id){
   if(id==='simple'){delete S.settings.caminoPend;if(!RUTAS.includes(UI.route))UI.route='today'}
   save();document.body.classList.toggle('modo-simple',id==='simple');
 }
+/* en Ajustes van chicas: la explicación se abre al tocar */
+const compactas=actual=>MODOS.map(m=>`<details class="card-in modo-min" data-mm="${m.id}" ${UI.modoAbierto===m.id?'open':''}><summary><span class="mico">${m.ico}</span><b>${m.n}</b>${actual===m.id?'<span class="actual">En uso</span>':''}</summary><div><span>${m.d}</span><span class="sub">${m.ideal}</span>${actual===m.id?'':`<button class="btn sm" data-modo="${m.id}">Usar este modo</button>`}</div></details>`).join('');
 /* pantalla para quien recién empieza */
 window.elegirModo=function(despues){
   if(document.querySelector('.caminos'))return;
@@ -126,6 +128,7 @@ document.addEventListener('submit',e=>{
   S.minor=S.minor||[];S.minor.unshift({id:uid(),title:v,done:false,due:hoy(),min:5});borrada=null;save();render();
   document.getElementById('smIn').focus();
 });
+document.addEventListener('toggle',e=>{const mm=e.target.dataset&&e.target.dataset.mm;if(mm){if(e.target.open)UI.modoAbierto=mm;else if(UI.modoAbierto===mm)UI.modoAbierto=''}},true);
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sm-luego'))UI.smLuego=e.target.open},true);
 
 /* ---------- menú, ajustes y clase del cuerpo ---------- */
@@ -135,10 +138,10 @@ const _r=render;render=function(){
   document.body.classList.toggle('modo-simple',sencillo());_r();
 };
 const _vs=vSettings;vSettings=function(){
-  return `<div class="card grid" style="margin-bottom:14px;gap:10px"><div><b>Cómo usás Rumbo</b><div class="sub">Cambiar no borra nada.</div></div>${opciones(sencillo()?'simple':'profunda')}</div>`+_vs();
+  return `<div class="card grid" style="margin-bottom:14px;gap:10px"><div><b>Cómo usás Rumbo</b><div class="sub">Cambiar no borra nada.</div></div>${compactas(sencillo()?'simple':'profunda')}</div>`+_vs();
 };
 document.addEventListener('click',e=>{
-  const b=e.target.closest('.aj [data-modo]');if(!b||b.getAttribute('aria-pressed')==='true')return;
+  const b=e.target.closest('.aj [data-modo]');if(!b)return;
   poner(b.dataset.modo);render();toast(sencillo()?'Modo sencillo activado':'Modo profundo activado');
 });
 render();
