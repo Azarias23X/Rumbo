@@ -4,8 +4,8 @@
 /* grupo → [clave, texto del título, resumen si va plegada] */
 const GRUPOS=[
   ['',[['cuenta','Tu cuenta'],['plan','Tu plan']]],
-  ['Lo que más usás',[['perfil','Tu perfil'],['notif','Notificaciones','Recordatorios y avisos'],['camino','Tu camino'],['param','Parámetros','Límite de tareas en curso y meta del mes']]],
-  ['Ayuda',[['tutorial','Tutoriales'],['instalar','Instalar','Tenerla como una app en tu teléfono']]],
+  ['Lo que más usás',[['modo','Cómo usás Rumbo',()=>'Modo '+(S.settings.modo==='simple'?'sencillo':'profundo')],['perfil','Tu perfil','Tu nombre'],['notif','Notificaciones','Recordatorios y avisos'],['camino','Tu camino','Qué módulos ves'],['param','Parámetros','Límite de tareas en curso y meta del mes']]],
+  ['Ayuda',[['tutorial','Tutoriales','Videos de cada módulo'],['instalar','Instalar','Tenerla como una app en tu teléfono']]],
   ['Datos y avanzado',[['ia','Inteligencia Artificial','Cómo funciona la IA'],['ia2','IA incluida','Sin claves: ya viene lista'],['datos','Control Total','Exportar, importar o empezar de cero'],['admin','Administrador','Cobros y accesos']]]
 ];
 function ordenar(){
@@ -23,7 +23,7 @@ function ordenar(){
       if(!resumen){nodos.push(card);return}
       const d=document.createElement('details');d.className='card aj-det';d.dataset.aj=clave;
       const t=titulo(card),s=document.createElement('summary');
-      s.innerHTML=`<span><b>${t.innerHTML}</b><span class="sub">${resumen}</span></span>`;
+      s.innerHTML=`<span><b>${t.innerHTML}</b><span class="sub">${typeof resumen==='function'?resumen():resumen}</span></span>`;
       t.hidden=true;d.append(s,card);
       UI.aj=UI.aj||{};d.open=!!UI.aj[clave];d.ontoggle=()=>{UI.aj[clave]=d.open};
       nodos.push(d);

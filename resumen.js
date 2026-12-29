@@ -363,7 +363,7 @@ bindView=function(){
   if(!hero||document.getElementById('rsmCard'))return;
   const {el,arriba}=tarjeta();
   if(arriba){const plan=cont.querySelector('.plan-card')||cont.querySelector('.mnw')||hero;el.style.marginBottom='14px';plan.parentNode.insertBefore(el,plan)}
-  else{el.style.marginTop='14px';cont.appendChild(el)}
+  else{el.style.marginTop='14px';const legales=document.querySelector('#view .legal');legales?legales.before(el):cont.appendChild(el)}   /* los enlaces legales van siempre al final */
 };
 window.verResumen=()=>{const l=semanaLista(),d=datos(l);if(d.vacio)return toast('Tu primer resumen se abre el domingo a las '+HORA+':00');abrir(l,!!semilla().vistos[d.id])};
 /* para pruebas y para armar muestras */
