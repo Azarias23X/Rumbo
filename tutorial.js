@@ -30,19 +30,22 @@ window.verTutorial=function(id,alCerrar,solo){
   anotar('tutAuto',v.id);
   const o=document.createElement('div');o.className='tvid';o.setAttribute('role','dialog');o.setAttribute('aria-label','Tutorial: '+v.titulo);
   const sig=l[i+1];
-  o.innerHTML=`<div class="tvid-w"><div class="row sp"><b>${esc(v.titulo)}</b><button class="btn ghost sm" data-x>${solo?'Saltar':'Cerrar'}</button></div>
+  const texto=(v.texto||[]).map(x=>`<p>${esc(x)}</p>`).join('');
+  const palabras=v.glosario.length?`<h4>Palabras de este video</h4><dl>${v.glosario.map(([t,d])=>`<div><dt>${esc(t)}</dt><dd>${esc(d)}</dd></div>`).join('')}</dl>`:'';
+  o.innerHTML=`<div class="tvid-w">
+    <div class="tvid-top"><b>${esc(v.titulo)}</b><button class="btn ghost sm" data-x>${solo?'Saltar':'Cerrar'}</button></div>
     <video controls playsinline></video>
     <div class="tvid-msg sub">Cargando video…</div>
     <div class="tvid-err sub" hidden>No pude cargar el video. Revisá tu conexión a internet y probá de nuevo.</div>
-    ${v.glosario.length?`<div class="card grid" style="gap:8px"><b>Palabras de este video</b>${v.glosario.map(([t,d])=>`<div><b>${esc(t)}</b><div class="sub">${esc(d)}</div></div>`).join('')}</div>`:''}
+    ${texto||palabras?`<button class="tvid-leer" data-leer aria-expanded="false"><span>Leer en texto</span>${ico('<path d="M6 9l6 6 6-6"/>')}</button>
+    <div class="tvid-txt" inert><div><article>${texto}${palabras}</article></div></div>`:''}
     ${sig&&!solo?`<button class="btn" data-sig>Siguiente: ${esc(sig.titulo)} →</button>`:''}
-    <button class="btn ghost" data-todos>Ver todos los tutoriales</button>
-    ${S.settings.tutBoton===false?'':'<button class="btn ghost" data-ocultar>Ocultar el botón flotante de ayuda</button>'}</div>`;
+    <div class="tvid-pie"><button data-todos>Ver todos los tutoriales</button>${S.settings.tutBoton===false?'':'<button data-ocultar>Ocultar el botón de ayuda</button>'}</div></div>`;
   document.body.appendChild(o);
   const vid=o.querySelector('video');
   /* Se baja entero y se reproduce desde memoria: el dominio no entrega el video por partes y iPhone lo necesita así. */
   let url='';const ctl=new AbortController(),msg=o.querySelector('.tvid-msg'),falla=()=>{msg.hidden=true;o.querySelector('.tvid-err').hidden=false};
-  fetch('tutorial/'+v.id+'.mp4',{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
+  fetch('tutorial/'+v.id+'.mp4'+(v.v?'?v='+v.v:''),{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
     if(!o.isConnected)return;url=URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}));msg.hidden=true;vid.src=url;vid.play().catch(()=>{});
   }).catch(()=>{if(o.isConnected)falla()});
   const soltar=()=>{ctl.abort();vid.pause();vid.removeAttribute('src');vid.load();if(url)URL.revokeObjectURL(url);o.remove()};
@@ -50,6 +53,12 @@ window.verTutorial=function(id,alCerrar,solo){
   vid.ontimeupdate=()=>{if(vid.duration&&vid.currentTime/vid.duration>.9)anotar('tut',v.id)};
   vid.onerror=()=>{if(vid.getAttribute('src'))falla()};
   o.querySelector('[data-x]').onclick=cerrar;
+  if(!solo)o.onclick=e=>{if(e.target===o)cerrar()};
+  /* el texto se despliega solo si se lo quiere leer; el video se achica para dejarle lugar */
+  const leer=o.querySelector('[data-leer]');if(leer)leer.onclick=()=>{
+    const on=o.classList.toggle('leyendo');leer.setAttribute('aria-expanded',on);leer.querySelector('span').textContent=on?'Ocultar texto':'Leer en texto';
+    o.querySelector('.tvid-txt').inert=!on;
+  };
   o.onkeydown=e=>{if(e.key==='Escape')cerrar()};
   const s=o.querySelector('[data-sig]');if(s)s.onclick=()=>{soltar();verTutorial(sig.id,alCerrar)};
   const oc=o.querySelector('[data-ocultar]');if(oc)oc.onclick=()=>{S.settings.tutBoton=false;save();oc.remove();boton();toast('Botón oculto. Lo volvés a activar en Datos y Ajustes.')};
