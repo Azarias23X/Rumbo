@@ -24,18 +24,25 @@ window.verTutorial=function(id,alCerrar){
   const o=document.createElement('div');o.className='tvid';o.setAttribute('role','dialog');o.setAttribute('aria-label','Tutorial: '+v.titulo);
   const sig=l[i+1];
   o.innerHTML=`<div class="tvid-w"><div class="row sp"><b>${esc(v.titulo)}</b><button class="ibtn" data-x aria-label="Cerrar">✕</button></div>
-    <video src="tutorial/${v.id}.mp4" controls autoplay playsinline preload="metadata"></video>
+    <video controls playsinline></video>
+    <div class="tvid-msg sub">Cargando video…</div>
     <div class="tvid-err sub" hidden>No pude cargar el video. Revisá tu conexión a internet y probá de nuevo.</div>
     ${v.glosario.length?`<div class="card grid" style="gap:8px"><b>📖 Palabras de este video</b>${v.glosario.map(([t,d])=>`<div><b>${esc(t)}</b><div class="sub">${esc(d)}</div></div>`).join('')}</div>`:''}
     ${sig?`<button class="btn" data-sig>Siguiente: ${esc(sig.titulo)} →</button>`:''}</div>`;
   document.body.appendChild(o);
   const vid=o.querySelector('video');
-  const cerrar=()=>{vid.pause();vid.removeAttribute('src');vid.load();o.remove();render();alCerrar&&alCerrar()};
+  /* Se baja entero y se reproduce desde memoria: el dominio no entrega el video por partes y iPhone lo necesita así. */
+  let url='';const ctl=new AbortController(),msg=o.querySelector('.tvid-msg'),falla=()=>{msg.hidden=true;o.querySelector('.tvid-err').hidden=false};
+  fetch('tutorial/'+v.id+'.mp4',{signal:ctl.signal}).then(r=>{if(!r.ok)throw 0;return r.blob()}).then(b=>{
+    if(!o.isConnected)return;url=URL.createObjectURL(b.type==='video/mp4'?b:new Blob([b],{type:'video/mp4'}));msg.hidden=true;vid.src=url;vid.play().catch(()=>{});
+  }).catch(()=>{if(o.isConnected)falla()});
+  const soltar=()=>{ctl.abort();vid.pause();vid.removeAttribute('src');vid.load();if(url)URL.revokeObjectURL(url);o.remove()};
+  const cerrar=()=>{soltar();render();alCerrar&&alCerrar()};
   vid.ontimeupdate=()=>{if(vid.duration&&vid.currentTime/vid.duration>.9)marcar(v.id)};
-  vid.onerror=()=>{if(vid.getAttribute('src'))o.querySelector('.tvid-err').hidden=false};
+  vid.onerror=()=>{if(vid.getAttribute('src'))falla()};
   o.querySelector('[data-x]').onclick=cerrar;
   o.onkeydown=e=>{if(e.key==='Escape')cerrar()};
-  const s=o.querySelector('[data-sig]');if(s)s.onclick=()=>{vid.pause();o.remove();verTutorial(sig.id,alCerrar)};
+  const s=o.querySelector('[data-sig]');if(s)s.onclick=()=>{soltar();verTutorial(sig.id,alCerrar)};
   o.querySelector('[data-x]').focus();
 };
 
