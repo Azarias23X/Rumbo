@@ -42,17 +42,25 @@ def poner(dst, t, x):
     if 0 <= a < b: dst[a:b] += x[:b - a]
 for t, k in ev:
     poner(fx, t, SFX[k]())
-# música: cuatro acordes tranquilos, con un arpegio tipo laúd y un bajo
-bpm = 84; beat = 60 / bpm; mus = np.zeros(n)
-acordes = [[220.0, 261.63, 329.63], [174.61, 220.0, 261.63], [261.63, 329.63, 392.0], [196.0, 246.94, 293.66]]
-patron = [0, 1, 2, 1, 0, 2, 1, 2]
+# música alegre: cuatro acordes mayores, arpegio tipo laúd, bajo saltarín, bombo y shaker
+bpm = 112; beat = 60 / bpm; mus = np.zeros(n)
+acordes = [[261.63, 329.63, 392.0], [196.0, 246.94, 293.66], [220.0, 261.63, 329.63], [174.61, 220.0, 261.63]]
+patron = [0, 1, 2, 1, 2, 0, 2, 1]
+def bombo():
+    t = tt(.18); f = 50 + 90 * np.exp(-35 * t)
+    return np.sin(2 * np.pi * np.cumsum(f) / R) * env(len(t), .002, 22)
+def shaker():
+    t = tt(.07); x = rng.standard_normal(len(t))
+    return (x - lp(x, 5)) * env(len(t), .008, 70)
 i = 0
 while i * 4 * beat < n / R:
     ac = acordes[i % 4]; t0 = i * 4 * beat
     for j, k in enumerate(patron):
-        poner(mus, t0 + j * beat / 2, nota(ac[k] * 2, .8, 6) * .16)
-    poner(mus, t0, nota(ac[0] / 2, 2.6, 1.2) * .22)
-    poner(mus, t0 + 2 * beat, nota(ac[0] / 2, 1.4, 2) * .14)
+        poner(mus, t0 + j * beat / 2, nota(ac[k] * 2, .5, 9) * (.19 if j % 2 == 0 else .14))
+        poner(mus, t0 + j * beat / 2, shaker() * (.035 if j % 2 == 0 else .07))
+    for b4 in range(4):
+        poner(mus, t0 + b4 * beat, nota(ac[0] / 2 * (1.5 if b4 == 2 else 1), .5, 7) * .2)
+        if b4 % 2 == 0: poner(mus, t0 + b4 * beat, bombo() * .3)
     i += 1
 # la música baja cuando habla
 hab = (lp(np.abs(v), R // 8) > .015).astype('float32')

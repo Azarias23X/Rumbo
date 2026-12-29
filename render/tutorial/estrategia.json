@@ -1,14 +1,14 @@
 {
  "titulo": "Estrategia y OKRs",
- "estilo": "A middle-aged man from Buenos Aires: a seasoned adventurer and mentor. Deep, warm, chest voice with presence and authority. Speaks Argentine Rioplatense Spanish with a strong porteño accent: ll and y sound like sh, voseo, porteño intonation. Unhurried, convinced, conversational, like someone who has walked the road and knows. Never an announcer or advert.",
+ "estilo": "A man from Buenos Aires, a seasoned adventurer and mentor who loves what he teaches. Enthusiastic, energetic and upbeat, with a smile in the voice, lively brisk pace, strong emphasis on key words, but still confident and authoritative, never salesy. Argentine Rioplatense Spanish. Pronounce OKR with Spanish letter names: o, ka, erre.",
  "escenas": [
   {"id": "intro", "frases": [
     ["Muchos tienen metas. Pocos saben si se están acercando."],
     ["Soy Aldo, y hoy te enseño a medirlo."]]},
   {"id": "sigla", "frases": [
-    ["Se llama OKR: Objetivos y Resultados Clave.", "Se llama o ka erre: Objetivos y Resultados Clave."],
+    ["Se llama OKR: Objetivos y Resultados Clave.", "Se llama OKR: Objetivos y Resultados Clave."],
     ["El objetivo es el destino."],
-    ["Los resultados clave son los mojones que te dicen cuánto falta."]]},
+    ["Los resultados clave son las marcas que te muestran cuánto te falta."]]},
   {"id": "ejemplo", "frases": [
     ["Mirá. «Ponerme en forma» es un lindo deseo."],
     ["Pero «correr 5 km sin parar»... eso se puede medir.", "Pero correr cinco kilómetros sin parar... eso se puede medir."],
@@ -19,14 +19,14 @@
     ["El tablero no miente: ahí ves qué está firme y qué flaquea."],
     ["Y más abajo, la app te dice dónde poner el ojo."]]},
   {"id": "lista", "frases": [
-    ["En OKRs tenés tus objetivos.", "En o ka erres tenés tus objetivos."],
+    ["En OKRs tenés tus objetivos."],
     ["Cada uno con su avance. Si te estás atrasando, te avisa a tiempo."]]},
   {"id": "crear", "frases": [
-    ["Vamos a crear uno. Tocá «+ OKR».", "Vamos a crear uno. Tocá más o ka erre."],
+    ["Vamos a crear uno. Tocá «+ OKR».", "Vamos a crear uno. Tocá el botón más OKR."],
     ["Escribí el objetivo, y por qué te importa. No te saltees el porqué."],
     ["Después, un resultado clave, con su meta y su unidad. Y guardá."]]},
   {"id": "checkin", "frases": [
-    ["Una vez por semana, hacé el check-in: anotá cuánto avanzaste.", "Una vez por semana, hacé el chec in: anotá cuánto avanzaste."],
+    ["Una vez por semana, hacé el check-in: anotá cuánto avanzaste."],
     ["Y los que conectes a un proyecto, avanzan solos."]]},
   {"id": "cierre", "frases": [
     ["Un consejo de viejo caminante: pocos objetivos, y bien claros."],
