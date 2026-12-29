@@ -94,7 +94,7 @@ async function upload() {
   if (hash === lastHash) return;
   const { data: old, error } = await sb.from('push_queue').select('id').is('sent_at', null);
   if (error) throw error;
-  const keep = new Set(rows.map(r => r.id)), gone = old.map(r => r.id).filter(id => !keep.has(id));
+  const keep = new Set(rows.map(r => r.id)), gone = old.map(r => r.id).filter(id => !keep.has(id) && !id.startsWith('adm-'));
   if (gone.length) await sb.from('push_queue').delete().in('id', gone);
   if (rows.length) { const r = await sb.from('push_queue').upsert(rows); if (r.error) throw r.error; }
   lastHash = hash;

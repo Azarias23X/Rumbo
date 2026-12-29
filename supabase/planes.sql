@@ -72,6 +72,41 @@ $$;
 revoke all on function public.my_plan() from public;
 grant execute on function public.my_plan() to anon, authenticated;
 
+/* ---------- Botones de arrepentimiento y de baja ---------- */
+create table if not exists public.solicitudes (
+  codigo   text primary key,
+  tipo     text not null check (tipo in ('arrepentimiento', 'baja')),
+  nombre   text not null check (length(nombre) between 1 and 100),
+  email    text not null check (length(email) between 5 and 200),
+  detalle  text not null default '' check (length(detalle) <= 600),
+  creado   timestamptz not null default now(),
+  resuelta timestamptz
+);
+alter table public.solicitudes enable row level security;
+revoke all on public.solicitudes from anon, authenticated;
+
+-- La llama la función "pago". Con topes para que nadie la llene de basura.
+create or replace function public.crear_solicitud(p_tipo text, p_nombre text, p_email text, p_detalle text)
+returns text language plpgsql security definer set search_path = '' as $$
+declare c text := 'R-' || upper(substr(replace(gen_random_uuid()::text, '-', ''), 1, 8));
+begin
+  if (select count(*) from public.solicitudes where email = lower(p_email) and creado > now() - interval '1 day') >= 5
+     or (select count(*) from public.solicitudes where creado > now() - interval '1 day') >= 200 then
+    return null;
+  end if;
+  insert into public.solicitudes (codigo, tipo, nombre, email, detalle)
+    values (c, p_tipo, p_nombre, lower(p_email), coalesce(p_detalle, ''));
+  begin   -- aviso al celular del administrador, si tiene notificaciones activadas
+    insert into public.push_queue (user_id, id, send_at, title, body)
+      select user_id, 'adm-' || c, now(), 'Rumbo: solicitud de ' || p_tipo, 'Código ' || c || '. Respondé antes de 24 horas.'
+      from public.administradores;
+  exception when others then null;
+  end;
+  return c;
+end $$;
+revoke all on function public.crear_solicitud(text, text, text, text) from public, anon, authenticated;
+grant execute on function public.crear_solicitud(text, text, text, text) to service_role;
+
 /* ---------- Panel del administrador (dentro de la app) ---------- */
 create or replace function public.admin_panel(p_accion text default 'ver', p_email text default null, p_activo boolean default null)
 returns jsonb language plpgsql security definer set search_path = '' as $$
@@ -85,11 +120,14 @@ begin
     insert into public.cortesias (email) values (lower(trim(p_email))) on conflict do nothing;
   elsif p_accion = 'quitar' then
     delete from public.cortesias where email = lower(trim(p_email));
+  elsif p_accion = 'resolver' then
+    update public.solicitudes set resuelta = now() where codigo = p_email;
   end if;
   return jsonb_build_object(
     'activo', (select activo from public.planes_config where id = 1),
     'cortesias', coalesce((select jsonb_agg(email order by email) from public.cortesias), '[]'::jsonb),
-    'suscriptores', (select count(*) from public.suscripciones where estado = 'authorized'));
+    'suscriptores', (select count(*) from public.suscripciones where estado = 'authorized'),
+    'solicitudes', coalesce((select jsonb_agg(to_jsonb(s) order by s.creado) from public.solicitudes s where s.resuelta is null), '[]'::jsonb));
 end $$;
 revoke all on function public.admin_panel(text, text, boolean) from public, anon;
 grant execute on function public.admin_panel(text, text, boolean) to authenticated;

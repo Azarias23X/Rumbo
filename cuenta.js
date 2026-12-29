@@ -301,7 +301,7 @@ function loginScreen() {
   <button class="btn" type="submit">Entrar</button></form>
   <button class="btn ghost" id="ctaNew">Crear cuenta nueva</button>
   <button class="lnk" id="ctaForgot">Olvidé mi contraseña</button><div class="msg" aria-live="polite"></div>
-  <button class="lnk" id="ctaSkip">Seguir sin cuenta</button>`);
+  <button class="lnk" id="ctaSkip">Seguir sin cuenta</button>${root.rumboLegal?.() || ''}`);
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
   if (loginError) { msg('No se pudo entrar. Detalle: ' + loginError.slice(0, 200)); loginError = ''; }

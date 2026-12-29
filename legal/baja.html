@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Botón de baja · Rumbo</title>
+<link rel="stylesheet" href="legal.css">
+</head>
+<body>
+<main>
+<h1>Botón de baja</h1>
+<p>Para cortar la renovación de tu suscripción. Si tenés la sesión iniciada, se cancela al instante desde <b>Datos y Ajustes → Tu plan</b>. Si no, completá este formulario; no necesitás iniciar sesión.</p>
+<form data-tipo="baja">
+<label>Nombre y apellido<input name="nombre" autocomplete="name" maxlength="100" required></label>
+<label>Email de tu cuenta de Rumbo<input name="email" type="email" autocomplete="email" maxlength="200" required></label>
+<label>Comentario (opcional)<textarea name="detalle" rows="3" maxlength="600"></textarea></label>
+<button type="submit">Quiero dar de baja mi suscripción</button>
+</form>
+<p id="res" aria-live="polite"></p>
+<nav><a href="../">Volver a Rumbo</a></nav>
+</main>
+<script src="../config.js"></script>
+<script src="datos.js"></script>
+<script src="legal.js"></script>
+</body>
+</html>

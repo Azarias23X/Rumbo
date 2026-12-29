@@ -12,7 +12,7 @@ const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } });
 const env = (k: string) => Deno.env.get(k) ?? '';
 const admin = createClient(env('SUPABASE_URL'), env('SUPABASE_SERVICE_ROLE_KEY'));
-const CONTACT = env('PUSH_CONTACT') || 'https://azarias23x.github.io/Rumbo/';
+const CONTACT = env('PUSH_CONTACT') || 'https://rumbopa.com/';
 
 async function config() {
   const read = async () => (await admin.from('push_config').select('*').eq('id', 1).single()).data;

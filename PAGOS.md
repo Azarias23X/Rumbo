@@ -38,6 +38,14 @@ Precios: por defecto $5.000 por mes y $50.000 por año (son de prueba). Para cam
 En **Administrador** marcá **Cobro activado para todos**. Desde ahí, quien no pague ni tenga cortesía ve la versión gratis.
 En el mismo panel agregás o quitás los emails con acceso gratis (tienen que registrarse con ese email y confirmarlo).
 
+## Páginas legales y botones
+- Completá `legal/datos.js` (titular, CUIT, domicilio y email de atención). Recién ahí se muestran los enlaces.
+- Volvé a ejecutar `supabase/planes.sql` y a publicar la función `pago`.
+- Las solicitudes de arrepentimiento y baja aparecen en **Administrador**, con un aviso al celular si tenés
+  notificaciones activadas. Respondelas dentro de las 24 horas: cancelá la suscripción y, si corresponde,
+  devolvé el dinero desde Mercado Pago.
+- Los textos son un borrador: hacelos revisar por un abogado o contador.
+
 ## Antes de cobrar de verdad
 - Cambiá `MP_ACCESS_TOKEN` por el token de producción de tu cuenta real, y configurá ahí el webhook.
 - GitHub Pages no permite alojar un negocio ni software de pago: mové la app a otro alojamiento con dominio propio
