@@ -34,7 +34,7 @@ video('02-hoy', 'Hoy y Captura rápida', 'Tu punto de partida cada día', [
   app(A('Arrancá con tu check-in: un minuto para contar cómo estás.', 'card:Empezá el día', ir='today'),
       A('En el Inbox dejás todo lo que se te cruce, sin ordenar nada.', 'card:Inbox', ir='today'),
       A('Después lo convertís en tarea o en nota, con un toque.', 't:→ Tarea', toca=True),
-      A('El Top 3 son las tres cosas que sí o sí querés terminar hoy.', 'card:Top 3'),
+      A('El Top 3 son las tres cosas que sí o sí querés terminar hoy.', 'card:Top 3 Prioridades'),
       A('Y con «Foco» trabajás por bloques, con un reloj y sin distracciones.', 'card:Foco', tts='Y con Foco trabajás por bloques, con un reloj y sin distracciones.')),
   tarjeta('Inbox GTD', ['«GTD» viene de un método en inglés para hacer las cosas.', 'La idea es simple: sacalo de tu cabeza y anotalo.', 'Después, con calma, decidís qué hacer.'],
           [I(1, '📥 Anotá primero', t='Paso 1'), I(2, '🧭 Ordená después', t='Paso 2')]),
