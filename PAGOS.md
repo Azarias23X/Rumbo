@@ -16,7 +16,8 @@ entrás a Rumbo. Hacelo solo en Supabase, no guardes tu email en este repositori
 ## 3. Mercado Pago en modo de prueba
 1. En [Mercado Pago Developers](https://www.mercadopago.com.ar/developers) → **Tus integraciones**, creá una aplicación.
 2. En **Cuentas de prueba** creá dos, de Argentina: un **vendedor** y un **comprador**.
-3. En una ventana privada entrá como el vendedor de prueba, creá una aplicación y copiá su **Access Token**.
+3. En una ventana privada entrá como el vendedor de prueba, creá una aplicación y copiá el **Access Token** de **Producción**
+   (Suscripciones no usa credenciales de prueba: se usan las de producción del vendedor de prueba).
 4. En Supabase → Edge Functions → **Secrets**, creá `MP_ACCESS_TOKEN` con ese valor.
    El token no va en el código, en el repositorio ni en un chat.
 5. En esa aplicación → **Webhooks**, poné la URL
