@@ -14,6 +14,7 @@ const porRuta=r=>L().find(v=>v.mods.includes(r));
 const VENTANAS='.foco,.rsm,.caminos,.namegate,.coach,.cap,.sheet-bg,.talk,.cta,.wrp';
 const ocupado=()=>!!document.querySelector('.tvid,.abub,'+VENTANAS)||document.getElementById('modalRoot').children.length>0||!!document.activeElement?.matches('input:not([type=checkbox]),textarea,select');
 let ceder=null;
+window.rumboOcupado=ocupado;
 
 window.vTutorial=function(){
   const l=L(),n=l.filter(v=>visto(v.id)).length;

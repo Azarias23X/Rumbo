@@ -363,6 +363,9 @@ button.crest{border:3px solid #3b2410;cursor:pointer}.compass{pointer-events:aut
 .tvid-txt h4{margin:18px 0 4px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}.tvid-txt dl{margin:0}.tvid-txt dl>div{padding:9px 0;border-bottom:1px solid var(--line)}.tvid-txt dl>div:last-child{border:0}.tvid-txt dt{font-weight:700}.tvid-txt dd{margin:0;color:var(--mut);font-size:13.5px}
 .tvid-pie{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px}.tvid-pie button{font:inherit;font-size:12.5px;color:var(--mut);background:none;border:0;padding:4px 0;cursor:pointer;text-decoration:underline}
 @media(prefers-reduced-motion:reduce){.tvid-w{animation:none}.tvid video,.tvid-txt,.tvid-leer svg{transition:none}}
+.op-est{display:flex;justify-content:center;gap:6px}.op-est button{font-size:38px;line-height:1;background:none;border:0;padding:4px;cursor:pointer;color:var(--mut);opacity:.45}.op-est button.on{color:#f5a623;opacity:1}
+.op .btn:disabled{opacity:.4;cursor:default}
+.op-ops{display:flex;flex-wrap:wrap;gap:8px}.op-op{font:inherit;font-size:13.5px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:var(--rad-pill);padding:8px 14px;cursor:pointer}.op-op[aria-pressed="true"]{background:var(--ink);color:var(--card);border-color:var(--ink)}
 .tut-item{width:100%;cursor:pointer;gap:12px;font:inherit;color:inherit}.tut-n{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;border:1.5px solid var(--line);font-weight:800;font-size:13px}.tut-n.on{background:#22c55e;border-color:#22c55e;color:#fff}
 .hero{position:relative;border:2px solid transparent;background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,var(--acc),var(--acc2),var(--acc)) border-box;background-size:100% 100%,220% 100%;animation:heroborde 7s linear infinite}
 @keyframes heroborde{to{background-position:0 0,-220% 0}}
@@ -3350,6 +3353,7 @@ window.onload=()=>render();
 <script src="servidor.js"></script>
 <script src="planes.js"></script>
 <script src="invitar.js"></script>
+<script src="opiniones.js"></script>
 <script src="simple.js"></script>
 <script src="foco.js"></script>
 <script src="gestos.js"></script>
