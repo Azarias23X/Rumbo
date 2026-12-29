@@ -5,7 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#ff6a3d"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Rumbo"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 
-<title>Rumbo — Sistema Operativo Modular</title>
+<title>Rumbo · Tu vida en orden, como un juego</title>
+<meta name="description" content="Tareas, metas, hábitos y tu plata en un solo lugar. Cada avance te sube de nivel. Empezá gratis.">
+<link rel="icon" href="icons/logo.svg" type="image/svg+xml"><link rel="icon" href="icons/favicon-48.png" sizes="48x48" type="image/png">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Rumbo"><meta property="og:locale" content="es_AR">
+<meta property="og:url" content="https://rumbopa.com/"><meta property="og:title" content="Rumbo · Tu vida en orden, como un juego 🧭"><meta property="og:description" content="Tareas, metas, hábitos y tu plata en un solo lugar. Cada avance te sube de nivel. Empezá gratis.">
+<meta property="og:image" content="https://rumbopa.com/icons/compartir.jpg"><meta property="og:image:type" content="image/jpeg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Rumbo: tu vida en orden, como un juego">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800;900&family=IM+Fell+English&display=swap" rel="stylesheet">
@@ -55,7 +61,7 @@ body.sb-min aside#sb{width:0;overflow:hidden;border-right:0}
 body.focus-on aside#sb,body.focus-on nav#mobNav{display:none!important}
 .sb-top{padding:16px 16px 12px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:9px;font-weight:800;font-size:18px;letter-spacing:-.03em}
-.brand-mark{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--acc),var(--acc2));color:#fff;display:grid;place-items:center;font-size:13px;font-weight:800}
+.brand-mark{width:30px;height:30px;display:block;filter:drop-shadow(0 3px 7px #e8368f55)}
 .sb-list{flex:1;overflow-y:auto;padding:10px 10px 20px;display:flex;flex-direction:column;gap:2px}
 .sb-grp{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--mut);padding:12px 10px 4px}
 .nav-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:var(--rad-pill);font-size:13.5px;font-weight:600;color:var(--mut);text-align:left;width:100%;transition:background .15s,color .15s}
@@ -447,6 +453,21 @@ body.modo-simple .aj-det[data-aj="camino"],body.modo-simple .aj-det[data-aj="par
 @media (orientation:landscape) and (max-height:520px){.foco-w{max-width:720px;grid-template-columns:auto 1fr;column-gap:28px;gap:10px}.foco-top{grid-column:1/-1}.foco-reloj{grid-column:1;grid-row:2/span 5;width:min(68vh,300px);align-self:center}.foco-w>:not(.foco-top):not(.foco-reloj){grid-column:2}.foco-t{font-size:min(14vh,56px)}}
 @media (prefers-reduced-motion:reduce){.foco,.foco.andando .foco-reloj svg,.foco.listo .foco-reloj{animation:none}}
 .inv-card{border-color:var(--acc)}.inv-aviso{background:linear-gradient(135deg,#ff6a3d,#e8368f);color:#fff;border-radius:14px;padding:11px 14px;font-weight:700;font-size:13.5px}
+/* versión, al pie de cada pantalla */
+main#view::after{content:'Rumbo v1.2';display:block;text-align:center;font-size:11px;letter-spacing:.08em;color:var(--mut);opacity:.45;margin-top:18px}
+/* computadora: sin huecos cuando queda una tarjeta sola, y contenido arriba */
+.g2>:last-child:nth-child(odd){grid-column:1/-1}
+#view .g2>.card{align-content:start}
+/* barras de desplazamiento */
+@media (hover:hover) and (pointer:fine){
+::-webkit-scrollbar{width:11px;height:11px}::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#ff6a3d,#e8368f);border-radius:99px;border:3px solid transparent;background-clip:padding-box;min-height:44px}
+::-webkit-scrollbar-thumb:hover{border-width:2px}
+@supports not selector(::-webkit-scrollbar){*{scrollbar-width:thin;scrollbar-color:#f0527a transparent}}
+}
+#view.entra-der{animation:entraD .28s ease-out}#view.entra-izq{animation:entraI .28s ease-out}
+@keyframes entraD{from{opacity:.2;transform:translateX(34px)}}@keyframes entraI{from{opacity:.2;transform:translateX(-34px)}}
+@media (prefers-reduced-motion:reduce){#view.entra-der,#view.entra-izq{animation:none}}
 .namegate{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:20px;background:radial-gradient(120% 80% at 50% 0,#fff2d9,#ffe3c2 45%,#f6cfae);color:#3b2410;animation:fi .3s}
 .ngc{max-width:420px;width:100%;display:grid;gap:14px;text-align:center;justify-items:center}.ngc h1{font:800 28px 'Cinzel',serif}.ngc p{opacity:.8}.ngc input{text-align:center;font-size:20px;width:100%}
 /* ===== Móvil: nada se desplaza hacia el costado ===== */
@@ -601,7 +622,7 @@ html{-webkit-tap-highlight-color:transparent}
 <div id="shell">
   <aside id="sb">
     <div class="sb-top">
-      <div class="brand"><span class="brand-mark">R</span> Rumbo</div>
+      <div class="brand"><img class="brand-mark" src="icons/logo.svg" alt="" width="30" height="30"> Rumbo</div>
       <button class="ibtn" id="sbClose" title="Colapsar barra" aria-label="Colapsar barra">⇤</button>
     </div>
     <div class="sb-list" id="sbList"></div>
@@ -1037,9 +1058,7 @@ function vToday(){
       <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
       ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">⚠️ Vencidas / Atención (${overdue.length})</b><div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
     </div>`:''}
-  </div>
 
-  <div class="g2">
     ${tb.inbox?`<div class="card grid">
       <div class="row sp"><b>📥 Inbox GTD</b><span class="sub">${S.inbox.length} sin procesar</span></div>
       <div class="row">
@@ -3319,6 +3338,7 @@ window.onload=()=>render();
 <script src="invitar.js"></script>
 <script src="simple.js"></script>
 <script src="foco.js"></script>
+<script src="gestos.js"></script>
 <script src="ajustes.js"></script>
 </body>
 </html>
