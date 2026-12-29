@@ -3,6 +3,13 @@
 import sys, os, json, shutil, subprocess, numpy as np, soundfile as sf
 AQUI = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(sys.argv[1]); R = 44100
 shutil.copy(AQUI + '/motor.html', W + '/motor.html')
+# duración de cada frase narrada (voz/V_N.wav, ver voz.py)
+durs = {}
+for v in (1, 2, 3):
+    n = 0
+    while os.path.exists(f'{W}/voz/{v}_{n}.wav'):
+        durs.setdefault(v, []).append(sf.info(f'{W}/voz/{v}_{n}.wav').duration); n += 1
+os.makedirs(W + '/voz', exist_ok=True); json.dump(durs, open(W + '/voz/durs.json', 'w'))
 rng = np.random.default_rng(7)
 
 def t_(d): return np.arange(int(d * R)) / R
@@ -80,9 +87,18 @@ for v in map(int, sys.argv[2:]):
     d = f'{W}/v{v}'; shutil.rmtree(d, ignore_errors=True); os.makedirs(d)
     info = capturar(v, d)
     dur = info['dur']; o = musica(v, dur)
+    habla, gana = np.zeros(int(dur * R)), np.zeros(int(dur * R))
+    for i, a in enumerate(info['escenas'][:len(durs.get(v, []))]):
+        x, r = sf.read(f'{W}/voz/{v}_{i}.wav')
+        x = np.interp(np.arange(int(len(x) * R / r)) * r / R, np.arange(len(x)), x)     # a 44,1 kHz
+        x *= .14 / max(1e-6, np.sqrt(np.mean(x ** 2)))
+        ini = int((a + .25) * R); habla[ini:ini + len(x)] += x[:len(habla) - ini]; gana[ini:ini + len(x)] = 1
+    o = o[:len(habla)]
     for t, k in info['sfx']:
         x = efecto(k); a = int(t * R); o[a:a + len(x)] += x[:len(o) - a]
-    o = o[:int(dur * R)]; o[-int(.8 * R):] *= np.linspace(1, 0, int(.8 * R))
+    k = int(.25 * R); gana = np.convolve(gana, np.ones(k) / k, 'same')      # la música baja mientras habla Aldo
+    o = o * (1 - .6 * gana[:len(o)]) + habla[:len(o)] * 1.6
+    o[-int(.8 * R):] *= np.linspace(1, 0, int(.8 * R))
     o = np.tanh(o * 1.25); o *= .89 / np.abs(o).max()
     sf.write(d + '/audio.wav', o, R)
     out = f'{W}/rumbo-lanzamiento-{v}.mp4'

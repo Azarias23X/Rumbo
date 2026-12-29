@@ -68,7 +68,8 @@ function cta(a, b, titulo, gi) {
   S(a, b, 'bg-marca', A(.1, 'pop', logo(300), 'left:390px;top:330px')
     + `<div class="a c h1" style="top:730px">${palabras(titulo, .35, .1, gi)}</div>`
     + A(1.2, 'up', 'Hábitos · tareas · finanzas · metas<br>todo en un solo lugar', 'top:1150px;opacity:.9', 'c h3')
-    + A(1.5, 'pop', '<span class="pill">rumbopa.com</span>', 'top:1370px', 'c'), (s, t) => {
+    + A(1.5, 'pop', '<span class="pill">Descargala gratis</span>', 'top:1360px', 'c')
+    + A(1.8, 'up', 'rumbopa.com', 'top:1530px', 'c h2'), (s, t) => {
       const p = s.q('.pill'); p.style.transform = `scale(${1 + Math.max(0, Math.sin((t - 2) * 5)) * .035})`;
     });
 }
@@ -95,6 +96,12 @@ async function armar() {
   const svgs = [...tmp.querySelectorAll('svg')];
   if (svgs.length > 1) { document.getElementById('defs').append(svgs[0]); ALDO = svgs[svgs.length - 1].outerHTML; }
   ({ 1: apps, 2: racha, 3: anio }[V])();
+  /* cada escena dura lo que necesita su frase; los efectos se corren con ella */
+  const voz = await fetch('voz/durs.json').then(r => r.ok ? r.json() : {}).catch(() => ({}));
+  const d = voz[V] || [], antes = ESC.map(s => [s.a, s.b]);
+  let reloj = 0;
+  ESC.forEach((s, i) => { const largo = Math.max(s.b - s.a, d[i] ? d[i] + .55 : 0); s.a = reloj; s.b = reloj = reloj + largo; });
+  SFX.forEach(e => { let i = antes.findIndex(([a, b]) => e[0] >= a && e[0] < b); if (i < 0) i = antes.length - 1; e[0] += ESC[i].a - antes[i][0]; });
   await Promise.all([...document.images].map(i => i.decode().catch(() => {})));
   await document.fonts.ready;
 }
@@ -217,5 +224,5 @@ window.draw = function (t) {
   }
   document.getElementById('fl').style.opacity = flash;
 };
-window.listo = armar().then(() => ({ dur: Math.max(...ESC.map(s => s.b)), sfx: SFX }));
+window.listo = armar().then(() => ({ dur: Math.max(...ESC.map(s => s.b)), sfx: SFX, escenas: ESC.map(s => s.a) }));
 </script></body>
