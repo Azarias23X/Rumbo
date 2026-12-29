@@ -1,6 +1,73 @@
 /* Generado por render/tutorial/publicar.py */
 window.RUMBO_TUTORIAL=[
  {
+  "id": "01-bienvenida",
+  "mods": [],
+  "titulo": "Bienvenida a Rumbo",
+  "sub": "Tu vida y tus proyectos, en un solo lugar",
+  "dur": 44,
+  "glosario": [
+   [
+    "Módulo",
+    "Cada sección de la app: Tareas, Hábitos, Finanzas, etc."
+   ],
+   [
+    "XP",
+    "Puntos de experiencia que ganás al hacer cosas. Suben tu nivel en el Reino."
+   ]
+  ]
+ },
+ {
+  "id": "02-hoy",
+  "mods": [
+   "today"
+  ],
+  "titulo": "Hoy y Captura rápida",
+  "sub": "Tu punto de partida cada día",
+  "dur": 58,
+  "glosario": [
+   [
+    "Inbox",
+    "La bandeja donde anotás todo rápido para ordenarlo después."
+   ],
+   [
+    "GTD",
+    "Getting Things Done: método para organizar pendientes sacándolos de la cabeza."
+   ],
+   [
+    "Top 3",
+    "Las tres prioridades del día."
+   ],
+   [
+    "Time blocking",
+    "Reservar bloques de horario para una sola tarea."
+   ]
+  ]
+ },
+ {
+  "id": "03-proyectos",
+  "mods": [
+   "projects"
+  ],
+  "titulo": "Proyectos y Tareas",
+  "sub": "Ver todo el trabajo de un vistazo",
+  "dur": 49,
+  "glosario": [
+   [
+    "Kanban",
+    "Tablero de columnas donde cada tarjeta avanza según su estado."
+   ],
+   [
+    "WIP",
+    "Work In Progress: trabajo en curso al mismo tiempo. Conviene limitarlo."
+   ],
+   [
+    "Gantt",
+    "Línea de tiempo que muestra cuándo empieza y termina cada tarea."
+   ]
+  ]
+ },
+ {
   "id": "07-estrategia",
   "mods": [
    "strategy"
