@@ -59,14 +59,14 @@ window.verTutorial=function(id,alCerrar,solo){
 
 /* Primera vez de quien recién empieza (la llama la pantalla del nombre). Devuelve true si abrió el video. */
 window.tutorialBienvenida=function(despues){
-  if(!porId(INICIO)||abierto(INICIO))return false;
+  if(S.settings.modo==='simple'||!porId(INICIO)||abierto(INICIO))return false;
   verTutorial(INICIO,despues,true);return true;
 };
 const porId=id=>L().find(v=>v.id===id);
 
 /* Abre solo lo que todavía no se mostró: primero la bienvenida y, al entrar a cada módulo, su video. */
 function quizas(cambio){
-  if(S.settings.caminoPend||!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
+  if(S.settings.modo==='simple'||S.settings.caminoPend||!(S.settings.nameAsked||(S.settings.userName||'').trim()))return;
   if(UI.route==='tutorial'||ocupado())return;
   if(porId(INICIO)&&!abierto(INICIO))return verTutorial(INICIO,null,true);
   const v=cambio&&porRuta(UI.route);

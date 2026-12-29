@@ -4,7 +4,7 @@
 /* grupo → [clave, texto del título, resumen si va plegada] */
 const GRUPOS=[
   ['',[['cuenta','Tu cuenta'],['plan','Tu plan']]],
-  ['Lo que más usás',[['perfil','Tu perfil'],['notif','Notificaciones','Recordatorios y avisos'],['camino','Tu camino'],['param','Parámetros','Límite de tareas en curso y meta del mes']]],
+  ['Lo que más usás',[['modo','Cómo usás Rumbo'],['perfil','Tu perfil'],['notif','Notificaciones','Recordatorios y avisos'],['camino','Tu camino'],['param','Parámetros','Límite de tareas en curso y meta del mes']]],
   ['Ayuda',[['tutorial','Tutoriales'],['instalar','Instalar','Tenerla como una app en tu teléfono']]],
   ['Datos y avanzado',[['ia','Inteligencia Artificial','Cómo funciona la IA'],['ia2','IA incluida','Sin claves: ya viene lista'],['datos','Control Total','Exportar, importar o empezar de cero'],['admin','Administrador','Cobros y accesos']]]
 ];
