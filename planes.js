@@ -48,7 +48,7 @@ const completo = () => ['titular', 'cuit', 'domicilio', 'email'].every(k => (win
 // Se muestran cuando ya cargaste tus datos o cuando el cobro está encendido.
 window.rumboLegal = () => !(completo() || window.rumboPlan?.paywall) ? '' :
   '<div class="legal" style="display:flex;flex-wrap:wrap;gap:6px 14px;justify-content:center;font-size:13px;margin:14px 0">'
-  + [['arrepentimiento', 'Botón de arrepentimiento'], ['baja', 'Botón de baja'], ['terminos', 'Términos'], ['privacidad', 'Privacidad']]
+  + [['arrepentimiento', 'Botón de arrepentimiento'], ['baja', 'Botón de baja'], ['terminos', 'Términos'], ['privacidad', 'Privacidad'], ['seguridad', 'Tus datos']]
     .map(([p, t]) => `<a href="legal/${p}.html" style="color:inherit;text-decoration:underline">${t}</a>`).join('') + '</div>';
 
 /* ---------- Suscripción ---------- */
@@ -78,7 +78,7 @@ window.rumboPaywall = async function () {
          <button class="btn ghost" data-unico="mensual">1 mes · ${pesos(info.precios.mensual)}</button>
          <button class="btn ghost" data-unico="anual">1 año · ${pesos(info.precios.anual)}</button>
          <div class="sub">Sin renovación ni cuenta obligatoria: tarjeta, dinero en Mercado Pago o efectivo.</div></div>
-         <div class="sub">El pago se hace en la página de Mercado Pago.</div>`}
+         <div class="pl-seguro"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg><div><b>Pago procesado por Mercado Pago</b><br>Rumbo nunca ve tu tarjeta. <a href="legal/seguridad.html" target="_blank">Cómo cuidamos tus datos</a></div></div>`}
     <div class="sub" id="plMsg" aria-live="polite" style="color:#d9371b"></div>`;
   const login = box.querySelector('#plIn');
   if (login) login.onclick = () => { closeModal(); localStorage.removeItem('rumbo_sin_cuenta'); cloud.login(); };

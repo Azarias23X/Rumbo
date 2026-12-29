@@ -1,4 +1,4 @@
-// Cuentas y sincronización. Completá estos dos datos (ver CUENTAS.md).
+// Cuentas y sincronización. Completá estos dos datos.
 // Son públicos por diseño: la seguridad la dan las reglas de supabase/schema.sql.
 // NUNCA pongas acá la clave "secret" o "service_role".
 window.RUMBO_CONFIG = {
