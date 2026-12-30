@@ -69,7 +69,11 @@ let user = null, state = 'off', timer = 0, running = null, again = false, ready 
 /* Si el ingreso externo falla, el motivo vuelve en la dirección: hay que mostrarlo. */
 const back = new URLSearchParams(location.search + '&' + location.hash.slice(1));
 let loginError = back.get('error_description') || back.get('error') || '';
-if (loginError) history.replaceState(null, '', location.pathname);
+/* Enlaces de los correos: traen un código de un solo uso que sirve en cualquier navegador. Se usa recién cuando la
+   persona toca el botón, porque algunos correos (Outlook, Hotmail) abren los enlaces solos para revisarlos. */
+let mailLink = back.get('token_hash') ? { token_hash: back.get('token_hash'), type: back.get('type') === 'recovery' ? 'recovery' : 'email' } : null;
+const cameBack = back.has('code');
+if (loginError || mailLink) history.replaceState(null, '', location.pathname);
 
 /* ---------- Memoria local de sincronización ---------- */
 let dbp;
@@ -291,7 +295,7 @@ const errText = e => {
   return known ? known[1] : `No se pudo completar. Detalle: ${e.message || e.code || 'error ' + e.status}`;
 };
 
-function loginScreen() {
+function loginScreen(aviso) {
   document.querySelector('.cta.login')?.remove();
   const hero = root.rumboAvatar ? `<div class="hero" aria-hidden="true">${root.rumboAvatar().replace('viewBox="-40 -92 80 100"', 'viewBox="-27 -82 54 54"')}</div>` : '';
   const o = overlay(`${document.querySelector('.ptd') ? '<button class="lnk" id="ctaBack" style="justify-self:start;margin:-8px 0 -30px">← Volver</button>' : ''}${hero}<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
@@ -304,6 +308,7 @@ function loginScreen() {
   <button class="lnk" id="ctaSkip">Seguir sin cuenta</button><a class="lnk" href="legal/seguridad.html" target="_blank">Cómo cuidamos tus datos</a>${root.rumboLegal?.() || ''}`);
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
+  if (typeof aviso === 'string') msg(aviso);
   if (loginError) { msg('No se pudo entrar. Detalle: ' + loginError.slice(0, 200)); loginError = ''; }
   const creds = () => $o('form').reportValidity() ? { email: $o('#ctaMail').value.trim(), password: $o('#ctaPass').value } : null;
   // El botón de Google aparece solo si el proveedor está activado en Supabase.
@@ -341,6 +346,22 @@ function loginScreen() {
   };
   $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); root.rumboPortada?.cerrar(); };
   const volver = $o('#ctaBack'); if (volver) volver.onclick = () => o.remove();
+}
+function mailScreen() {
+  const link = mailLink, rec = link.type === 'recovery'; mailLink = null;
+  const hero = root.rumboAvatar ? `<div class="hero" aria-hidden="true">${root.rumboAvatar().replace('viewBox="-40 -92 80 100"', 'viewBox="-27 -82 54 54"')}</div>` : '';
+  const o = overlay(`${hero}<h2>${rec ? 'Recuperá tu cuenta' : '¡Ya casi estás!'}</h2><p>${rec ? 'Tocá el botón y elegí una contraseña nueva.' : 'Tocá el botón para confirmar tu email y entrar a Rumbo.'}</p>
+  <button class="btn" id="ctaMailOk" type="button">${rec ? 'Elegir contraseña nueva' : 'Confirmar y entrar'}</button><div class="msg" aria-live="polite"></div>`);
+  o.classList.add('mail');
+  const b = o.querySelector('#ctaMailOk'), m = o.querySelector('.msg'); b.focus();
+  b.onclick = async () => {
+    b.disabled = true; m.textContent = 'Un momento…';
+    const { error } = await sb.auth.verifyOtp(link);
+    if (!error) { o.remove(); if (!rec) toast('Email confirmado. ¡Ya estás en Rumbo!'); return; }
+    if (/fetch|network/i.test(error.message || '')) { b.disabled = false; m.textContent = 'Sin conexión. Probá de nuevo.'; return; }
+    o.remove(); if (user) return toast('Ese enlace ya se usó o venció.');
+    loginScreen(rec ? 'El enlace ya se usó o venció. Tocá «Olvidé mi contraseña» para pedir otro.' : 'El enlace ya se usó o venció. Si ya confirmaste tu email, entrá con tu contraseña.');
+  };
 }
 function newPassword() {
   if (document.querySelector('.cta.recover')) return;
@@ -383,6 +404,7 @@ let linking = null;
 sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout: no llamar a Supabase dentro del aviso
   if (event === 'PASSWORD_RECOVERY') newPassword();
   const next = session?.user || null;
+  if (event === 'INITIAL_SESSION' && mailLink) mailScreen();
   if (next) {
     document.querySelector('.cta.login')?.remove(); root.rumboPortada?.cerrar();
     if (user?.id === next.id) return;
@@ -390,7 +412,8 @@ sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout
     linking = linking || link().catch(e => { console.warn('cuenta', e); setState('error'); }).finally(() => { linking = null; render(); });
   } else {
     user = null; ready = false; setState('off');
-    if (event === 'INITIAL_SESSION' && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) { if (loginError || !root.rumboPortada?.abrir()) loginScreen(); }
+    if (event === 'INITIAL_SESSION' && cameBack && !loginError) { history.replaceState(null, '', location.pathname); loginScreen('Si recién confirmaste tu email, ya está listo: entrá con tu contraseña.'); }
+    else if (event === 'INITIAL_SESSION' && !document.querySelector('.cta.mail') && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) { if (loginError || !root.rumboPortada?.abrir()) loginScreen(); }
   }
 }, 0));
 const retry = () => { if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
@@ -398,5 +421,5 @@ addEventListener('online', retry);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); else if (ready) sync(); });
 setInterval(() => { if (!document.hidden) retry(); }, 60000);
 
-root.rumboCloud = { login: loginScreen, changed, sync, logout, removeAccount, state: () => state, sb, user: () => user };
+root.rumboCloud = { login: () => loginScreen(), changed, sync, logout, removeAccount, state: () => state, sb, user: () => user };
 })(typeof window !== 'undefined' ? window : globalThis);
