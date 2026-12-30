@@ -1004,6 +1004,7 @@ function renderNav(){
     ...MOD_LIST.filter(x=>m[x.id]).map(x=>({...x,cnt:x.id==='projects'?openCnt:x.id==='knowledge'?S.knowledge.length:x.id==='crm'?S.crm.length:''})),
     {id:'settings',grp:'Sistema',ico:'⚙️',n:'Datos y Ajustes',cnt:''}
   ];
+  if(window.rumboIA&&rumboIA.visible())all.splice(3,0,{id:'ia',grp:'Diario',ico:'✨',n:'Rumbo IA',corto:'IA',cnt:''});
   all.forEach(x=>{if(bloqueado(x.id))x.cnt='🔒'});
   let html='';
   groups.forEach(g=>{
@@ -1016,7 +1017,7 @@ function renderNav(){
 
   // Mobile floating pill nav (4 principales + Más)
   const pri=all.slice(0,4);
-  $('#mobNavInner').innerHTML=pri.map(it=>`<button class="${UI.route===it.id?'on':''}" data-mgo="${it.id}"><span>${it.ico}</span><span>${it.n.split(' ')[0]}</span></button>`).join('')
+  $('#mobNavInner').innerHTML=pri.map(it=>`<button class="${UI.route===it.id?'on':''}" data-mgo="${it.id}"><span>${it.ico}</span><span>${it.corto||it.n.split(' ')[0]}</span></button>`).join('')
     +`<button id="mobMoreBtn"><span>⋯</span><span>Más</span></button>`;
   $$('[data-mgo]').forEach(b=>b.onclick=()=>go(b.dataset.mgo));
   $('#mobMoreBtn').onclick=()=>{
@@ -1039,9 +1040,9 @@ function render(){
   else document.documentElement.removeAttribute('data-theme');
   document.body.classList.toggle('focus-on',!!S.settings.focusMode);
   renderNav();
-  const titles={today:'Hoy',projects:'Proyectos y Tareas',sprints:'Sprints y Scrum',strategy:'Estrategia y OKRs',habits:'Hábitos y Métricas',reviews:'Revisiones y Decisiones',knowledge:'Segundo Cerebro',crm:'CRM Comercial',finance:'Finanzas y Rentabilidad',ops:'Operaciones',marketing:'Marketing y Contenido',kpis:'Tablero Ejecutivo KPIs',automations:'Automatizaciones e IA',rpg:'Reino',tutorial:'Tutorial',settings:'Datos y Ajustes'};
+  const titles={today:'Hoy',projects:'Proyectos y Tareas',sprints:'Sprints y Scrum',strategy:'Estrategia y OKRs',habits:'Hábitos y Métricas',reviews:'Revisiones y Decisiones',knowledge:'Segundo Cerebro',crm:'CRM Comercial',finance:'Finanzas y Rentabilidad',ops:'Operaciones',marketing:'Marketing y Contenido',kpis:'Tablero Ejecutivo KPIs',automations:'Automatizaciones e IA',rpg:'Reino',tutorial:'Tutorial',ia:'Rumbo IA',settings:'Datos y Ajustes'};
   $('#viewTitle').textContent=titles[UI.route]||'Rumbo';
-  const map={today:vToday,projects:vProjects,sprints:vSprints,strategy:vStrategy,habits:vHabits,reviews:vReviews,knowledge:vKnowledge,crm:vCRM,finance:vFinance,ops:vOps,marketing:vMarketing,kpis:vKPIs,automations:vAutomations,rpg:vRPG,tutorial:window.vTutorial,settings:vSettings};
+  const map={today:vToday,projects:vProjects,sprints:vSprints,strategy:vStrategy,habits:vHabits,reviews:vReviews,knowledge:vKnowledge,crm:vCRM,finance:vFinance,ops:vOps,marketing:vMarketing,kpis:vKPIs,automations:vAutomations,rpg:vRPG,tutorial:window.vTutorial,ia:window.vIA,settings:vSettings};
   if(bloqueado(UI.route)){
     $('#view').innerHTML=`<div class="container"><div class="card grid" style="gap:10px;text-align:center;justify-items:center"><div style="font-size:40px">🔒</div><b>${titles[UI.route]||''} es parte de Rumbo completo</b><div class="sub">Lo que ya cargaste sigue guardado.</div><button class="btn" id="plLock">Ver Rumbo completo</button></div></div>`;
     $('#plLock').onclick=()=>window.rumboPaywall&&window.rumboPaywall();return;
@@ -1795,7 +1796,7 @@ $('#sbToggle').onclick=()=>document.body.classList.toggle('sb-min');
 $('#sbClose').onclick=()=>document.body.classList.add('sb-min');
 $('#modBtn').onclick=openModulesModal;
 $('#sbModBtn').onclick=openModulesModal;
-$('#sbAiBtn').onclick=()=>go('automations');
+$('#sbAiBtn').onclick=()=>go(window.rumboIA&&rumboIA.visible()?'ia':'automations');
 $('#cmdBtn').onclick=openCmd;
 $('#quickBtn').onclick=()=>openTaskModal();
 $('#xpChip').onclick=()=>go('rpg');
@@ -2406,7 +2407,7 @@ window.openCoach=openCoach;window.closeCoach=closeCoach;
 function card(){const l=C().log[td()];return l?`<div class="card row sp" style="margin-bottom:14px"><div><b>${ci('heartbeat')} Check-in de hoy</b><div class="sub">Energía ${l.score}/100 · tu plan está listo</div></div><button class="btn sm" id="cOpen">Ver plan</button></div>`:`<div class="card row sp" style="margin-bottom:14px;border-color:var(--acc)"><div><b>${ci('heartbeat')} Empezá el día con tu check-in</b><div class="sub">1 minuto: ánimo, motivación, salud y sueño. Armo tu plan.</div></div><button class="btn alt sm" id="cOpen">Empezar</button></div>`}
 window.tarjetaCheckin=card;
 const _bv=bindView;bindView=function(){_bv();const o=$('#cOpen');if(o)o.onclick=openCoach};
-addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap,#modalRoot>*')&&(UN()||S.settings.nameAsked))openCoach()},1500));
+addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap,#modalRoot>*,body.en-ia')&&(UN()||S.settings.nameAsked))openCoach()},1500));
 })();
 
 /* ===== Proyectos: nombre, edición, borrado y datos opcionales ===== */
@@ -2817,7 +2818,7 @@ function planPopup(manual){const L=planDue();if(!L.length){if(manual)toast('No h
 function finPrevistos(){fin();const L=S.plan.filter(p=>p.status==='previsto').sort((a,b)=>a.date.localeCompare(b.date)),mo=a=>L.filter(p=>p.type===a&&p.date<=addD(T(),30)).reduce((x,p)=>x+N(p.amount),0);
  return `<div class="g3">${kp('Ingresos previstos (30 d)',money(mo('ingreso')),'','pos')}${kp('Egresos previstos (30 d)',money(mo('egreso')),'','neg')}${kp('Diferencia',money(mo('ingreso')-mo('egreso')),'',mo('ingreso')>=mo('egreso')?'pos':'neg')}</div><div class="row" style="gap:8px"><button class="btn sm" data-act="plan.new">+ Ingreso o egreso previsto</button><button class="btn ghost sm" data-act="fin.popup">Ver los de hoy</button></div>${L.map(p=>`<div class="card grid"><div class="row sp" style="gap:8px;flex-wrap:wrap"><div style="min-width:0"><b style="overflow-wrap:break-word">${E(p.title)}</b><div class="sub">${p.scope==='biz'?E(negN(p)):'Personal'} · ${E(p.category)} · ${dl(p.date)}${p.date<T()?' · <span class="neg">atrasado</span>':''}${p.rec?' · repite '+p.rec:''}</div></div><b class="mono ${p.type==='ingreso'?'pos':'neg'}">${p.type==='ingreso'?'+':'−'}${money(p.amount)}</b></div><div class="row" style="gap:6px;flex-wrap:wrap"><button class="btn xs" data-act="plan.ok" data-id="${p.id}">Confirmar</button><button class="btn ghost xs" data-act="plan.edit" data-id="${p.id}">Editar</button><button class="btn ghost xs" data-act="plan.post" data-id="${p.id}">Aplazar</button><button class="btn ghost xs" data-act="plan.del" data-id="${p.id}" style="color:#d9371b">Eliminar</button></div></div>`).join('')||'<div class="card sub">No hay movimientos previstos. Cargá cobros o pagos futuros y te aviso cuando lleguen.</div>'}`}
 function vFinanceNew(){fin();const tab=UI.finTab||'res',nd=debtAlerts().length,np=planDue().length;
- if(!UI._fpp&&np){UI._fpp=1;setTimeout(()=>planPopup(),400)}
+ if(!UI._fpp&&np){UI._fpp=1;setTimeout(()=>{if(UI.route==='finance')planPopup();else UI._fpp=0},400)}
  return `<div class="row sp" style="gap:8px;flex-wrap:wrap">${seg([['res','Resumen'],['personal','Personal'],['biz',E(fb())],['deu','Deudas'+(nd?' ('+nd+')':'')],['pre','Previstos'+(np?' ('+np+')':'')]],tab,'fin.tab')}${['res','personal','biz'].includes(tab)?sel(FR,UI.finM||'this','data-chg="fin.m"'):''}</div>${finAlertsHTML()}${tab==='res'?finResumen():tab==='personal'?finPersonal():tab==='biz'?finBiz():tab==='deu'?finDeudas():finPrevistos()}`}
 ACT['fin.tab']=v=>{UI.finTab=v;render()};ACT['fin.m']=v=>{UI.finM=v;render()};ACT['fin.q']=v=>{UI.finQ=v;const x=$('#view');clearTimeout(ACT._fq);ACT._fq=setTimeout(()=>{render();const i=document.querySelector('[data-inp="fin.q"]');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},350)};ACT['fin.t']=v=>{UI.finT=v;render()};
 ACT['fin.new']=v=>{const[s,t]=v.split('|');finOpen(null,{scope:s,type:t,category:'',_fijo:1})};ACT['fin.edit']=id=>finOpen(id);
@@ -3210,7 +3211,7 @@ function mnPopup(manual){const L=manual?mnL().filter(m=>!m.done||m.due===T()).so
 ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(3,'Tarea menor')}catch(e){}}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
 ACT['mn.del']=id=>{const m=byId(mnL(),id);ask('¿Eliminar «'+m.title+'»?',()=>{S.minor=S.minor.filter(x=>x.id!==id);save();mnPopup(UI._mnAll)})};ACT['mn.all']=()=>{UI._mnAll=true;mnPopup(true)};ACT['mn.open']=()=>{UI._mnAll=false;mnPopup(false)};
 const _vtM=vToday;vToday=function(){const n=mnPend().length;return `<div class="mnw" id="mnWrap"><div class="mn-under" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Hecha</small></span><span class="no"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Aún no</small></span></div><div class="card row sp mn-card"><div class="mn-normal"><b>Tareas menores</b><div class="sub">${n?n+' pendiente'+(n>1?'s':'')+' · sin proyecto, de pocos minutos':'Nada pendiente. Podés sumar cosas chicas acá.'}</div></div><button class="btn sm" data-act="mn.open">${n?'Resolver':'Agregar'}</button></div></div>`+_vtM()};
-addEventListener('load',()=>setTimeout(function w(k){k=k||0;if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
+addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('body.en-ia'))return setTimeout(()=>w(k),6000);if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
 /* ---- Parámetros de la URL (atajos, compartir, notificaciones) ---- */
 function handleParams(search,fromMsg){const q=new URLSearchParams(search||location.search);let did=false;
  if(q.get('anotar')&&window.anotarRapido){did=true;anotarRapido(q.get('anotar'))}
@@ -3376,7 +3377,7 @@ window.openWrapped=openWrapped;window.openPrePlan=openPrePlan;
 /* ---- Disparadores ---- */
 /* quien recién empieza todavía no tiene un mes para cerrar */
 const reciente=()=>['tasks','minor','habits','inbox','projects','finance','knowledge','goals'].reduce((a,k)=>a+(S[k]||[]).filter(x=>!/^Ejemplo:/.test(x.title||x.name||x.text||'')).length,0)<5;
-function monthTriggers(k){if(S.settings.modo==='simple'||reciente())return;if(document.querySelector('.coach,.namegate,.cap')&&k<10)return setTimeout(()=>monthTriggers(k+1),3500);const left=diff(monthEnd(T()),T()),ym=M0();if(left===0&&S.settings.wrapSeen!==ym){S.settings.wrapSeen=ym;save();openWrapped(ym);return}if(left>=1&&left<=3&&S.settings.preSeen!==T()){S.settings.preSeen=T();save();openPrePlan()}}
+function monthTriggers(k){if(S.settings.modo==='simple'||reciente())return;if(document.querySelector('body.en-ia'))return void setTimeout(()=>monthTriggers(k),6000);if(document.querySelector('.coach,.namegate,.cap')&&k<10)return setTimeout(()=>monthTriggers(k+1),3500);const left=diff(monthEnd(T()),T()),ym=M0();if(left===0&&S.settings.wrapSeen!==ym){S.settings.wrapSeen=ym;save();openWrapped(ym);return}if(left>=1&&left<=3&&S.settings.preSeen!==T()){S.settings.preSeen=T();save();openPrePlan()}}
 addEventListener('load',()=>setTimeout(()=>{monthRoll();monthTriggers(0)},5200));
 const _vtMo=vToday;vToday=function(){const left=diff(monthEnd(T()),T()),nx=ymAdd(M0(),1),n=nmL().filter(x=>x.month===nx&&!x.done).length,h=_vtMo();if(!n&&left>7)return h;return `<div class="card row sp plan-card" style="margin-bottom:14px"><span class="plan-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path class="aguja" d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><div style="flex:1 1 200px;min-width:0"><b>Plan de ${mname(nx)}</b><div class="sub">${n?n+' elemento'+(n>1?'s':'')+' planificado'+(n>1?'s':''):'Todavía no planificaste el mes que viene'}${left<=3?' · el mes cierra '+(left?'en '+left+' día'+(left>1?'s':''):'hoy'):''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="nm.plan">Ver / editar</button><button class="btn sm" data-act="${left===0?'wr.open':'wr.pre'}">${left===0?'Ver resumen':'Planificar'}</button></div></div>`+h};
 
@@ -3531,5 +3532,6 @@ window.onload=()=>render();
 <script src="gestos.js"></script>
 <script src="ajustes.js"></script>
 <script src="rapido.js"></script>
+<script src="asistente.js"></script>
 </body>
 </html>

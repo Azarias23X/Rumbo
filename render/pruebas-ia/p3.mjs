@@ -1,0 +1,6 @@
+// recorrido real de varios turnos: rutina -> revisión, y cuentas con seguimiento
+import{call}from'./srv.mjs';const D={tareas:{atrasadas:2,hechas_ultimos_7_dias:8},habitos:[{n:'Caminar',meta_por_semana:3,hechos_ultimos_7_dias:1}],proyecto_de_rutina:{semana:1,fase:'Relevar',pasos_hechos:2,pasos_total:7,pasos_atrasados:['Elegir la única mejora fácil de la semana']}};
+const go=async(esp,m,datos)=>{let r;for(let i=0;i<1;i++){r=await call({action:'chat',esp,hoy:'2027-01-05',hora:'19:10',nombre:'Ana',datos,mensajes:m});if(r.s===200)break}console.log('\n## '+esp+' '+r.s+'\n'+(r.j.respuesta||JSON.stringify(r.j))+'\nACC '+JSON.stringify(r.j.acciones)+'\nSUG '+JSON.stringify(r.j.sugerencias))};
+await Promise.all([go('rutina',[{r:'u',t:'Armame el proyecto'},{r:'a',t:'Arrancamos por relevar.\n[Propuse: Mi rutina en orden (agregado); Caminar (agregado)]'},{r:'u',t:'Hagamos la revisión de la semana 1. Pasos hechos: 2 de 7. Caminar: 1 veces (meta 3 por semana).'}],D),
+go('dinero',[{r:'u',t:'Vendo velas a 12000, me cuestan 5000 y tengo 210000 de fijos'},{r:'a',t:'Tu punto de equilibrio es 30 velas por mes.'},{r:'u',t:'¿Y si subo el precio 10%?'}]),
+go('contenido',[{r:'u',t:'3 ideas con gancho para mi taller de cerámica, dame que no suenen a publicidad'}])]);process.exit()

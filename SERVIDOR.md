@@ -37,6 +37,24 @@ Opcionales:
 **SQL Editor** → **New query** → pegá todo `supabase/seguridad.sql` → **Run**. Va siempre último: si volvés a ejecutar otro archivo, ejecutá este de nuevo.
 La tabla que aparece al final tiene que decir «cerrado» en todas las filas.
 
+## 7. Rumbo IA (el chat)
+Viene **apagada**: mientras no la enciendas, nadie la ve.
+1. Volvé a desplegar la función `ai` con el contenido actual de `supabase/functions/ai/index.ts`.
+2. En **Edge Functions** → **Secrets** agregá `RUMBO_IA`:
+
+| Valor | Quién la ve |
+|---|---|
+| (sin cargar) | nadie |
+| `admin` | solo las cuentas de administración, para probarla |
+| `todos` | todas las personas con Rumbo completo |
+
+3. Cerrá y abrí Rumbo: aparece «IA» en el menú.
+
+- **Antes de poner `todos`, pasá la clave de Gemini a un plan pago.** El gratuito permite muy pocos pedidos por minuto en total: con varias personas a la vez, la mayoría recibiría «está con mucha demanda». Además, en el gratuito Google puede usar lo que se escribe.
+- Cada mensaje cuenta para `AI_DAILY_LIMIT` y `AI_TOTAL_LIMIT`, junto con los demás usos de IA.
+- `GEMINI_CHAT_MODEL` (opcional) elige el modelo del chat.
+- Para apagarla, borrá `RUMBO_IA`. Las conversaciones quedan guardadas.
+
 ## A tener en cuenta
 - En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos.
   La IA recibe datos de tareas, hábitos y finanzas: decílo en tu política de privacidad, o usá un plan pago.
