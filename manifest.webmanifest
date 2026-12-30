@@ -2,6 +2,7 @@
  "name": "Rumbo — Sistema Operativo Modular",
  "short_name": "Rumbo",
  "description": "Tareas, metas, hábitos y tu plata en un solo lugar. Cada avance te sube de nivel. Empezá gratis.",
+ "id": "/",
  "start_url": "./",
  "scope": "./",
  "display": "standalone",

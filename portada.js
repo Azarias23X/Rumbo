@@ -50,6 +50,7 @@ const css=`.ptd{position:fixed;inset:0;z-index:300;overflow:auto;-webkit-overflo
 .ptd-v h2{font-size:24px;letter-spacing:-.03em;line-height:1.15;font-weight:800}.ptd-v ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ptd-v li{display:flex;gap:12px;align-items:center;background:#f4f0ff;border-radius:16px;padding:12px 14px;font-size:15.5px;font-weight:500}.ptd-v li svg{flex:none;color:#7a45f0}
 .ptd-v .ptd-p{background:linear-gradient(95deg,#d9480f,#c2257a);color:#fff;box-shadow:none;min-height:52px;font-size:16.5px!important}.ptd-v .ptd-s{color:#4a1fb8;border-color:#cbbcf5;background:#fff;min-height:50px}
+.ptd-bar{height:12px;border-radius:99px;background:#ece5ff;overflow:hidden}.ptd-bar i{display:block;height:100%;width:6%;border-radius:99px;background:linear-gradient(90deg,#ff6a3d,#e8368f);transition:width .35s linear}.ptd-v .ptd-p:disabled{background:#e4deef;color:#6b6280;cursor:default}.ptd-late{animation:ptdl 1.1s ease-in-out 4}@keyframes ptdl{50%{transform:scale(1.035)}}
 .ptd-v .nota{font-size:13.5px;color:#5f5674;font-weight:500}.ptd-ok{width:64px;height:64px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;margin:0 auto}
 @media(min-width:860px){
  .ptd-h{padding:22px 40px 96px}.ptd-g{grid-template-columns:1.05fr 1fr;align-items:center;text-align:left;justify-items:start;column-gap:30px;min-height:min(600px,74vh)}
@@ -96,11 +97,11 @@ function hoja(html){
 }
 const lista=L=>`<ol>${L.map(([i,t])=>`<li>${ic(D[i])}<span>${t}</span></li>`).join('')}</ol>`;
 const cod=()=>inv()&&plat==='ios'?`<p class="nota">Tu código de invitación es <b>${inv()}</b>. Cuando abras la app instalada, cargalo en Datos y Ajustes para sumar tus 14 días.</p>`:'';
-function pasos(){
+function pasos(aviso){
   const L={ios:[['comp','Tocá <b>Compartir</b>. Si no lo ves, está dentro del menú <b>⋯</b>.'],['mas','Bajá y elegí <b>Agregar a inicio</b>.'],['ok','Tocá <b>Agregar</b> y abrí Rumbo desde su ícono.']],
     android:[['pun','Tocá el menú <b>⋮</b> del navegador.'],['mas','Elegí <b>Instalar app</b> o <b>Agregar a la pantalla principal</b>.'],['ok','Confirmá y abrí Rumbo desde su ícono.']],
     desk:/Macintosh/.test(UA)&&/Safari/.test(UA)&&!/Chrome|Edg/.test(UA)?[['pc','En la barra de arriba, abrí el menú <b>Archivo</b>.'],['mas','Elegí <b>Agregar al Dock</b>.'],['ok','Abrí Rumbo desde el Dock.']]:/Firefox/.test(UA)?[['sale','Firefox no instala aplicaciones web. Abrí <b>rumbopa.com</b> en Chrome o Edge.'],['ok','También podés usarla acá mismo: tocá <b>Continuar en el navegador</b>.']]:[['baja','Buscá el ícono de instalar al final de la barra de direcciones.'],['pun','Si no aparece, abrí el menú <b>⋮</b> y buscá <b>Instalar Rumbo</b>.'],['ok','Confirmá con <b>Instalar</b>.']]}[plat];
-  hoja(`<h2>${plat==='desk'?'Instalar Rumbo':'Tres toques y queda en tu pantalla'}</h2>${lista(L)}${cod()}<button class="ptd-p" data-x>Entendido</button>`);
+  hoja(`<h2>${plat==='desk'?'Instalar Rumbo':'Tres toques y queda en tu pantalla'}</h2>${aviso?`<p>${aviso}</p>`:''}${lista(L)}${cod()}<button class="ptd-p" data-x>Entendido</button>`);
 }
 function lista_ya(){
   hoja(`<span class="ptd-ok">${ic(D.ok,34)}</span><h2 style="text-align:center">Rumbo se está instalando</h2><p style="text-align:center">En unos segundos aparece su ícono junto a tus otras aplicaciones. Abrila desde ahí y creá tu cuenta.</p><button class="ptd-p" data-x>Listo</button><button class="ptd-s" data-pt="entrar">Prefiero seguir acá</button>`);
@@ -111,11 +112,35 @@ function salir(){
   /* intento directo; si la red no lo permite, quedan los pasos a la vista */
   location.href=plat==='android'?`intent://${enlace().slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(enlace())};end`:'x-safari-'+enlace();
 }
+/* Chrome habilita la instalación recién cuando la persona tocó la página y estuvo unos 30 segundos en ella.
+   Si toca antes, se espera ese rato a la vista y el botón se enciende solo: queda a un toque, sin menús. */
+let rechazo=false,visto=0,previo=Date.now();
+setInterval(()=>{const h=Date.now();if(!document.hidden)visto+=Math.min(2000,h-previo);previo=h},500);
+function preparar(){
+  const v=hoja(`<h2 id="ptdT">Preparando tu instalación…</h2><p id="ptdP">La primera vez, el navegador pide unos segundos. Cuando se encienda el botón, se instala con un toque.</p><div class="ptd-bar" role="progressbar" aria-labelledby="ptdT"><i></i></div><button class="ptd-p" data-pt="instalar" disabled>${ic(D.baja)}Instalar ahora</button><button class="ptd-s" data-pasos>Hacerlo desde el menú</button>`);
+  const b=v.querySelector('[data-pt]'),barra=v.querySelector('.ptd-bar i'),desde=visto,fin=Math.max(32000,visto+4000);
+  v.querySelector('[data-pasos]').onclick=()=>{clearInterval(r);pasos()};
+  const r=setInterval(()=>{
+    if(!v.isConnected)return clearInterval(r);
+    if(I.puede()){clearInterval(r);barra.style.width='100%';b.disabled=false;b.classList.add('ptd-late');v.querySelector('h2').textContent='¡Listo para instalar!';v.querySelector('#ptdP').textContent='Tocá el botón y confirmá.';b.focus();return}
+    barra.style.width=Math.min(94,Math.max(6,(visto-desde)/(fin-desde)*94))+'%';
+    if(visto>fin+14000){clearInterval(r);pasos('Tu navegador no habilitó la instalación con un toque. Si ya la instalaste, buscá su ícono; si no, se hace así:')}
+  },300);
+}
 async function instalar(){
   if(red&&plat!=='desk')return salir();
-  for(let i=0;i<8&&!I.puede()&&plat!=='ios';i++)await new Promise(r=>setTimeout(r,120));   /* el navegador avisa un instante después de cargar */
-  if(!I.puede())return pasos();
-  const r=await I.pedir();if(r==='accepted')lista_ya();else if(r==='error')pasos();
+  if(!I.puede()){
+    if(typeof navigator.install==='function'&&!rechazo){   /* navegadores nuevos: abre la instalación sin esperar */
+      const p=navigator.install().then(()=>'accepted',e=>e.name==='AbortError'?'no':'error');
+      /* si en el teléfono no apareció nada, no se deja el botón sin respuesta */
+      const r=await Promise.race([p,...(plat==='desk'?[]:[new Promise(f=>setTimeout(f,1500,'nada'))])]);
+      if(r==='accepted')return lista_ya();
+      if(r==='no'){rechazo=true;return}
+      if(r==='nada'){if(!document.hasFocus()){if(await p==='accepted')lista_ya();return}p.then(x=>{if(x==='accepted'&&caja)lista_ya()})}
+    }
+    return plat==='ios'||rechazo||!('onbeforeinstallprompt' in window)?pasos():preparar();
+  }
+  const r=await I.pedir();if(r==='accepted')lista_ya();else if(r==='error')pasos();else{rechazo=true;document.querySelector('.ptd-v')?.remove()}
 }
 document.addEventListener('click',e=>{const b=caja&&e.target.closest('.ptd [data-pt]');if(!b)return;
   if(b.dataset.pt==='instalar')instalar();else{document.querySelector('.ptd-v')?.remove();window.rumboCloud?.login()}});
