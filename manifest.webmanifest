@@ -6,6 +6,13 @@
  "start_url": "./",
  "scope": "./",
  "display": "standalone",
+ "prefer_related_applications": false,
+ "related_applications": [
+  {
+   "platform": "webapp",
+   "url": "https://rumbopa.com/manifest.webmanifest"
+  }
+ ],
  "orientation": "any",
  "background_color": "#f5f5f4",
  "theme_color": "#ff6a3d",

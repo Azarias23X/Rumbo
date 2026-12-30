@@ -50,7 +50,6 @@ const css=`.ptd{position:fixed;inset:0;z-index:300;overflow:auto;-webkit-overflo
 .ptd-v h2{font-size:24px;letter-spacing:-.03em;line-height:1.15;font-weight:800}.ptd-v ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
 .ptd-v li{display:flex;gap:12px;align-items:center;background:#f4f0ff;border-radius:16px;padding:12px 14px;font-size:15.5px;font-weight:500}.ptd-v li svg{flex:none;color:#7a45f0}
 .ptd-v .ptd-p{background:linear-gradient(95deg,#d9480f,#c2257a);color:#fff;box-shadow:none;min-height:52px;font-size:16.5px!important}.ptd-v .ptd-s{color:#4a1fb8;border-color:#cbbcf5;background:#fff;min-height:50px}
-.ptd-bar{height:12px;border-radius:99px;background:#ece5ff;overflow:hidden}.ptd-bar i{display:block;height:100%;width:6%;border-radius:99px;background:linear-gradient(90deg,#ff6a3d,#e8368f);transition:width .35s linear}.ptd-v .ptd-p:disabled{background:#e4deef;color:#6b6280;cursor:default}.ptd-late{animation:ptdl 1.1s ease-in-out 4}@keyframes ptdl{50%{transform:scale(1.035)}}
 .ptd-v .nota{font-size:13.5px;color:#5f5674;font-weight:500}.ptd-ok{width:64px;height:64px;border-radius:50%;background:#1f9d55;color:#fff;display:grid;place-items:center;margin:0 auto}
 @media(min-width:860px){
  .ptd-h{padding:22px 40px 96px}.ptd-g{grid-template-columns:1.05fr 1fr;align-items:center;text-align:left;justify-items:start;column-gap:30px;min-height:min(600px,74vh)}
@@ -93,7 +92,7 @@ function cerrar(){if(!caja)return;caja.remove();caja=null;const s=document.getEl
 function hoja(html){
   document.querySelector('.ptd-v')?.remove();const v=document.createElement('div');v.className='ptd-v';v.innerHTML=`<div role="dialog" aria-modal="true" aria-label="Instalar Rumbo">${html}</div>`;
   const antes=document.activeElement,fuera=()=>{v.remove();removeEventListener('keydown',tecla);antes&&antes.focus&&antes.focus()},tecla=e=>{if(e.key==='Escape')fuera()};
-  v.onclick=e=>{if(e.target===v||e.target.closest('[data-x]'))fuera()};addEventListener('keydown',tecla);caja.appendChild(v);v.querySelector('button').focus();return v;
+  v.onclick=e=>{if(e.target===v||e.target.closest('[data-x]'))fuera()};addEventListener('keydown',tecla);caja.appendChild(v);v.querySelector('button,a').focus();return v;
 }
 const lista=L=>`<ol>${L.map(([i,t])=>`<li>${ic(D[i])}<span>${t}</span></li>`).join('')}</ol>`;
 const cod=()=>inv()&&plat==='ios'?`<p class="nota">Tu código de invitación es <b>${inv()}</b>. Cuando abras la app instalada, cargalo en Datos y Ajustes para sumar tus 14 días.</p>`:'';
@@ -110,37 +109,37 @@ function salir(){
   const v=hoja(`<h2>Abrí Rumbo en ${cual}</h2>${lista([['pun','Tocá el menú <b>⋯</b> o <b>⋮</b> de esta pantalla.'],['sale',`Elegí <b>Abrir en ${plat==='ios'?'Safari':'el navegador'}</b>.`]])}<p class="nota">¿No aparece? Copiá el enlace y pegalo en ${cual}.</p><button class="ptd-p" data-c>${ic(D.copia,20)}Copiar enlace</button><button class="ptd-s" data-x>Volver</button>`),b=v.querySelector('[data-c]');
   b.onclick=()=>{const si=()=>{b.innerHTML=ic(D.ok,20)+'Enlace copiado'};(navigator.clipboard?navigator.clipboard.writeText(enlace()):Promise.reject()).then(si,()=>prompt('Copiá este enlace:',enlace()))};
   /* intento directo; si la red no lo permite, quedan los pasos a la vista */
-  location.href=plat==='android'?`intent://${enlace().slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(enlace())};end`:'x-safari-'+enlace();
+  location.href=plat==='android'?aChrome():'x-safari-'+enlace();
 }
-/* Chrome habilita la instalación recién cuando la persona tocó la página y estuvo unos 30 segundos en ella.
-   Si toca antes, se espera ese rato a la vista y el botón se enciende solo: queda a un toque, sin menús. */
-let rechazo=false,visto=0,previo=Date.now();
-setInterval(()=>{const h=Date.now();if(!document.hidden)visto+=Math.min(2000,h-previo);previo=h},500);
-function preparar(){
-  const v=hoja(`<h2 id="ptdT">Preparando tu instalación…</h2><p id="ptdP">La primera vez, el navegador pide unos segundos. Cuando se encienda el botón, se instala con un toque.</p><div class="ptd-bar" role="progressbar" aria-labelledby="ptdT"><i></i></div><button class="ptd-p" data-pt="instalar" disabled>${ic(D.baja)}Instalar ahora</button><button class="ptd-s" data-pasos>Hacerlo desde el menú</button>`);
-  const b=v.querySelector('[data-pt]'),barra=v.querySelector('.ptd-bar i'),desde=visto,fin=Math.max(32000,visto+4000);
-  v.querySelector('[data-pasos]').onclick=()=>{clearInterval(r);pasos()};
-  const r=setInterval(()=>{
-    if(!v.isConnected)return clearInterval(r);
-    if(I.puede()){clearInterval(r);barra.style.width='100%';b.disabled=false;b.classList.add('ptd-late');v.querySelector('h2').textContent='¡Listo para instalar!';v.querySelector('#ptdP').textContent='Tocá el botón y confirmá.';b.focus();return}
-    barra.style.width=Math.min(94,Math.max(6,(visto-desde)/(fin-desde)*94))+'%';
-    if(visto>fin+14000){clearInterval(r);pasos('Tu navegador no habilitó la instalación con un toque. Si ya la instalaste, buscá su ícono; si no, se hace así:')}
-  },300);
+/* Chrome habilita la instalación al terminar de cargar la página. Si no lo hace es porque ya está instalada,
+   la ventana es de incógnito o el navegador es otro: esperar más no cambia nada, así que se dice cuál es el caso. */
+let rechazo=false,ocupado=false;
+const espera=ms=>new Promise(r=>setTimeout(r,ms));
+const chrome=()=>(navigator.userAgentData?.brands||[]).some(b=>b.brand==='Google Chrome')||(!navigator.userAgentData&&/Chrome\//.test(UA)&&!/SamsungBrowser|EdgA|OPR|YaBrowser|MiuiBrowser|HuaweiBrowser|UCBrowser|DuckDuckGo|Vivaldi/.test(UA));
+const aChrome=()=>`intent://${enlace().slice(8)}#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(enlace())};end`;
+async function yaInstalada(){try{return (await navigator.getInstalledRelatedApps()).length>0}catch(e){return false}}
+function yaEsta(){
+  hoja(`<span class="ptd-ok">${ic(D.ok,34)}</span><h2 style="text-align:center">Ya tenés Rumbo instalada</h2><p style="text-align:center">Buscá su ícono entre tus aplicaciones y abrila desde ahí. Para instalarla de nuevo, primero quitá la que ya tenés.</p><button class="ptd-p" data-x>Entendido</button><button class="ptd-s" data-pt="entrar">Seguir en el navegador</button>`);
+}
+function otroNavegador(){
+  hoja(`<h2>Instalala desde Chrome</h2><p>Este navegador no permite instalar con un toque. En Chrome, el botón la instala directo.</p><a class="ptd-p" style="text-decoration:none" href="${aChrome()}">${ic(D.sale,20)}Abrir en Chrome</a><button class="ptd-s" data-pasos>Hacerlo desde este navegador</button>`).querySelector('[data-pasos]').onclick=()=>pasos();
 }
 async function instalar(){
   if(red&&plat!=='desk')return salir();
-  if(!I.puede()){
-    if(typeof navigator.install==='function'&&!rechazo){   /* navegadores nuevos: abre la instalación sin esperar */
-      const p=navigator.install().then(()=>'accepted',e=>e.name==='AbortError'?'no':'error');
-      /* si en el teléfono no apareció nada, no se deja el botón sin respuesta */
-      const r=await Promise.race([p,...(plat==='desk'?[]:[new Promise(f=>setTimeout(f,1500,'nada'))])]);
-      if(r==='accepted')return lista_ya();
-      if(r==='no'){rechazo=true;return}
-      if(r==='nada'){if(!document.hasFocus()){if(await p==='accepted')lista_ya();return}p.then(x=>{if(x==='accepted'&&caja)lista_ya()})}
+  if(plat==='ios')return pasos();
+  if(ocupado)return;ocupado=true;
+  try{
+    if(!I.puede()&&'onbeforeinstallprompt' in window&&!rechazo){
+      const b=[...document.querySelectorAll('.ptd [data-pt=instalar]')],t=b.map(x=>x.innerHTML);b.forEach(x=>{x.textContent='Abriendo la instalación…'});
+      for(let i=0;i<25&&!I.puede();i++)await espera(120);
+      b.forEach((x,k)=>{x.innerHTML=t[k]});
     }
-    return plat==='ios'||rechazo||!('onbeforeinstallprompt' in window)?pasos():preparar();
-  }
-  const r=await I.pedir();if(r==='accepted')lista_ya();else if(r==='error')pasos();else{rechazo=true;document.querySelector('.ptd-v')?.remove()}
+    if(I.puede()){const r=await I.pedir();if(r==='accepted')return lista_ya();if(r!=='error'){rechazo=true;return}}
+    if(await yaInstalada())return yaEsta();
+    if(plat==='desk'&&typeof navigator.install==='function'&&!rechazo){const r=await navigator.install().then(()=>'si',e=>e.name==='AbortError'?'no':'error');if(r==='si')return lista_ya();if(r==='no'){rechazo=true;return}}
+    if(plat==='android'&&!chrome())return otroNavegador();
+    pasos(plat==='android'&&!rechazo?'Chrome no habilitó la instalación con un toque. Pasa si Rumbo ya está instalada o si la ventana es de incógnito. Si no es tu caso, se hace así:':'');
+  }finally{ocupado=false}
 }
 document.addEventListener('click',e=>{const b=caja&&e.target.closest('.ptd [data-pt]');if(!b)return;
   if(b.dataset.pt==='instalar')instalar();else{document.querySelector('.ptd-v')?.remove();window.rumboCloud?.login()}});
