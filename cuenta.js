@@ -284,7 +284,7 @@ function overlay(html) {
 }
 const ERR = [[/invalid login/i, 'Email o contraseña incorrectos.'], [/already registered/i, 'Ese email ya tiene cuenta.'],
   [/password should|weak/i, 'La contraseña es muy débil: usá al menos 8 caracteres.'], [/not confirmed/i, 'Confirmá tu email antes de entrar.'],
-  [/not.authorized|sending .*(email|mail)/i, 'No pudimos enviar el correo a esa dirección. El envío de correos todavía no está disponible. Si es Gmail, probá «Continuar con Google».'],
+  [/not.authorized|sending .*(email|mail)/i, 'No pudimos enviar el correo a esa dirección. Probá de nuevo en un rato o entrá con «Continuar con Google».'],
   [/rate limit|too many|over_\w+_rate|security purposes/i, 'Demasiados intentos. Esperá un rato.'], [/fetch|network/i, 'Sin conexión.']];
 const errText = e => {
   const why = (e.code || '') + ' ' + (e.message || ''), known = ERR.find(x => x[0].test(why));
@@ -300,7 +300,7 @@ function loginScreen() {
   <input type="password" id="ctaPass" placeholder="Contraseña (8 o más)" autocomplete="current-password" minlength="8" required>
   <button class="btn" type="submit">Entrar</button></form>
   <button class="btn ghost" id="ctaNew">Crear cuenta nueva</button>
-  <button class="lnk" id="ctaForgot">Olvidé mi contraseña</button><div class="msg" aria-live="polite"></div>
+  <button class="lnk" id="ctaForgot">Olvidé mi contraseña</button><div class="msg" aria-live="polite"></div><button class="lnk" id="ctaAgain" hidden>No me llegó: enviar de nuevo</button>
   <button class="lnk" id="ctaSkip">Seguir sin cuenta</button><a class="lnk" href="legal/seguridad.html" target="_blank">Cómo cuidamos tus datos</a>${root.rumboLegal?.() || ''}`);
   o.classList.add('login');
   const $o = s => o.querySelector(s), msg = t => $o('.msg').textContent = t;
@@ -316,18 +316,28 @@ function loginScreen() {
   $o('form').onsubmit = async e => {
     e.preventDefault(); const c = creds(); if (!c) return; msg('Entrando…');
     const { error } = await sb.auth.signInWithPassword(c);
-    if (error) msg(errText(error));
+    if (error) { msg(errText(error)); if (/not confirmed/i.test(error.message || '')) { again(); $o('#ctaAgain').hidden = false; } }
+  };
+  const again = () => {
+    const b = $o('#ctaAgain'), mail = $o('#ctaMail').value.trim(); b.hidden = true;
+    setTimeout(() => { b.hidden = false; }, 60000);   // Supabase acepta un reenvío por minuto
+    b.onclick = async () => {
+      b.hidden = true; const { error } = await sb.auth.resend({ type: 'signup', email: mail, options: { emailRedirectTo: HOME } });
+      msg(error ? errText(error) : 'Te lo enviamos de nuevo. Mirá también en Correo no deseado.'); again();
+    };
   };
   $o('#ctaNew').onclick = async () => {
     const c = creds(); if (!c) return; msg('Creando cuenta…');
     const { data, error } = await sb.auth.signUp({ ...c, options: { emailRedirectTo: HOME } });
     if (error) msg(errText(error));
-    else if (!data.session) msg('Te enviamos un correo para confirmar la cuenta.');
+    // Supabase no avisa que el email ya existe: devuelve la cuenta sin identidades y no manda correo.
+    else if (data.user && data.user.identities && !data.user.identities.length) msg('Ese email ya tiene cuenta. Tocá «Entrar» o «Olvidé mi contraseña».');
+    else if (!data.session) { msg(`Te enviamos un correo a ${c.email}. Abrilo y tocá el enlace para confirmar tu cuenta. Si no está, mirá en Correo no deseado.`); again(); }
   };
   $o('#ctaForgot').onclick = async () => {
     const m = $o('#ctaMail'); if (!m.value || !m.checkValidity()) return msg('Escribí tu email arriba.');
     const { error } = await sb.auth.resetPasswordForEmail(m.value.trim(), { redirectTo: HOME });
-    msg(error ? errText(error) : 'Si ese email tiene cuenta, te llegará un enlace.');
+    msg(error ? errText(error) : 'Si ese email tiene cuenta, te llegará un enlace. Mirá también en Correo no deseado.');
   };
   $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); root.rumboPortada?.cerrar(); };
   const volver = $o('#ctaBack'); if (volver) volver.onclick = () => o.remove();
