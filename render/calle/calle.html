@@ -1,0 +1,25 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+#w{position:absolute;inset:0;overflow:hidden;background:#58b4ff}#bg{position:absolute;inset:0;width:1080px;height:1920px}
+.pal{position:absolute;left:0;width:1080px;text-align:center;font-weight:800;letter-spacing:-.045em;line-height:1;color:#fff;z-index:40;text-shadow:0 6px 0 #1a14202e,0 14px 44px #0a2a5a80}
+.et{position:absolute;padding:20px 44px 24px;border-radius:99px;font:800 82px/1 P;letter-spacing:-.04em;color:#1a1420;background:#fff;white-space:nowrap;box-shadow:0 20px 44px #0a2a5a55;z-index:40}
+.cr{position:absolute;display:flex;align-items:center;gap:22px;padding:16px 40px 16px 20px;border-radius:99px;background:#1a1420;color:#fff;font:800 76px/1 P;letter-spacing:-.03em;font-variant-numeric:tabular-nums;z-index:41;box-shadow:0 20px 44px #0a1a3a66}
+</style><div id="w"><img id="bg"></div><script src="base.js"></script><script>
+window.listo=(async()=>{T=await(await fetch('t.json')).json();const DUR=13.9;window.DUR=DUR;const bg=D.getElementById('bg'),TT=5.55,TS=8.42,TF=10.55;
+F.push(t=>{const g=a=>t>a?Math.exp(-(t-a)*9):0,s=1.012+.035*(g(T[2][0])+g(T[3][0])+g(T[4][0]))+.05*g(TS)+.05*g(TF);bg.style.transform=`scale(${s})`});
+const pal=(txt,a,b,y,s,x={})=>{const e=el(W,'pal',txt,`top:${y}px;font-size:${s}px;`+(x.st||''));an(e,t=>t<a||t>b?null:{s:lp(.6,1,back((t-a)/.22,2.4))*(1+.2*out((t-b+.12)/.12)),r:(x.r||0)*(1-out((t-a)/.3)),y:(1-out((t-a)/.22))*50,o:cl((t-a)/.08)*cl((b-t)/.1)});return e};
+const et=(txt,a,b,x,y,r,c)=>{const e=el(W,'et',txt,`left:0;top:0;`+(c||''));an(e,t=>{if(t<a||t>b)return null;const k=back((t-a)/.26,2.6);return{x:x-e.offsetWidth/2,y:y+Math.sin(t*4+x)*6,s:k*cl((b-t)/.1),r:r+(1-k)*-14}})};
+/* arranca ya con texto: es el primer cuadro */
+{const e=el(W,'pal','Vas por<br>la calle','top:230px;font-size:172px');an(e,t=>t>T[1][0]-.03?null:{s:1+.05*out(t/.5)-.0,o:cl((T[1][0]-.03-t)/.08)})}
+pal('y surge…',T[1][0]-.02,T[2][0]-.1,290,186,{r:-6});
+et('Un gasto',T[2][0]-.02,4.72,330,430,-5,'background:#ff5a3c;color:#fff');et('Una idea',T[3][0]-.02,4.72,775,235,4,'background:#ffd23c');et('Algo para no olvidar',T[4][0]-.02,4.72,540,1690,-2,'background:#8cc6ff');
+pal('Tocás acá arriba',T[5][0]-.05,TT+.32,150,112);pal('Lo cargás',T[6][0]-.05,TS-.12,120,132);et('¡Y listo!',T[7][0]-.02,T[8][0]-.08,540,120,-5,'background:#17a34a;color:#fff;font-size:150px;padding:26px 70px 34px');
+pal('Ni 10 segundos',T[8][0]-.02,TF-.25,165,136);
+/* cronómetro: corre desde el toque y se clava al guardar */
+const cr=el(W,'cr','<svg width="92" height="92" viewBox="0 0 92 92"><circle cx="46" cy="46" r="36" fill="none" stroke="#ffffff30" stroke-width="12"/><circle id="ar" cx="46" cy="46" r="36" fill="none" stroke="#ff6a3d" stroke-width="12" stroke-linecap="round" stroke-dasharray="226.2" transform="rotate(-90 46 46)"/></svg><span id="sg"></span>','left:0;top:0');
+an(cr,t=>{if(t<TT+.3||t>TF-.2)return null;const s=7*cl((t-TT)/(TS-TT)),f=t>=TS,ar=D.getElementById('ar');D.getElementById('sg').textContent='0:0'+Math.floor(s+.001);ar.style.strokeDashoffset=226.2*(1-s/10);ar.style.stroke=f?'#2fd073':'#ff6a3d';const k=back((t-TT-.3)/.25,2),p=f?1+.35*Math.exp(-(t-TS)*8):1;return{x:540-cr.offsetWidth/2,y:lp(430,1690,io((t-TS-.25)/.4)),s:k*p*cl((TF-.2-t)/.1),r:f?Math.sin((t-TS)*30)*6*Math.exp(-(t-TS)*7):0}});
+const ct=el(W,'cta','Gratis en rumbopa.com','top:1190px;z-index:40');an(ct,t=>t<T[10][0]-.05?null:{s:back((t-T[10][0]+.05)/.32,2.2)*(1+.014*Math.sin((t-T[10][0])*6)),o:1});
+pal('Anotá en segundos.<br>Seguí caminando.',12.0,99,1450,78);
+[0,.56,1.12,1.68,2.24,2.8,3.36,3.92,4.48].forEach((a,i)=>ev(a+.05,'paso',i%2));ev(.35,'auto');ev(3.1,'auto',.7);[2,3,4].forEach(i=>{ev(T[i][0]-.1,'aire');ev(T[i][0]+.02,'plop',.9+i*.12)});ev(T[2][0]+.1,'caja');ev(T[3][0]+.05,'campana');ev(T[4][0]+.12,'papel');
+ev(4.8,'barrido');ev(TT,'toque');ev(TT+.12,'aire');[6.42,6.56,6.7,6.84,7.3,7.43,7.56,7.69].forEach((a,i)=>ev(a,'tecla',i));ev(TS,'toque');ev(TS+.08,'logro');ev(TS+.12,'golpe',.7);ev(TF-.15,'barrido');ev(TF+.05,'golpe',1.2);ev(TF+.15,'campana');ev(T[10][0],'plop',1.3);
+window.EVs=EV;await D.fonts.ready;await Promise.all([...D.fonts].map(f=>f.load()));window.cuadro=async f=>{bg.src=`r2/f${String(Math.min(f,333)).padStart(4,'0')}.jpg`;await bg.decode();draw(f/24)}})();
+</script>
