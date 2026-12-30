@@ -978,13 +978,13 @@ window.addEventListener('keydown',e=>{
 });
 
 /* Versión gratis: estos módulos quedan libres; el resto es de Rumbo completo (ver planes.js). */
-const LIBRE=['today','projects','habits','rpg','settings','tutorial'];
+const LIBRE=['today','projects','habits','rpg','settings','tutorial','finance'];   /* de Finanzas es libre solo la vista Simple */
 function esPro(){const p=window.rumboPlan;return !p||!p.paywall||!!p.pro}
 const bloqueado=r=>!esPro()&&!LIBRE.includes(r);
 function go(r){UI.route=r;render();}
 
 function renderNav(){
-  const m=S.settings.modo==='simple'?{habits:true,rpg:true}:S.settings.modules;   /* modo sencillo: menú corto (simple.js) */
+  const m=S.settings.modo==='simple'?{habits:true,finance:true,rpg:true}:S.settings.modules;   /* modo sencillo: menú corto (simple.js) */
   const openCnt=S.tasks.filter(t=>t.status!=='done').length;
   const groups=['Diario','Estrategia y Saber','Proyectos y Negocio','Sistema'];
   const all=[
@@ -2754,14 +2754,15 @@ ACT['plan.new']=()=>planOpen();ACT['plan.edit']=id=>planOpen(id);ACT['plan.post'
 ACT['plan.ok']=id=>{const p=byId(S.plan,id);finOpen(null,{planId:p.id,type:p.type,scope:p.scope,title:p.title,amount:p.amount,date:T(),category:p.category,party:p.party,rec:p.rec||'',status:'pagado'})};
 ACT['plan.del']=id=>{const p=byId(S.plan,id);ask('¿Eliminar el previsto «'+p.title+'»?',()=>{S.plan=S.plan.filter(x=>x.id!==id);save();closeModal();render();if(planDue().length&&UI.route==='finance')setTimeout(planPopup,100)})};
 /* ---- Avisos fuera del módulo ---- */
-const _vtF=vToday;vToday=function(){fin();const h=_vtF(),a=finAlertsHTML();return a?a.replace(/data-act="fin.tab" data-id="deu"/g,'data-act="fin.go" data-id="deu"').replace('data-act="fin.popup"','data-act="fin.go" data-id="pre"')+h:h};
+const _vtF=vToday;vToday=function(){fin();const h=_vtF(),a=esPro()?finAlertsHTML():'';return a?a.replace(/data-act="fin.tab" data-id="deu"/g,'data-act="fin.go" data-id="deu"').replace('data-act="fin.popup"','data-act="fin.go" data-id="pre"')+h:h};
 ACT['fin.go']=v=>{UI.finTab=v;go('finance')};
 ACT['pj.done']=()=>{UI.pDone=!UI.pDone;render()};
 ACT['sp.dias']=v=>{S.settings.doneDias=Number(v);save();render()};
 function vFinanceModo(){
   if(!S.settings.finModo){S.settings.finModo=(S.finance.length||(S.debts||[]).length)?'det':'simple';save()}
-  const simple=S.settings.finModo==='simple';
-  return `<div class="fin-modo">${seg([['simple','Simple'],['det','Detallado']],S.settings.finModo,'fin.modo')}<span class="sub">${simple?'Solo anotás lo que entra y lo que sale.':'Categorías, deudas, previstos y tu emprendimiento.'}</span></div>`+(simple?finSimple():vFinanceNew());
+  const corta=S.settings.modo==='simple',simple=corta||!esPro()||S.settings.finModo==='simple';
+  if(corta)return finSimple();
+  return `<div class="fin-modo">${seg([['simple','Simple'],['det',esPro()?'Detallado':'Detallado 🔒']],simple?'simple':'det','fin.modo')}<span class="sub">${simple?'Solo anotás lo que entra y lo que sale.':'Categorías, deudas, previstos y tu emprendimiento.'}</span></div>`+(simple?finSimple():vFinanceNew());
 }
 function finSimple(){fin();
   const mes=T().slice(0,7),L=S.finance.filter(f=>!(f.ref||'').startsWith('tr:')),delMes=L.filter(f=>f.date.slice(0,7)===mes&&f.status==='pagado');
@@ -2771,7 +2772,7 @@ function finSimple(){fin();
     <div class="g2" style="grid-template-columns:1fr 1fr"><button class="btn" data-act="fin.s" data-id="egreso">− Gasté</button><button class="btn alt" data-act="fin.s" data-id="ingreso">+ Cobré</button></div></div>
   <div class="card grid" style="gap:0"><b style="margin-bottom:6px">Últimos movimientos</b>${ult.map(f=>`<div class="fin-fila"><div><b>${E(f.title)}</b><div class="sub">${dl(f.date)}${f.status==='pagado'?'':' · pendiente'}</div></div><b class="mono ${f.type==='ingreso'?'pos':'neg'}">${f.type==='ingreso'?'+':'−'}${money(f.amount)}</b>${/^(tr|mk|debt|stk):/.test(f.ref||'')?'<span></span>':`<button class="ibtn" data-act="fin.del" data-id="${f.id}" aria-label="Eliminar">✕</button>`}</div>`).join('')||'<div class="sub">Todavía no anotaste nada.</div>'}</div>`;
 }
-ACT['fin.modo']=v=>{S.settings.finModo=v;save();render()};
+ACT['fin.modo']=v=>{if(v==='det'&&!esPro())return window.rumboPaywall&&rumboPaywall();S.settings.finModo=v;save();render()};
 ACT['fin.s']=tipo=>{const monto=Number($('#fsM').value);if(!(monto>0))return toast('Poné un monto');
   const t=$('#fsT').value.trim(),a=tipo==='egreso'&&t&&AUTOC.find(x=>x[0].test(t)&&x[1]==='personal');
   S.finance.unshift({id:uid(),type:tipo,scope:'personal',title:t||(tipo==='egreso'?'Gasto':'Ingreso'),amount:monto,date:T(),status:'pagado',category:a?a[2]:'',sub:'',party:'',nature:a&&a[3]||'necesario',kind:'variable',dest:'',destPct:100,ded:0,method:'',rec:'',projectId:'',clientId:'',notes:'',files:{files:[],links:[]}});
