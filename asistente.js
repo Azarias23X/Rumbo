@@ -4,7 +4,7 @@
 (()=>{
 const {T,addD,DT,dl,cap1}=window.RB;
 const ico=(d,n=22)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
-const I={brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',hoja:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 14M5 19c2-5 5-8 9-9"/>',plata:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',claqueta:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3.500 9L20 4.500M8 8l2-3M13 6.500l2-3"/>',ruta:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 000-7H9a3.500 3.500 0 010-7h7"/>',enviar:'<path d="M12 19V5M6 11l6-6 6 6"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',lista:'<path d="M4 6h16M4 12h16M4 18h10"/>',mas:'<path d="M12 5v14M5 12h14"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',basura:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
+const I={brujula:'<circle cx="12" cy="12" r="9"/><path d="M15.500 8.500l-2 5-5 2 2-5z"/>',reloj:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>',hoja:'<path d="M5 19c0-9 5-14 15-14 0 10-5 15-13 14M5 19c2-5 5-8 9-9"/>',plata:'<rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M16 15h2"/>',claqueta:'<rect x="3" y="9" width="18" height="11" rx="2"/><path d="M3.500 9L20 4.500M8 8l2-3M13 6.500l2-3"/>',ruta:'<circle cx="6" cy="19" r="2"/><circle cx="18" cy="5" r="2"/><path d="M8 19h7a3.500 3.500 0 000-7H9a3.500 3.500 0 010-7h7"/>',enviar:'<path d="M12 19V5M6 11l6-6 6 6"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',lista:'<path d="M4 6h16M4 12h16M4 18h10"/>',mas:'<path d="M12 5v14M5 12h14"/>',persona:'<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>',ok:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',basura:'<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'};
 const ESP=[
   {id:'tiempo',n:'Tiempo',d:'Priorizar, planificar y llegar',i:'reloj',e:['Tengo demasiadas cosas para hoy','Armame la semana que viene','Vengo postergando algo importante']},
   {id:'habitos',n:'Hábitos',d:'Diseñarlos para que duren',i:'hoja',e:['Quiero sumar un hábito y que dure','¿Qué hábito me conviene soltar?','Dejé todo, ¿cómo vuelvo?']},
@@ -15,8 +15,24 @@ const ESP=[
 const GUIA={id:'guia',n:'Rumbo IA',i:'brujula',e:['¿Por dónde empiezo hoy?','¿Qué estoy descuidando?','Ayudame a cerrar el día']};
 const esp=id=>ESP.find(x=>x.id===id)||GUIA;
 const num=v=>Number(v)||0,hora=()=>new Date().toTimeString().slice(0,5),F=/^\d{4}-\d\d-\d\d$/;
+/* ================= Lo que sabe de la persona =================
+   Se aprende charlando o con «Conozcámonos». Se ve, se corrige y se borra desde la app. Los temas son los mismos que en el servidor. */
+const TEMA={oficio:'A qué te dedicás',horarios:'Tus horarios',ritmo:'Cómo rendís',gustos:'Lo que disfrutás',trabas:'Lo que te frena',metas:'Lo que querés lograr',trato:'Cómo te hablo',otro:'Otras cosas'};
+const esTema=k=>Object.prototype.hasOwnProperty.call(TEMA,k);
+const MAXK=40,DELICADO=/diagnos|depresi|ansiedad|psiqui|medicaci|pastilla|embaraz|enferm|contrasena|password|\bclave\b|\d{7,}|@/;
+function recordar(k,t,id){
+  const a=IA();t=cap1(String(t||'').replace(/\s+/g,' ').trim().slice(0,160));if(!esTema(k)||t.length<4)return'';
+  const x=id&&a.mem.find(m=>m.id===id);if(x){x.k=k;x.t=t;x.d=T();return x.id}
+  if(a.mem.some(m=>nz(m.t)===nz(t)))return'';
+  const n={id:id&&id.startsWith('p-')?id:uid(),k,t,d:T()};a.mem.push(n);
+  while(a.mem.length>MAXK)a.mem.splice(Math.max(0,a.mem.findIndex(m=>!m.id.startsWith('p-'))),1);return n.id}
+/* lo delicado no se guarda aunque la IA lo proponga, y lo que se pidió olvidar no vuelve */
+function aprender(L,dicho){
+  const a=IA();if(a.memo===false||CRISIS.test(nz(dicho)))return[];
+  return(Array.isArray(L)?L:[]).slice(0,2).map(x=>{const t=x&&typeof x.texto==='string'?x.texto:'';if(!t||DELICADO.test(nz(t))||(a.olv||[]).includes(nz(t).trim()))return'';return recordar(x.tipo,t,a.mem.some(m=>m.id===x.reemplaza)?x.reemplaza:'')}).filter(Boolean)}
+function olvidar(id){const a=IA(),x=a.mem.find(m=>m.id===id);if(!x)return;a.olv=[...(Array.isArray(a.olv)?a.olv:[]),nz(x.t).trim()].slice(-30);a.mem=a.mem.filter(m=>m.id!==id)}
 const visible=()=>!!(window.rumboChat&&rumboChat.on());
-const IA=()=>{const a=S.ia=S.ia&&typeof S.ia==='object'?S.ia:{};a.chats=(Array.isArray(a.chats)?a.chats:[]).filter(c=>c&&c.id&&Array.isArray(c.m));return a};
+const IA=()=>{const a=S.ia=S.ia&&typeof S.ia==='object'?S.ia:{};a.chats=(Array.isArray(a.chats)?a.chats:[]).filter(c=>c&&c.id&&Array.isArray(c.m));a.mem=(Array.isArray(a.mem)?a.mem:[]).filter(x=>x&&x.id&&typeof x.t==='string'&&esTema(x.k));return a};
 const actual=()=>IA().chats.find(c=>c.id===UI.iaC);
 let pensando='',rec=null;   /* id del chat que espera respuesta */
 
@@ -26,7 +42,7 @@ function datos(e){
   const h=T(),d={},hace=n=>addD(h,-n+1),va=(...x)=>e==='guia'||x.includes(e);
   const L=(S.tasks||[]),ab=L.filter(t=>t.status!=='done'&&!t.luego),hoy=ab.filter(t=>t.due&&t.due<=h),hechas=n=>L.filter(t=>t.status==='done'&&t.doneAt>=hace(n)).length+(S.minor||[]).filter(m=>m.done&&m.doneAt>=hace(n)).length;
   const fila=t=>({t:String(t.title).slice(0,80),min:num(t.estMin)||undefined,prioridad:t.priority,vence:t.due||undefined,hora:t.timeBlock||undefined});
-  if(va('tiempo','rutina','habitos'))d.tareas={abiertas:ab.length,atrasadas:ab.filter(t=>t.due&&t.due<h).length,hechas_ultimos_7_dias:hechas(7),hechas_ultimos_28_dias:hechas(28),
+  if(va('tiempo','rutina','habitos'))d.tareas={abiertas:ab.length,minutos_estimados_para_hoy:hoy.reduce((a,t)=>a+num(t.estMin),0)||undefined,atrasadas:ab.filter(t=>t.due&&t.due<h).length,hechas_ultimos_7_dias:hechas(7),hechas_ultimos_28_dias:hechas(28),
     para_hoy_o_antes:hoy.sort((a,b)=>(b.top3?1:0)-(a.top3?1:0)).slice(0,14).map(fila),proximos_7_dias:va('tiempo','rutina')?ab.filter(t=>t.due>h&&t.due<=addD(h,7)).slice(0,14).map(fila):undefined};
   if(va('tiempo','habitos','rutina'))d.habitos=(S.habits||[]).slice(0,15).map(x=>({n:String(x.name).slice(0,60),tipo:x.type==='evitar'?'evitar':undefined,meta_por_semana:x.freq==='diario'?7:x.freq==='dias'?(x.days||[]).length:num(x.targetPerWeek)||undefined,hechos_ultimos_7_dias:(x.checks||[]).filter(c=>c>=hace(7)).length,hechos_ultimos_28_dias:(x.checks||[]).filter(c=>c>=hace(28)).length,hora:x.time||undefined,pausado:x.paused||undefined}));
   const c=S.coach&&S.coach.log&&S.coach.log[h];if(c&&va('tiempo','habitos','rutina'))d.como_esta_hoy={energia_0_a_100:c.score,horas_de_sueno:c.sleepH,animo_1_a_5:c.mood};
@@ -35,9 +51,27 @@ function datos(e){
     const pl=(S.plan||[]).filter(p=>p.status==='previsto'&&p.date>=h&&p.date<=addD(h,30)),s=t=>Math.round(pl.filter(p=>p.type===t).reduce((a,p)=>a+num(p.amount),0));
     d.plata={este_mes_hasta_hoy:{personal:sum(mes,'personal'),emprendimiento:sum(mes,'biz')},mes_anterior:{personal:sum(ant,'personal'),emprendimiento:sum(ant,'biz')},previsto_30_dias:pl.length?{a_cobrar:s('ingreso'),a_pagar:s('egreso')}:undefined,deudas_cargadas:(S.debts||[]).length||undefined};
   }
+  if(!va('dinero')||e==='guia'){d.ritmo=ritmo();d.propuestas_que_sumo=seguidas()}
   if(va('contenido'))d.contenido=(S.marketing||[]).filter(m=>!m.deleted).slice(0,12).map(m=>({t:String(m.title).slice(0,80),canal:m.channel,etapa:m.stage,resultados:m.pub&&m.pub.m&&Object.values(m.pub.m).some(num)?Object.fromEntries(Object.entries(m.pub.m).filter(([k,v])=>num(v)&&k!=='revenue').slice(0,6)):undefined}));
   const p=prog();if(p&&va('rutina'))d.proyecto_de_rutina=numeros(p);
   return d;
+}
+
+/* cómo viene la persona, comparada con ella misma */
+function ritmo(){
+  const h=T(),r={},prom=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10:undefined,log=(S.coach&&S.coach.log)||{};
+  const L=Object.keys(log).filter(f=>F.test(f)&&f<=h&&f>addD(h,-14)).sort().map(f=>log[f]).filter(Boolean),v=k=>L.map(x=>num(x[k])).filter(Boolean),su=v('sleepH');
+  if(L.length>=3)Object.assign(r,{dias_registrados_de_14:L.length,sueno_promedio:prom(su),noches_de_menos_de_6_horas:su.filter(x=>x<6).length,sueno_ultimas_noches:su.slice(-4),energia_promedio:prom(v('score')),animo_promedio_1_a_5:prom(v('mood'))});
+  const c={};[...(S.tasks||[]).filter(t=>t.status==='done'),...(S.minor||[]).filter(m=>m.done)].forEach(t=>{if(t.doneAt&&t.doneAt<=h&&t.doneAt>addD(h,-28))c[t.doneAt]=(c[t.doneAt]||0)+1});
+  if(c[h])r.cerradas_hoy=c[h];
+  const dd=Object.keys(c).filter(f=>f<h);
+  if(dd.length>=4){r.tareas_que_suele_cerrar_por_dia=prom(dd.map(f=>c[f]));const w=[0,0,0,0,0,0,0];dd.forEach(f=>w[DT(f).getDay()]+=c[f]);if(dd.length>=10)r.dia_que_mas_cierra=['domingo','lunes','martes','miércoles','jueves','viernes','sábado'][w.indexOf(Math.max(...w))]}
+  return Object.keys(r).length?r:undefined;
+}
+/* tareas que aceptó en charlas anteriores: para retomarlas, no para tomar lista */
+function seguidas(){
+  const L=IA().chats.filter(c=>c.d>=addD(T(),-14)).flatMap(c=>c.m.flatMap(m=>(m.a||[]).filter(o=>o&&o.tipo==='tarea'&&Array.isArray(o.ok)))).map(o=>o.ok[0]&&byId(S.tasks,o.ok[0][1])).filter(Boolean).slice(0,8);
+  return L.length?L.map(t=>({t:String(t.title).slice(0,80),hecha:t.status==='done',vence:t.due||undefined})):undefined;
 }
 
 /* ================= Tu rutina como proyecto ================= */
@@ -99,14 +133,14 @@ async function enviar(txt,alLlegar){
 }
 async function responder(cid,ult,alLlegar){
   const c0=IA().chats.find(c=>c.id===cid);let r=null,err='';
-  try{r=await rumboChat.pedir({esp:c0.esp,hoy:T(),hora:hora(),nombre:(S.settings.userName||'').slice(0,40),mensajes:c0.m.filter(m=>!m.err).slice(-14).map(m=>({r:m.r,t:m.t+(m.a&&m.a.length?'\n[Propuse: '+m.a.map(x=>x.titulo+(x.ok?' (agregado)':'')).join('; ')+']':'')})),datos:IA().datos===false?null:datos(c0.esp)})}
+  try{r=await rumboChat.pedir({esp:c0.esp,hoy:T(),hora:hora(),nombre:(S.settings.userName||'').slice(0,40),mensajes:c0.m.filter(m=>!m.err).slice(-14).map(m=>({r:m.r,t:m.t+(m.a&&m.a.length?'\n[Propuse: '+m.a.map(x=>x.titulo+(x.ok?' (agregado)':'')).join('; ')+']':'')})),datos:IA().datos===false?null:datos(c0.esp),sabe:IA().mem.map(x=>({id:x.id,tipo:x.k,texto:x.t})),memoria:IA().memo!==false})}
   catch(e){const s=e&&e.context&&e.context.status;err=s===429?'Llegaste al límite de mensajes de hoy. Mañana seguimos.':s===403?'Rumbo IA es parte de Rumbo completo.':s===502||s===504?'La IA está con mucha demanda. Probá de nuevo en un rato.':'No me pude conectar. Revisá tu conexión y probá de nuevo.'}
   pensando='';
   const c=IA().chats.find(x=>x.id===cid);   /* la sincronización pudo reemplazar los datos mientras esperaba */
   if(!c){render();return}
   if(!r&&CRISIS.test(nz(c.m[c.m.length-1].t)))r={respuesta:AYUDA,acciones:[],sugerencias:[]};
   c.m=c.m.filter(m=>!m.err);
-  if(r&&r.respuesta){c.m.push({id:uid(),r:'a',t:String(r.respuesta).slice(0,8000),a:limpias(r.acciones),s:(Array.isArray(r.sugerencias)?r.sugerencias:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,3)});if(alLlegar)alLlegar()}
+  if(r&&r.respuesta){c.m.push({id:uid(),r:'a',t:String(r.respuesta).slice(0,8000),a:limpias(r.acciones),s:(Array.isArray(r.sugerencias)?r.sugerencias:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,3),k:alLlegar?[]:aprender(r.recuerdos,(c.m.filter(m=>m.r==='u').pop()||{}).t)});if(alLlegar)alLlegar()}
   else c.m.push({id:uid(),r:'a',err:1,t:err||'No llegó la respuesta. Probá de nuevo.'});
   c.m=c.m.slice(-MAXM);podar();save();
   if(UI.route==='ia'){render();if(UI.iaC===cid)mostrarUltima()}else if(r)toast('Rumbo IA te respondió');
@@ -118,7 +152,8 @@ const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 /* lo que llega de la IA no se usa tal cual: se revisa campo por campo */
 function limpias(L){
   const h=T(),s=(v,n)=>String(v==null?'':v).trim().slice(0,n),ent=(v,a,b,d)=>{v=Math.round(Number(v));return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
-  const ya=new Set([...(S.tasks||[]).filter(t=>t.status!=='done').map(t=>'tarea:'+nz(t.title)),...(S.habits||[]).map(x=>'habito:'+nz(x.name))]);
+  const cl=t=>nz(t).replace(/[^a-z0-9 ]+/g,' ').split(' ').filter(w=>w&&!/^(el|la|los|las|un|una|de|del|a|al|mi|mis)$/.test(w)).join(' ');   /* «Pagar la luz» = «Pagar luz» */
+  const ya=new Set([...(S.tasks||[]).filter(t=>t.status!=='done').map(t=>'tarea:'+cl(t.title)),...(S.habits||[]).map(x=>'habito:'+cl(x.name))]);
   return(Array.isArray(L)?L:[]).filter(x=>x&&Object.prototype.hasOwnProperty.call(TIPO,x.tipo)&&s(x.titulo,1)).slice(0,6).map(x=>{
     const f=F.test(x.fecha)&&!isNaN(DT(x.fecha))?x.fecha:'',o={id:uid(),tipo:x.tipo,titulo:cap1(s(x.titulo,120)),detalle:s(x.detalle,3000)};
     if(x.tipo==='tarea'){o.fecha=f&&f>=h?f:h;o.hora=/^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora)?x.hora:'';o.avisar=x.avisar===true&&!!o.hora;o.minutos=ent(x.minutos,5,480,30);o.prioridad=['high','med','low'].includes(x.prioridad)?x.prioridad:'med'}
@@ -126,7 +161,7 @@ function limpias(L){
     if(x.tipo==='proyecto'){o.pasos=(Array.isArray(x.pasos)?x.pasos:[]).filter(p=>p&&s(p.titulo,1)).slice(0,10).map(p=>({titulo:cap1(s(p.titulo,120)),dia:ent(p.dia,0,365,0),minutos:ent(p.minutos,5,480,30)}));const max=addD(h,Math.max(7,...o.pasos.map(p=>p.dia)));o.fecha=f>max?f:max}
     if(x.tipo==='contenido')o.canal=s(x.canal,30)||'Instagram';
     if(x.tipo==='pago'||x.tipo==='cobro'){o.monto=Math.round(num(x.monto)*100)/100;o.fecha=f&&f>=h?f:h;if(!(o.monto>0&&o.monto<1e12))return null}
-    return o}).filter(o=>o&&!ya.has(o.tipo+':'+nz(o.titulo)));
+    return o}).filter(o=>o&&!ya.has(o.tipo+':'+cl(o.titulo)));
 }
 const tarea=(o,x)=>({id:uid(),title:o.titulo,projectId:'',sprintId:'',areaId:'',clientId:'',status:'todo',priority:o.prioridad||'med',points:o.minutos>=60?3:2,energy:o.minutos>=60?'profundo':'rapido',due:o.fecha,startDate:T(),timeBlock:o.hora||'',estMin:o.minutos,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],notes:o.detalle||'',rewarded:false,updatedAt:T(),...x});
 function agregar(o,c){
@@ -166,15 +201,25 @@ const accion=(o,m)=>`<div class="ia-ac ${o.ok?'ok':''}"><div class="ia-act"><spa
   ${o.detalle||(o.pasos||[]).length?`<details><summary>Ver detalle</summary>${o.detalle?`<div class="ia-det">${texto(o.detalle)}</div>`:''}${(o.pasos||[]).length?`<ol>${o.pasos.map(p=>`<li>${esc(p.titulo)} <span class="sub">${p.dia===0?'hoy':esc(dl(addD(T(),p.dia)))} · ${num(p.minutos)} min</span></li>`).join('')}</ol>`:''}</details>`:''}</div>`;
 const globo=(m,ult)=>m.r==='u'?`<div class="ia-m u">${esc(m.t)}</div>`:`<div class="ia-m a ${m.err?'err':''}" ${ult?'data-ult':''}>${texto(m.t)}${m.err?'<button class="btn ghost sm" data-ia="reintentar">Probar de nuevo</button>':''}</div>
   ${(m.a||[]).length?`<div class="ia-acs">${m.a.map(o=>accion(o,m)).join('')}${m.a.filter(o=>!o.ok).length>1?`<button class="btn alt sm" data-ia="todo" data-m="${esc(m.id)}">Agregar todo</button>`:''}</div>`:''}
+  ${(m.k||[]).map(id=>IA().mem.find(x=>x.id===id)).filter(Boolean).map(x=>`<button class="ia-kn" data-ia="sabe">Lo voy a tener en cuenta: ${esc(x.t)}</button>`).join('')}
   ${ult&&(m.s||[]).length&&!pensando?`<div class="ia-sug">${m.s.map(x=>`<button class="chip" data-ia="decir">${esc(x)}</button>`).join('')}</div>`:''}`;
+/* una frase al abrir, según cómo viene el día. Se arma acá, sin gastar un mensaje */
+function saludo(){
+  if(IA().datos===false||!IA().ok)return null;const h=T(),c=S.coach&&S.coach.log&&S.coach.log[h],n=(S.tasks||[]).filter(t=>t.status!=='done'&&!t.luego&&t.due&&t.due<=h).length,r=ritmo()||{},s=c&&num(c.sleepH);
+  if(s&&s<6)return[`Dormiste ${String(s).replace('.',',')} horas. Hoy podemos hacerlo más liviano.`,'Armemos un día más liviano'];
+  if(n>=Math.max(6,Math.round((r.tareas_que_suele_cerrar_por_dia||4)*1.5)))return[`Hay ${n} cosas esperando hoy. No tienen que ser todas.`,'Ayudame a elegir qué hacer hoy'];
+  if(r.cerradas_hoy>=3)return[`Ya cerraste ${r.cerradas_hoy} cosas hoy. Buen ritmo.`,'¿Sigo o corto por hoy?'];
+  return null}
 window.vIA=function(){
   if(!visible())return `<div class="card grid"><b>Rumbo IA</b><div class="sub">${navigator.onLine?'Todavía no está disponible en tu cuenta.':'Necesitás conexión para usarla.'}</div></div>`;
   const c=actual(),e=esp(c&&c.esp),n=(S.settings.userName||'').trim().split(' ')[0],hay=IA().chats.some(x=>x.m.length);
-  const vacio=!c||!c.m.length;
+  const vacio=!c||!c.m.length,sal=vacio&&(!c||c.esp==='guia')?saludo():null,ej=sal?[sal[1],...GUIA.e.slice(1)]:(c?e.e:GUIA.e),sab=IA().mem.length;
   return `<div class="ia"><div class="ia-top"><button class="ia-quien" data-ia="inicio" ${vacio&&!c?'disabled':''}><span class="ia-ic">${ico(I[e.i],20)}</span><b>${c?e.n:'Rumbo IA'}</b></button><span class="row" style="gap:6px">${hay?`<button class="ibtn" data-ia="historial" aria-label="Conversaciones">${ico(I.lista,18)}</button>`:''}${vacio?'':`<button class="ibtn" data-ia="nueva" aria-label="Nueva conversación">${ico(I.mas,18)}</button>`}</span></div>
-  <div class="ia-msgs" id="iaM" ${vacio?'':'role="log" aria-live="polite"'}>${vacio?`<div class="ia-hola"><h2>${c&&c.esp!=='guia'?esc(e.n):(n?esc(n)+', ¿':'¿')+(n?'en':'En')+' qué te ayudo?'}</h2>${c&&c.esp!=='guia'?`<p class="sub">${esc(e.d)}</p>`:''}
-    <div class="ia-ej">${(c?e.e:GUIA.e).map(x=>`<button data-ia="decir">${esc(x)}</button>`).join('')}</div>
+  <div class="ia-msgs" id="iaM" ${vacio?'':'role="log" aria-live="polite"'}>${vacio?`<div class="ia-hola"><h2>${c&&c.esp!=='guia'?esc(e.n):(n?esc(n)+', ¿':'¿')+(n?'en':'En')+' qué te ayudo?'}</h2>${c&&c.esp!=='guia'?`<p class="sub">${esc(e.d)}</p>`:sal?`<p class="sub">${esc(sal[0])}</p>`:''}
+    <div class="ia-ej">${ej.map(x=>`<button data-ia="decir">${esc(x)}</button>`).join('')}</div>
+    ${!sab&&(!c||c.esp==='guia')?`<button class="ia-prog" data-ia="conocer"><span class="ia-ic">${ico(I.persona,22)}</span><span><b>Conozcámonos</b><span class="sub">Un minuto, para acompañarte a tu manera.</span></span></button>`:''}
     ${!c||c.esp==='guia'?`<div class="ia-esp">${ESP.filter(x=>x.id!=='rutina').map(x=>`<button data-ia="esp" data-e="${x.id}"><span class="ia-ic">${ico(I[x.i],20)}</span><b>${x.n}</b><span class="sub">${x.d}</span></button>`).join('')}</div>${tarjetaProg()}`:c.esp==='rutina'?tarjetaProg():''}
+    ${sab?`<button class="ia-priv" data-ia="sabe">Lo que sé de vos · ${sab}</button>`:''}
     <button class="ia-priv" data-ia="permiso">${IA().datos===false?'No está viendo tus datos':'Usa tus datos de Rumbo para responderte'} · Cambiar</button></div>`
     :c.m.map((m,i)=>globo(m,i===c.m.length-1)).join('')+(pensando===c.id?'<div class="ia-m a ia-pen" role="status" aria-label="Pensando"><i></i><i></i><i></i></div>':'')}</div>
   <form class="ia-comp" id="iaF"><textarea id="iaT" rows="1" maxlength="3500" enterkeyhint="send" placeholder="Escribí tu mensaje" aria-label="Mensaje">${esc(UI.iaT||'')}</textarea><button type="button" class="ia-mic ${rec?'on':''}" data-ia="mic" aria-label="Dictar">${ico(I.mic,20)}</button><button class="ia-go" aria-label="Enviar" ${pensando||!(UI.iaT||'').trim()?'disabled':''}>${ico(I.enviar,20)}</button></form>
@@ -190,10 +235,36 @@ function permiso(seguir){
   openModal(`<div class="row sp"><h3>Antes de charlar</h3><button class="ibtn" data-x aria-label="Cerrar">✕</button></div>
     <p>Rumbo IA funciona con Google Gemini: lo que le escribís se envía a Google para responderte, y puede usarlo para mejorar sus productos. No escribas claves ni datos muy sensibles.</p>
     <label class="fl ck"><input type="checkbox" id="iaD" ${a.datos===false?'':'checked'}> <span>Que tenga en cuenta mis datos de Rumbo</span></label>
-    <p class="sub">Ve tus tareas, hábitos, energía del día, títulos de tu contenido y totales de plata por categoría. Nunca tus clientes, notas, documentos ni el detalle de cada gasto. <a href="legal/privacidad.html" target="_blank">Privacidad</a></p>
+    <label class="fl ck"><input type="checkbox" id="iaK" ${a.memo===false?'':'checked'}> <span>Que recuerde lo que le cuento de mí, para conocerme</span></label>
+    <p class="sub">Lo que recuerda lo ves y lo borrás cuando quieras, y viaja a Google con cada mensaje. Nunca guarda salud ni claves.</p>
+    <p class="sub">De Rumbo ve tus tareas, hábitos, sueño, energía y ánimo, títulos de tu contenido y totales de plata por categoría. Nunca tus clientes, notas, documentos ni el detalle de cada gasto. <a href="legal/privacidad.html" target="_blank">Privacidad</a></p>
     <button class="btn alt" id="iaOk">${a.ok?'Guardar':'Entendido'}</button>`);
   const m=document.getElementById('modalRoot');m.querySelector('[data-x]').onclick=closeModal;
-  m.querySelector('#iaOk').onclick=()=>{a.datos=m.querySelector('#iaD').checked;a.ok=a.ok||T();save();closeModal();if(typeof seguir==='function')seguir();else render()};
+  m.querySelector('#iaOk').onclick=()=>{a.datos=m.querySelector('#iaD').checked;a.memo=m.querySelector('#iaK').checked;a.ok=a.ok||T();save();closeModal();if(typeof seguir==='function')seguir();else render()};
+}
+/* cuatro toques y listo: nada es obligatorio */
+const CON=[['p-oficio','oficio','¿A qué le dedicás la mayor parte del día?',['Crear o diseñar','Números o administración','Mi emprendimiento','Estudiar','Programar o investigar','Atender o cuidar a otros','Trabajo físico o en la calle'],'Se dedica a: '],['p-ritmo','ritmo','¿Cuándo rendís mejor?',['A la mañana','A la tarde','A la noche','Cambia mucho'],'Rinde mejor: '],['p-trabas','trabas','¿Qué te frena más seguido?',['Quiero hacer todo a la vez','Me cuesta empezar','Me distraigo','Dudo de lo que hago','Dejo por la mitad','Llego con cansancio'],'Lo que más le frena, en sus palabras: '],['p-trato','trato','¿Cómo te gusta que te hable?',['Con calma y empuje','Directo y al punto','Con datos y orden','Con preguntas que me hagan pensar'],'Prefiere que le hablen: ']];
+function conocer(){
+  const r={},a=IA(),de=id=>(a.mem.find(m=>m.id===id)||{}).t||'';
+  openModal(`<div class="row sp"><h3>Conozcámonos</h3><button class="ibtn" data-x aria-label="Cerrar">✕</button></div><p class="sub">Respondé lo que quieras. El resto lo voy conociendo charlando.</p>
+    ${CON.map(([id,,q,o])=>`<div class="grid" style="gap:8px"><b id="cq-${id}">${q}</b><div class="ia-ops" role="group" aria-labelledby="cq-${id}">${o.map(x=>`<button type="button" class="chip" data-q="${id}" aria-pressed="${de(id).endsWith(x)}">${x}</button>`).join('')}</div></div>${id==='p-oficio'?'<label class="grid" style="gap:6px"><span class="sub">Contame más, si querés</span><input id="iaDe" maxlength="110" autocomplete="off" placeholder="Ej: diseño marcas, trabajo por mi cuenta"></label>':''}`).join('')}
+    <label class="grid" style="gap:6px"><b>¿Qué disfrutás hacer?</b><input id="iaGu" maxlength="110" autocomplete="off" placeholder="Ej: dibujar, caminar, cocinar"></label>
+    <button class="btn alt" id="iaCo">Listo</button>`,true);
+  const m=document.getElementById('modalRoot');m.querySelector('[data-x]').onclick=closeModal;m.querySelector('#iaGu').value=de('p-gustos').replace(/^Disfruta: /,'');
+  m.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const ya=b.getAttribute('aria-pressed')==='true';m.querySelectorAll(`[data-q=${b.dataset.q}]`).forEach(x=>x.setAttribute('aria-pressed',!ya&&x===b));r[b.dataset.q]=ya?'':b.textContent});
+  m.querySelector('#iaCo').onclick=()=>{const mas=m.querySelector('#iaDe').value.trim(),gu=m.querySelector('#iaGu').value.trim();a.memo=true;
+    CON.forEach(([id,k,,,pre])=>{let v=r[id];if(id==='p-oficio'&&mas)v=(v?v+'. ':'')+mas;if(v)recordar(k,pre+v,id);else if(v===''){a.mem=a.mem.filter(x=>x.id!==id)}});
+    if(gu)recordar('gustos','Disfruta: '+gu,'p-gustos');else a.mem=a.mem.filter(x=>x.id!=='p-gustos');save();closeModal();render();if(a.mem.length)toast('Gracias. Lo voy a tener en cuenta.')};
+}
+function loQueSe(){
+  const a=IA(),G=Object.keys(TEMA).map(k=>[k,a.mem.filter(x=>x.k===k)]).filter(g=>g[1].length);
+  openModal(`<div class="row sp"><h3>Lo que sé de vos</h3><button class="ibtn" data-x aria-label="Cerrar">✕</button></div><p class="sub">Lo uso para acompañarte mejor. Si algo no va, borralo.</p>
+    <div class="grid" style="gap:14px">${G.map(([k,L])=>`<div class="grid" style="gap:6px"><b>${TEMA[k]}</b>${L.map(x=>`<div class="card-in row sp" style="flex-wrap:nowrap"><span style="min-width:0;overflow-wrap:anywhere">${esc(x.id.startsWith('p-')?cap1(x.t.replace(/^[^:]{4,45}: /,'')):x.t)}</span><button class="ibtn" style="width:44px;height:44px;flex:none" data-olv="${esc(x.id)}" aria-label="Olvidar: ${esc(x.t)}">${ico(I.basura,17)}</button></div>`).join('')}</div>`).join('')||'<div class="sub">Todavía nada. Lo voy conociendo charlando.</div>'}</div>
+    <form id="iaSf" class="row" style="gap:8px;flex-wrap:nowrap"><input id="iaSn" maxlength="150" autocomplete="off" aria-label="Algo que deba saber" placeholder="Algo que deba saber de vos"><button class="btn sm" style="min-height:44px">Sumar</button></form>
+    <button class="btn ghost" id="iaSc">Responder las preguntas</button>`);
+  const m=document.getElementById('modalRoot');m.querySelector('[data-x]').onclick=closeModal;m.querySelector('#iaSc').onclick=()=>{closeModal();conocer()};
+  m.querySelectorAll('[data-olv]').forEach(b=>b.onclick=()=>{olvidar(b.dataset.olv);save();render();loQueSe()});
+  m.querySelector('#iaSf').onsubmit=e=>{e.preventDefault();if(recordar('otro',m.querySelector('#iaSn').value)){save();render();loQueSe()}};
 }
 function historial(){
   const L=IA().chats.filter(c=>c.m.length);
@@ -220,6 +291,8 @@ document.addEventListener('click',e=>{
   if(k==='inicio'){UI.iaC='';return render()}
   if(k==='historial')return historial();
   if(k==='permiso')return permiso();
+  if(k==='conocer')return IA().ok?conocer():permiso(()=>{render();conocer()});
+  if(k==='sabe')return loQueSe();
   if(k==='mic')return dictar();
   if(k==='empezar')return empezar();
   if(k==='revisar')return revisar();
@@ -257,7 +330,7 @@ const _bs=window.buildSchedule;if(_bs)window.buildSchedule=function(){const L=_b
   if(p&&visible()&&S.settings.notif&&S.settings.notif.on&&revis(p).length<4){const f=fechaRev(p),d=DT(f);d.setHours(19,0,0,0);if(d.getTime()>Date.now()-6e5)L.push({id:'ia:rev:'+f,at:d.getTime(),title:'Revisión de tu rutina',body:'Diez minutos para ver qué funcionó esta semana.',url:'./?ia=1'})}return L};
 const _hp=window.handleParams;if(_hp)window.handleParams=function(s,m){const q=new URLSearchParams(s||location.search);if(q.get('ia')){if(!m)history.replaceState(null,'',location.pathname);UI.iaC='';go('ia');return true}return _hp(s,m)};
 addEventListener('load',()=>{if(/[?&]ia=/.test(location.search))setTimeout(()=>window.handleParams(),1300)});
-window.rumboIA={visible,prog,datos,limpias,texto};
+window.rumboIA={visible,prog,datos,limpias,texto,recordar};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 body.en-ia #view{padding:0;overflow:hidden}body.en-ia #view>.container{height:100%;max-width:780px;display:block}body.en-ia .capfab,body.en-ia #quickBtn{display:none!important}
@@ -269,7 +342,7 @@ body.en-ia #view{padding:0;overflow:hidden}body.en-ia #view>.container{height:10
 .ia-esp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.ia-esp button{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:10px;align-items:center;text-align:left;padding:12px;border-radius:18px;border:1px solid var(--line);background:var(--card)}.ia-esp .ia-ic{grid-row:1/3}.ia-esp b{font-size:15px}.ia-esp .sub{line-height:1.3}
 .ia-prog{display:flex;gap:12px;align-items:center;text-align:left;width:100%;padding:14px;border-radius:18px;border:1.500px solid var(--acc);background:var(--card)}.ia-prog>span:last-child{display:grid;gap:2px}.ia-prog.act{display:grid;gap:10px}.ia-hoy{margin-bottom:14px}
 .ia-sem{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.ia-sem i{height:6px;border-radius:9px;background:var(--line)}.ia-sem .on{background:var(--ok)}.ia-sem .now{background:linear-gradient(90deg,var(--acc),var(--acc2))}
-.ia-priv{color:var(--mut);font-size:13px;min-height:44px;justify-self:center}
+.ia-kn{justify-self:start;align-self:flex-start;text-align:left;color:var(--mut);font-size:13px;min-height:44px;padding:4px 0;overflow-wrap:anywhere}.ia-priv{color:var(--mut);font-size:13px;min-height:44px;justify-self:center}
 .ia-m{max-width:88%;font-size:15.500px;line-height:1.5;overflow-wrap:anywhere}.ia-m.u{align-self:flex-end;background:var(--ink);color:var(--bg);padding:10px 15px;border-radius:20px 20px 6px 20px;white-space:pre-wrap}.ia-m.a{max-width:100%;display:grid;gap:9px}.ia-m ul,.ia-m ol,.ia-det ul,.ia-det ol{padding-left:21px;display:grid;gap:5px;margin:0}.ia-m.err{color:var(--mut);justify-items:start}
 .ia-acs{display:grid;gap:8px;justify-items:stretch}.ia-ac{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 12px;align-items:center}.ia-ac.ok{border-color:var(--ok)}.ia-act{display:grid;gap:1px;min-width:0;overflow-wrap:anywhere}.ia-ac .btn{min-height:44px;padding:8px 15px}.ia-ac details{grid-column:1/-1;font-size:14px}.ia-ac summary{color:var(--mut);font-size:13px;cursor:pointer;min-height:32px;display:flex;align-items:center}.ia-ac ol{padding-left:20px;display:grid;gap:5px;margin:6px 0 2px}.ia-det{display:grid;gap:6px;overflow-wrap:anywhere}
 .ia-acs>.btn{min-height:46px;font-size:14px}.ia-sug,.ia-ops{display:flex;flex-wrap:wrap;gap:8px}.ia-sug .chip,.ia-ops .chip{min-height:44px;padding:8px 15px;font-size:14px;white-space:normal;text-align:left}.ia-ops .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
