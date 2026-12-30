@@ -39,5 +39,55 @@
    "type": "image/png",
    "purpose": "maskable"
   }
+ ],
+ "shortcuts": [
+  {
+   "name": "Anotar gasto",
+   "short_name": "Anotar gasto",
+   "url": "./?anotar=gasto",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Anotar venta",
+   "short_name": "Anotar venta",
+   "url": "./?anotar=venta",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Anotar idea",
+   "short_name": "Anotar idea",
+   "url": "./?anotar=idea",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  },
+  {
+   "name": "Captura por voz",
+   "short_name": "Captura por voz",
+   "url": "./?captura=1",
+   "icons": [
+    {
+     "src": "icons/icon-192.png",
+     "sizes": "192x192",
+     "type": "image/png"
+    }
+   ]
+  }
  ]
 }

@@ -159,7 +159,7 @@ nav#mobNav button.on{background:var(--ink);color:var(--bg)}
 .sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;z-index:60}
 .sheet{background:var(--card);border:1px solid var(--line);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:24px;padding:20px;display:grid;gap:14px;box-shadow:var(--shadow)}
 .sheet.wide{max-width:860px}
-.toast{position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-weight:700;font-size:13px;z-index:90;box-shadow:var(--shadow)}
+.toast{pointer-events:none;position:fixed;top:calc(14px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 18px;border-radius:99px;font-weight:700;font-size:13px;z-index:90;box-shadow:var(--shadow)}
 .empty{text-align:center;color:var(--mut);padding:26px 12px}
 
 @media (max-width:899px){
@@ -555,6 +555,10 @@ main#view::after{content:'Rumbo v1.2';display:block;text-align:center;font-size:
 .racha{display:inline-flex;align-items:center;gap:3px}.racha svg{width:15px;height:17px;overflow:visible}.racha path{transform-box:fill-box;transform-origin:50% 100%}.racha .f1{fill:#ff5a1f;animation:rch1 .9s ease-in-out infinite alternate}.racha .f2{fill:#ffc61a;animation:rch2 .55s ease-in-out infinite alternate}
 @keyframes rch1{from{transform:scale(1) rotate(-3deg)}to{transform:scale(.93,1.12) rotate(3deg)}}@keyframes rch2{from{transform:scale(.85,.9)}to{transform:scale(1.05,1.18) rotate(-4deg)}}
 @media (prefers-reduced-motion:reduce){.racha path{animation:none}}
+.rap .capw{gap:14px;animation-duration:.18s}.rap{animation-duration:.12s}.rap-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rap-t button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.rap-t button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.rap-m{display:flex;align-items:center;gap:8px;border:2px solid var(--acc);border-radius:16px;padding:4px 14px;min-width:0}.rap-m>span{font-size:26px;font-weight:800;color:var(--mut)}.rap .rap-m input{border:0;background:none;outline:0;box-shadow:none;font-size:28px;font-weight:800;padding:8px 0;flex:1;min-width:0;width:100%}.rap-m b{font-size:14px;color:var(--mut);white-space:nowrap}
+.rap #rapC,.rap #rapT{font-size:17px;padding:14px}.rap-s{display:grid;gap:8px}.rap-s[hidden]{display:none}.rap-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rap-d .chip{min-height:40px;white-space:normal;cursor:pointer;color:var(--mut)}.rap-d .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rap-ok{min-height:52px;font-size:16px;position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px var(--card)}.rap-f .caphelp:empty{display:none}
+.vuelta .capw{gap:14px;padding-top:18px}.vuelta h2{font-size:25px;line-height:1.2;text-wrap:balance}.vuelta p{margin:0;color:var(--mut);font-size:15px;line-height:1.5}.vuelta .btn{min-height:52px;font-size:16px}
 .capfab{position:fixed;right:14px;bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:40;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#ff6a3d,#e8368f);color:#fff;font-size:22px;box-shadow:0 6px 18px #0004;cursor:pointer}
 .mnr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:8px}
 .wrp{position:fixed;inset:0;z-index:95;color:#fff;font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:#12081f;display:grid;overflow:hidden}
@@ -1092,7 +1096,7 @@ function vToday(){
     ${tb.top3?`<div class="card grid">
       <div class="row sp"><b>⭐ Top 3 Prioridades del Día</b><span class="sub">${top3.length}/3</span></div>
       <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
-      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">⚠️ Vencidas / Atención (${overdue.length})</b><div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
+      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">Quedaron de antes (${overdue.length})</b>${overdue.length>1?' <button class="btn ghost xs" data-limpio>Repartir en los próximos días</button>':''}<div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
     </div>`:''}
 
     ${tb.inbox?`<div class="card grid">
@@ -2402,7 +2406,7 @@ window.openCoach=openCoach;window.closeCoach=closeCoach;
 function card(){const l=C().log[td()];return l?`<div class="card row sp" style="margin-bottom:14px"><div><b>${ci('heartbeat')} Check-in de hoy</b><div class="sub">Energía ${l.score}/100 · tu plan está listo</div></div><button class="btn sm" id="cOpen">Ver plan</button></div>`:`<div class="card row sp" style="margin-bottom:14px;border-color:var(--acc)"><div><b>${ci('heartbeat')} Empezá el día con tu check-in</b><div class="sub">1 minuto: ánimo, motivación, salud y sueño. Armo tu plan.</div></div><button class="btn alt sm" id="cOpen">Empezar</button></div>`}
 window.tarjetaCheckin=card;
 const _bv=bindView;bindView=function(){_bv();const o=$('#cOpen');if(o)o.onclick=openCoach};
-addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!document.querySelector('.coach,.namegate,.caminos,#modalRoot>*')&&(UN()||S.settings.nameAsked))openCoach()},1500));
+addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap,#modalRoot>*')&&(UN()||S.settings.nameAsked))openCoach()},1500));
 })();
 
 /* ===== Proyectos: nombre, edición, borrado y datos opcionales ===== */
@@ -2849,7 +2853,7 @@ ACT['fin.s']=tipo=>{const monto=Number($('#fsM').value);if(!(monto>0))return toa
   const t=$('#fsT').value.trim(),a=tipo==='egreso'&&t&&AUTOC.find(x=>x[0].test(t)&&x[1]==='personal');
   S.finance.unshift({id:uid(),type:tipo,scope:'personal',title:t||(tipo==='egreso'?'Gasto':'Ingreso'),amount:monto,date:T(),status:'pagado',category:a?a[2]:'',sub:'',party:'',nature:a&&a[3]||'necesario',kind:'variable',dest:'',destPct:100,ded:0,method:'',rec:'',projectId:'',clientId:'',notes:'',files:{files:[],links:[]}});
   syncTr();save();render();toast(tipo==='egreso'?'Gasto anotado':'Ingreso anotado')};
-addEventListener('load',()=>setTimeout(()=>{fin();if(UI.route!=='finance'&&S.settings.modo!=='simple'&&!document.querySelector('.coach,.namegate,.caminos')){debtRemind();const n=planDue().length;if(n)toast(n+' previsto'+(n>1?'s':'')+' de Finanzas para hoy')}},6500));
+addEventListener('load',()=>setTimeout(()=>{fin();if(UI.route!=='finance'&&S.settings.modo!=='simple'&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap')){debtRemind();const n=planDue().length;if(n)toast(n+' previsto'+(n>1?'s':'')+' de Finanzas para hoy')}},6500));
 bindHooks.push(()=>{if(UI.route==='finance')debtRemind()});
 
 /* ===== OPERACIONES: SOP Y STOCK ===== */
@@ -3206,15 +3210,17 @@ function mnPopup(manual){const L=manual?mnL().filter(m=>!m.done||m.due===T()).so
 ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(3,'Tarea menor')}catch(e){}}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
 ACT['mn.del']=id=>{const m=byId(mnL(),id);ask('¿Eliminar «'+m.title+'»?',()=>{S.minor=S.minor.filter(x=>x.id!==id);save();mnPopup(UI._mnAll)})};ACT['mn.all']=()=>{UI._mnAll=true;mnPopup(true)};ACT['mn.open']=()=>{UI._mnAll=false;mnPopup(false)};
 const _vtM=vToday;vToday=function(){const n=mnPend().length;return `<div class="mnw" id="mnWrap"><div class="mn-under" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Hecha</small></span><span class="no"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Aún no</small></span></div><div class="card row sp mn-card"><div class="mn-normal"><b>Tareas menores</b><div class="sub">${n?n+' pendiente'+(n>1?'s':'')+' · sin proyecto, de pocos minutos':'Nada pendiente. Podés sumar cosas chicas acá.'}</div></div><button class="btn sm" data-act="mn.open">${n?'Resolver':'Agregar'}</button></div></div>`+_vtM()};
-addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('.coach,.namegate,.wrp,.sheet')&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
+addEventListener('load',()=>setTimeout(function w(k){k=k||0;if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
 /* ---- Parámetros de la URL (atajos, compartir, notificaciones) ---- */
 function handleParams(search,fromMsg){const q=new URLSearchParams(search||location.search);let did=false;
- if(q.get('captura')){did=true;openCapture({listen:q.get('captura')!=='0'})}
+ if(q.get('anotar')&&window.anotarRapido){did=true;anotarRapido(q.get('anotar'))}
+ else if(q.get('captura')){did=true;openCapture({listen:q.get('captura')!=='0'})}
  else if(q.get('texto')){did=true;quickAdd(q.get('texto')).then(r=>{if(r)toast('Agregué '+r.items.length+' ítem'+(r.items.length>1?'s':''))})}
  else if(q.get('title')||q.get('text')||q.get('url')){did=true;const t=[q.get('title'),q.get('text'),q.get('url')].filter(Boolean).join('\n');openCapture({text:t,listen:false})}
  else if(q.get('fin')){did=true;UI.finTab=q.get('fin');go('finance')}else if(q.get('plan'))did=(planTomorrow(),true);else if(q.get('checkin')&&window.openCoach)did=(openCoach(),true);else if(q.get('premes')&&window.openPrePlan)did=(openPrePlan(),true);else if(q.get('rec')&&window.recMostrar)did=(recMostrar(q.get('rec')),true);else if(q.get('resumen')&&window.openWrapped)did=(openWrapped(),true);
  if(did&&!fromMsg){try{history.replaceState(null,'',location.pathname)}catch(e){}}return did}
 addEventListener('load',()=>setTimeout(()=>handleParams(),1200));window.handleParams=handleParams;
+window.RB={T,addD,DT,r2,dl,cap1,negs,negId,inRange,finHist,finCopia,finComun,finSave,finBarra,finOpen,fUnit,AUTOC,capAmount,capUndo,ahora};
 
 /* ===== NOTIFICACIONES Y RECORDATORIOS ===== */
 const NDEF={on:false,evening:{on:true,time:'23:00'},morning:{on:false,time:'08:30'},debts:true,plan:true,month:true,habits:true};
@@ -3513,5 +3519,6 @@ window.onload=()=>render();
 <script src="foco.js"></script>
 <script src="gestos.js"></script>
 <script src="ajustes.js"></script>
+<script src="rapido.js"></script>
 </body>
 </html>
