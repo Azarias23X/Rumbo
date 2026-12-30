@@ -16,7 +16,7 @@ Rumbo es una PWA en JS plano (sin compilación), en rumbopa.com. Rumbo IA es su 
 - `SERVIDOR.md`, sección 7: cómo encenderla (`RUMBO_IA` = `admin` | `todos`). La función la despliega la persona dueña pegando el archivo en Supabase.
 
 ## Pruebas (en esta carpeta)
-- `t.js`: app completa con IA simulada. `node t.js` → «TODO BIEN». Tiene la ruta `/home/user/Rumbo` escrita.
+- `t.js`: app completa con IA simulada. `node t.js` → «TODO BIEN».
 - `p1.mjs`: validaciones del servidor, sin Gemini. `node --experimental-strip-types --no-warnings p1.mjs`.
 - `p2.mjs [índices]` y `p3.mjs`: consultas reales; necesitan `GEMINI_API_KEY` en el entorno. El plan gratuito permite unas 5 por minuto: correr de a pocas.
 
