@@ -12,22 +12,22 @@
 
 #f{position:absolute;inset:0;width:1080px;height:1920px}#s{position:absolute;inset:0;background:linear-gradient(rgba(38,10,110,.55),rgba(38,10,110,0) 40%)}
 .l{text-shadow:0 8px 34px #2a0a6e88}.g{text-shadow:none;filter:drop-shadow(0 8px 18px #2a0a6e66);background:linear-gradient(95deg,#ffd34d,#ff9a3d);-webkit-background-clip:text;background-clip:text}
-.bt{position:absolute;left:170px;top:452px;width:740px;height:150px;border-radius:99px;background:#fff;color:#d92d6a;font-size:66px;font-weight:800;letter-spacing:-.03em;display:grid;place-items:center;box-shadow:0 26px 60px #2a0a5088;overflow:hidden}.bt i{position:absolute;top:-20px;width:120px;height:220px;background:linear-gradient(90deg,#ffd0e000,#ff9ac866,#ffd0e000);transform:rotate(18deg)}
+.bt{position:absolute;left:170px;top:218px;width:740px;height:130px;border-radius:99px;background:#fff;color:#d92d6a;font-size:66px;font-weight:800;letter-spacing:-.03em;display:grid;place-items:center;box-shadow:0 26px 60px #2a0a5088;overflow:hidden}.bt i{position:absolute;top:-20px;width:120px;height:220px;background:linear-gradient(90deg,#ffd0e000,#ff9ac866,#ffd0e000);transform:rotate(18deg)}
 </style><img id="f"><div id="s"></div><div id="e"></div><script>
 const cl=(x,a=0,b=1)=>Math.min(b,Math.max(a,x)),expo=x=>cl(x)===1?1:1-2**(-10*cl(x)),inn=x=>cl(x)**3,back=(x,s=1.8)=>{x=cl(x);return 1+(s+1)*(x-1)**3+s*(x-1)**2};
-const FPS=24,DUR=11,B=11/24;
+const FPS=24,DUR=286/24,B=11/24;
 /* línea: las palabras suben desde una máscara a partir de `at` y salen en `fin`; tiempos negativos = final del bucle */
 const tx=(t,size,top,at,fin,p=.09,s='')=>`<div class="l" style="top:${top}px;font-size:${size}px;color:#fff;${s}" data-fin="${fin}">`+t.split(' ').map((w,i)=>{const g=w[0]==='*';return `<span class="m"><span class="w${g?' g':''}" data-at="${(at+i*p).toFixed(3)}">${g?w.slice(1):w}</span></span>`}).join(' ')+'</div>';
 document.getElementById('e').innerHTML=
- tx('Mirá lo que pasa',108,104,-1.12,b(4.7),.07)+tx('cuando cumplís',108,214,-.82,b(4.7),.09)+tx('*una *tarea',138,322,-.6,b(4.7),.1)
+ tx('Mirá lo que pasa',108,104,-9,b(4.7),.07)+tx('cuando cumplís',108,214,-9,b(4.7),.09)+tx('*una *tarea',138,322,-9,b(4.7),.1)
  +tx('Tu personaje',96,112,b(8.6),b(14.6),.12)+tx('*avanza.',170,208,b(9.5),b(14.6))
  +tx('¡Nivel 5!',240,1320,b(15),b(17.2),.14,'text-shadow:0 6px 0 #5a24d6,0 16px 50px #1d0650')
- +tx('Rumbo',200,150,b(17.3),b(21.4),.1,'letter-spacing:-.055em')+tx('Tu vida, como un juego.',62,366,b(17.7),b(21.4),.05)+'<div class="bt"><i></i>Descargala gratis</div>'
- +tx('rumbopa.com',62,622,b(18.5),b(21.4))+tx('Gratis para empezar · versión completa con suscripción',31,704,b(18.7),b(21.4),.01,'font-weight:500;letter-spacing:-.01em');
+ +tx('Rumbo',164,34,b(17.3),99,.1,'letter-spacing:-.055em')+'<div class="bt"><i></i>Descargala gratis</div>'
+ +tx('rumbopa.com',58,360,b(18.5),99)+tx('Gratis para empezar · versión completa con suscripción',30,432,b(18.7),99,.01,'font-weight:500;letter-spacing:-.01em');
 function b(n){return n*B}
 const F=document.getElementById('f');
-window.draw=async t=>{const w=t>DUR/2?t-DUR:t,u='r/f'+String(Math.round(t*FPS)%264).padStart(4,'0')+'.jpg';if(!F.src.endsWith(u)){F.src=u;await F.decode().catch(()=>{})}
+window.draw=async t=>{const w=t,u='r/f'+String(Math.round(t*FPS)%286).padStart(4,'0')+'.jpg';if(!F.src.endsWith(u)){F.src=u;await F.decode().catch(()=>{})}
  for(const l of document.querySelectorAll('.l')){const bucle=+l.querySelector('.w').dataset.at<0,q=bucle?w:t,fin=+l.dataset.fin;for(const e of l.querySelectorAll('.w')){const z=q-e.dataset.at,k=expo(z/.55),x=inn((q-fin+.28)/.28);e.style.transform=`translateY(${(1-k)*112-x*115}%) rotate(${(1-k)*7}deg)`;e.style.opacity=z<0||x>=1?0:1}}
- const o=document.querySelector('.bt'),k=back((t-b(18))/.45)*(1-inn((t-b(21.1))/.28));o.style.transform=`scale(${Math.max(0,k)*(1+.05*Math.exp(-(((t-b(20))/.09)**2)))})`;o.style.opacity=k>.01?1:0;o.firstChild.style.left=-200+cl((t-b(18.9))/.8)*1200+'px'};
+ const o=document.querySelector('.bt'),g=x=>Math.exp(-(((t-b(x))/.09)**2)),k=back((t-b(18))/.45);o.style.transform=`scale(${Math.max(0,k)*(1+.05*(g(20)+g(24.4)))})`;o.style.opacity=k>.01?1:0;o.firstChild.style.left=-200+(t<b(23)?cl((t-b(18.9))/.8):cl((t-b(24.2))/.7))*1200+'px'};
 window.listo=(async()=>{await document.fonts.load('800 50px P');await document.fonts.load('500 50px P');for(const l of document.querySelectorAll('.l')){const r=document.createRange();r.selectNodeContents(l);const w=r.getBoundingClientRect().width;if(w>950)l.style.fontSize=parseFloat(l.style.fontSize)*950/w+'px'}})();
 </script>

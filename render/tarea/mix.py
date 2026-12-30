@@ -1,8 +1,8 @@
-# Música original en bucle (marimba, bajo, campanitas; 6 compases = 11 s), voz y sonidos. Las colas dan la vuelta al principio.  python mix.py salida.wav
+# Música original en bucle (marimba, bajo, campanitas; 26 pulsos, cierre con acorde final), voz y sonidos. Las colas dan la vuelta al principio.  python mix.py salida.wav
 import sys,subprocess,io,os,numpy as np,soundfile as sf
 from scipy.ndimage import uniform_filter1d as uf, maximum_filter1d as mf
 from scipy.signal import butter,sosfiltfilt,sosfilt,fftconvolve,lfilter
-D=os.path.dirname(os.path.abspath(__file__)); R=48000; DUR=11.0; L=int(DUR*R); N=2*L; rng=np.random.default_rng(11); db=lambda d:10**(d/20)
+D=os.path.dirname(os.path.abspath(__file__)); R=48000; DUR=286/24; L=int(DUR*R); N=2*L; rng=np.random.default_rng(11); db=lambda d:10**(d/20)
 def lee(f,ch=2):
     b=subprocess.run(['ffmpeg','-v','error','-i',f,'-ac',str(ch),'-ar',str(R),'-f','wav','-c:a','pcm_f32le','-'],capture_output=True).stdout; return sf.read(io.BytesIO(b),always_2d=True)[0]
 def filt(x,t,f,o=2): return sosfiltfilt(butter(o,f,t,fs=R,output='sos'),x,axis=0)
@@ -53,15 +53,20 @@ for i,m in enumerate((72,76,79,84,88)): mar(16+i*.12,m,.5,(-1)**i*.3); pon(mus,c
 ritmo(16,21,.9); [bajo(b,m) for b,m in ((16,48),(17,55),(18,41),(19,48),(20,43),(21,43))]
 for b,m in ((17.5,79),(18,81),(18.5,84),(19,81),(19.5,79),(20,83),(20.5,86)): mar(b,m,.38,.12); mar(b,m-8,.2,-.3)
 for i,m in enumerate((86,83,79,74,71,67)): mar(21+i/3,m,.34,(-1)**i*.35)
-bajo(22,43,.4); bajo(23,43,.5); mar(23,71,.3,-.2); mar(23.5,74,.34,.2); [pon(mus,shak(),(22+i/2)*B,.12+.03*i,(-1)**i*.3) for i in range(4)]
+bajo(22,43,.5); mar(22,71,.32,-.2); mar(22.5,74,.36,.2); [pon(mus,shak(),(22+i/2)*B,.14,(-1)**i*.3) for i in range(2)]
+# 23: acorde final, que suena entero antes de repetirse
+pon(mus,bombo(),23*B,.75); bajo(23,48,.75,1.3); bajo(23,36,.4,1.3)
+for i,x in enumerate((60,64,67,72,76)): nota((23+i*.06)*B,x,.34,(-1)**i*.3,1.3,.6,3); mar(23+i*.06,x+12,.26,(-1)**i*.3)
+[pon(mus,campana(x,1.3),(23+i*.14)*B,.10,.2) for i,x in enumerate((84,91,96))]
 ir=rng.normal(size=(int(.5*R),2))*np.exp(-np.arange(int(.5*R))/R*11)[:,None]; ir=filt(ir,'bandpass',(250,6500)); ir/=np.sqrt((ir**2).sum(0)); sala=lambda x,g:x+g*np.stack([fftconvolve(x[:,k],ir[:,k])[:N] for k in (0,1)],1)
 mus=vuelta(sala(mus,.18)); mus/=np.sqrt(np.mean(mus**2)); mus*=db(-18)
 # voz
-x0=lee(D+'/voz/a.wav',1)[:,0]; H=np.zeros((N,1)); V=[(.28,2.64,.05),(4.5,5.92,2.50),(7.72,9.32,4.12),(11.3,12.64,7.0),(14.42,16.40,8.98)]
+x0=lee(D+'/voz/a.wav',1)[:,0]; F,fa,fb,fd=('c.wav',*eval(os.environ['CIERRE'])) if 'CIERRE' in os.environ else ('../../plata/voz/b.wav',14.10,15.26,8.55); H=np.zeros((N,1)); V=[(.28,2.64,.05),(4.5,5.92,2.50),(7.72,9.32,4.12),(11.3,12.64,7.0),]
 def limpia(x):
     x=filt(x,'highpass',80); x=x+filt(x,'highpass',4000)*.2+filt(x,'bandpass',(110,240))*.1; e=np.sqrt(uf(x**2,int(.05*R)).clip(1e-9)); x=x/np.sqrt(np.mean(x[e>.2*e.max()]**2)); e=np.sqrt(sosfilt(butter(1,10,'lowpass',fs=R,output='sos'),x**2).clip(1e-6)); return x*np.minimum(1,(1/e.clip(.3))**.4)*db(-14.5)
 for a,b,d in V:
     x=limpia(x0[int(a*R):int(b*R)].copy()); n=int(.02*R); x[:n]*=np.linspace(0,1,n); n=int(.05*R); x[-n:]*=np.linspace(1,0,n); pon(H,x[:,None],d)
+x=limpia(lee(f'{D}/voz/{F}',1)[int(fa*R):int(fb*R),0].copy()); n=int(.03*R); x[:n]*=np.linspace(0,1,n); x[-n:]*=np.linspace(1,0,n); pon(H,x[:,None],fd)
 h=vuelta(np.repeat(H,2,1)); hab=vuelta(sala(np.repeat(H,2,1),.045)); k=int(.2*R); tri=np.tile(np.abs(h[:,0]),3); env=uf(mf((uf(tri,int(.05*R))>.012).astype(float),k),k)[L:2*L][:,None]; mt=np.tile(mus,(3,1)); mus=mus*(1-.42*env)-filt(mt,'bandpass',(600,3500))[L:2*L]*(.22*env)
 # sonidos
 S={int(f[:-4]):lee(f'{D}/sfx/{f}') for f in os.listdir(D+'/sfx/')}; S={k:v/np.abs(v).max() for k,v in S.items()}; pk={k:np.abs(v[:,0]).argmax()/R for k,v in S.items()}; pk.update({1490:.73,1492:1.08,166:.34,175:.46,2350:.45,2638:1.31,2909:.15,3005:.03,3115:.11,3120:.10,1485:.10,2295:.24})
@@ -78,9 +83,9 @@ s(2350,5.3,-15,1.25); s(166,5.0,-17,1.1); s(1490,6.2,-13); s(2350,7.2,-19,.9)
 for i in range(7): pop(8.16+i,300+i*28,.10,(-1)**i*.2); pop(9+i,150,.24)
 s(2909,13.02,-12,1.25); s(166,13.4,-15,1.2,.5)
 s(166,15.3,-18,1.4); s(2638,16,-15); s(3120,16.05,-15); s(2908,16,-15,1.2,corta=.8)
-s(1490,17.4,-17,1.1); s(3005,18.2,-14,1.2); s(1492,21.6,-14); s(166,22.9,-19,1.2)
+s(1490,17.4,-17,1.1); s(3005,18.2,-14,1.2); s(1492,21.6,-14); s(3005,23,-12,1.05); s(166,.7,-19,1.2)
 fx=vuelta(fx)
 o=mus+hab+fx*.9; o=np.tanh(o*1.1)/1.1; sf.write(sys.argv[1],o,R); sf.write('mus.wav',mus,R)
 r=lambda x:round(20*np.log10(np.sqrt(np.mean(x**2))+1e-9),1)
-for a,b in ((0,2.4),(2.5,3.9),(4.1,5.7),(5.8,6.9),(7,8.2),(8.2,8.9),(8.98,10.95)): i=slice(int(a*R),int(b*R)); print(a,'mús',r(mus[i]),'voz',r(h[i]),'fx',r(fx[i]),'pico',round(np.abs(o[i]).max(),2))
+for a,b in ((0,2.4),(2.5,3.9),(4.1,5.7),(5.8,6.9),(7,8.2),(8.2,8.9),(8.5,10.6),(10.6,11.9)): i=slice(int(a*R),int(b*R)); print(a,'mús',r(mus[i]),'voz',r(h[i]),'fx',r(fx[i]),'pico',round(np.abs(o[i]).max(),2))
 print('salto en el empalme',np.abs(o[0]-o[-1]).max().round(4),'normal',np.abs(np.diff(o[:R//2,0])).max().round(4))

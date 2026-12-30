@@ -1,6 +1,6 @@
 # Toma única en bucle: tomar.py ancho muestras [segundos sueltos | -a cuadro cuadro]
 from base import *
-R=math.radians; B=11/24; T=24*B; TX=D+'/tex/'; W,SPP=int(sys.argv[1]),int(sys.argv[2]); args=sys.argv[3:]; random.seed(7); PIE=(R(90),0,0)
+R=math.radians; B=11/24; T=26*B; T0=24*B; TX=D+'/tex/'; W,SPP=int(sys.argv[1]),int(sys.argv[2]); args=sys.argv[3:]; random.seed(7); PIE=(R(90),0,0)
 b=lambda n:n*B
 sc=escena(W,SPP)
 mundo('#fff0ea','#9a6bff',.72); s=luz((-3,-3.4,7),0); s.data.type='SUN'; s.data.energy=2.7; s.data.angle=.08; s.data.color=srgb('#fff0dc'); luz((4,-4,3),130,4,'#ff9ad0'); luz((-4,4,4),150,4,'#ffb057')
@@ -56,11 +56,11 @@ def m(t):
     w=t if t<T/2 else t-T                          # tiempo alrededor del empalme
     # --- tarjeta y toque
     hecho=b(2)<=w<b(8); ver(K0,not hecho and (w<b(2))); ver(K1,hecho and w<b(6.3)); z=w-b(2)
-    baja=.05*math.sin(math.pi*cl((w-b(1.75))/b(.5))); sal=out((w-b(4.6))/b(1.2)); ap=back((w+b(1.9))/b(1.1),1.3)
-    e=max(.001,ap*(1-sal)*(1+(.10*math.exp(-z*7)*math.cos(z*20) if z>0 else 0))); K.scale=(e,)*3; K.location=(0,YC-.0+sal*.6,.22-baja+sal*.9+math.sin(w*math.tau/T*4)*.012); K.rotation_euler=(0,0,sal*.5)
+    baja=.05*math.sin(math.pi*cl((w-b(1.75))/b(.5))); sal=out((w-b(4.6))/b(1.2)); ap=back((w+b(3.7))/b(1.2),1.6)
+    e=max(.001,ap*(1-sal)*(1+(.10*math.exp(-z*7)*math.cos(z*20) if z>0 else 0))); lat=(w+b(1.2))/b(.9); e*=1+(.05*math.sin(math.pi*lat) if 0<lat<1 else 0); K.scale=(e,)*3; K.location=(0,YC-.0+sal*.6,.22-baja+sal*.9+math.sin(w*math.tau/T0*4)*.012); K.rotation_euler=(0,0,sal*.5)
     q=max(.001,back(z/b(.8),3)); ck.scale=(q,)*3; ck.rotation_euler=(0,0,(1-q)*1.2)
-    dz=kf(w,[(-b(1.4),1.6),(0,.75),(b(1.3),.55),(b(2),.12),(b(3.2),1.5)]); dx=kf(w,[(-b(1.4),1.7),(0,.42),(b(1.6),.0),(b(2.2),0),(b(3.2),-.9)]); dy=kf(w,[(-b(1.4),-2.6),(0,-.85),(b(1.6),0),(b(2.2),0),(b(3.2),-1.6)])
-    dedo.location=(-.9+dx,YC-.03+dy,.33+dz); dedo.rotation_euler=(0,0,0); ver(dedo,-b(1.4)<w<b(3.2)); s_=1-.2*math.sin(math.pi*cl((w-b(1.8))/b(.5))); dedo.scale=(s_,)*3
+    dz=kf(w,[(0,1.5),(b(1.2),.6),(b(2),.12),(b(3.2),1.5)]); dx=kf(w,[(0,2.1),(b(1.35),.08),(b(1.7),0),(b(2.2),0),(b(3.2),-.9)]); dy=kf(w,[(0,-3.4),(b(1.35),-.18),(b(1.7),0),(b(2.2),0),(b(3.2),-1.6)])
+    dedo.location=(-.9+dx,YC-.03+dy,.33+dz); dedo.rotation_euler=(0,0,0); ver(dedo,0<w<b(3.2)); s_=1-.2*math.sin(math.pi*cl((w-b(1.8))/b(.5))); dedo.scale=(s_,)*3
     for i,o in enumerate(onda): k=out((z-i*.09)/.7); o.hide_render=not 0<z-i*.09<.7; o.location=(-.93,YC,.3+i*.03); o.scale=(.12+k*(.42+i*.16),)*2+(max(.001,1-k),)
     raf(C1,z,(-.93,YC,.35),1.2)
     # --- experiencia
@@ -99,7 +99,7 @@ def m(t):
     mez=lambda A,C,k:(A[0].lerp(C[0],k),A[1].lerp(C[1],k))
     c=(Vector(c0[0]),Vector(c0[1])); c=mez(c,br,io((t-b(4.7))/b(1.9))); c=mez(c,seg,io((t-b(6.4))/b(2.4))); c=mez(c,fe,io((t-b(14.4))/b(1.8))); c=mez(c,ab,io((t-b(17))/b(1.7))); c=mez(c,ar,io((t-b(20.6))/b(2.9)))
     te=t-b(13); tm=.03*math.exp(-te*9)*math.sin(te*70) if te>0 else 0; mira(cam,c[0]+Vector((0,0,tm)),c[1],foco=(c[0]-c[1]).length-.1)
-n=24*11; f0=D+'/r'
+n=26*11; f0=D+'/r'
 if args and args[0]=='-a': i0,i1=int(args[1]),int(args[2]); sueltos=range(i0,i1); pre='f'
 else: sueltos=[round(float(a)*24) for a in args]; pre='p'
 v_=(lambda:0); vis={}
