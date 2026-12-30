@@ -199,6 +199,8 @@ function ask(title, text, options) {
     o.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { o.remove(); res(options[+b.dataset.i][1]); });
   });
 }
+const soloEjemplos = () => { const s = root.rumboState(); return !Object.keys(s).some(k => ['tasks', 'minor', 'habits', 'inbox', 'projects', 'finance', 'knowledge', 'goals', 'clients', 'debts'].includes(k)
+  && (s[k] || []).some(x => !/^Ejemplo:/.test(x.title || x.name || x.text || ''))); };
 async function link() {
   const meta = await getMeta();
   if (meta && meta.owner === user.id) { ready = true; return sync(); }
@@ -216,7 +218,8 @@ async function link() {
       const c = await ask('Este equipo tiene datos de otra cuenta', 'Tu cuenta empieza en blanco. ¿Querés guardar antes una copia de lo que hay acá?',
         [['Descargar copia y continuar', 'copy'], ['Continuar sin copia', 'go']]);
       if (c === 'copy') await root.rumboBackup.exportar();
-    } else keep = await ask('Tu cuenta está vacía', '¿Qué querés guardar en ella?',
+    } else if (soloEjemplos()) keep = true;       // recién llega: no hay nada que elegir
+    else keep = await ask('Tu cuenta está vacía', '¿Qué querés guardar en ella?',
       [['Lo que tengo en este equipo', true], ['Empezar en blanco', false]]);
     if (!keep) apply(starterState());
     await setMeta({ owner: user.id, version: 0, base: null, up: [] });
