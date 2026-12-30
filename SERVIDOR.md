@@ -33,6 +33,10 @@ Opcionales:
 - Poné «Check-in de la mañana» unos minutos en el futuro, cerrá la app y esperá.
 - Si no llega: **Edge Functions** → `push` → **Logs**.
 
+## 6. Refuerzo de seguridad
+**SQL Editor** → **New query** → pegá todo `supabase/seguridad.sql` → **Run**. Va siempre último: si volvés a ejecutar otro archivo, ejecutá este de nuevo.
+La tabla que aparece al final tiene que decir «cerrado» en todas las filas.
+
 ## A tener en cuenta
 - En el plan gratuito de Gemini, Google puede usar lo que se envía para mejorar sus productos.
   La IA recibe datos de tareas, hábitos y finanzas: decílo en tu política de privacidad, o usá un plan pago.
