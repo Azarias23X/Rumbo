@@ -294,7 +294,7 @@ const errText = e => {
 function loginScreen() {
   document.querySelector('.cta.login')?.remove();
   const hero = root.rumboAvatar ? `<div class="hero" aria-hidden="true">${root.rumboAvatar().replace('viewBox="-40 -92 80 100"', 'viewBox="-27 -82 54 54"')}</div>` : '';
-  const o = overlay(`${hero}<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
+  const o = overlay(`${document.querySelector('.ptd') ? '<button class="lnk" id="ctaBack" style="justify-self:start;margin:-8px 0 -30px">← Volver</button>' : ''}${hero}<h2>Entrá a Rumbo</h2><p>Guardá tu progreso y usalo en todos tus equipos.</p>
   ${cfg.google ? '<div id="ctaG" hidden style="display:none;gap:10px"><button class="btn gbtn" id="ctaGoogle" type="button"><img src="vendor/google.svg" alt="" width="20" height="20">Continuar con Google</button><div class="or">o con tu email</div></div>' : ''}
   <form style="display:grid;gap:10px"><input type="email" id="ctaMail" placeholder="tu@email.com" autocomplete="email" required>
   <input type="password" id="ctaPass" placeholder="Contraseña (8 o más)" autocomplete="current-password" minlength="8" required>
@@ -329,7 +329,8 @@ function loginScreen() {
     const { error } = await sb.auth.resetPasswordForEmail(m.value.trim(), { redirectTo: HOME });
     msg(error ? errText(error) : 'Si ese email tiene cuenta, te llegará un enlace.');
   };
-  $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); };
+  $o('#ctaSkip').onclick = () => { localStorage.setItem('rumbo_sin_cuenta', '1'); o.remove(); root.rumboPortada?.cerrar(); };
+  const volver = $o('#ctaBack'); if (volver) volver.onclick = () => o.remove();
 }
 function newPassword() {
   if (document.querySelector('.cta.recover')) return;
@@ -373,13 +374,13 @@ sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout
   if (event === 'PASSWORD_RECOVERY') newPassword();
   const next = session?.user || null;
   if (next) {
-    document.querySelector('.cta.login')?.remove();
+    document.querySelector('.cta.login')?.remove(); root.rumboPortada?.cerrar();
     if (user?.id === next.id) return;
     user = next; ready = false;
     linking = linking || link().catch(e => { console.warn('cuenta', e); setState('error'); }).finally(() => { linking = null; render(); });
   } else {
     user = null; ready = false; setState('off');
-    if (event === 'INITIAL_SESSION' && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) loginScreen();
+    if (event === 'INITIAL_SESSION' && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) { if (loginError || !root.rumboPortada?.abrir()) loginScreen(); }
   }
 }, 0));
 const retry = () => { if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
