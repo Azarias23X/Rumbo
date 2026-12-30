@@ -1166,7 +1166,7 @@ function vProjects(){
         <div class="row sp"><b>${l}</b><span class="pill ${err?'p-high':''}">${ts.length}${k==='doing'?`/${wipLim}`:''}</span></div>
         ${ts.map(t=>`<div class="tcard" draggable="true" data-kid="${t.id}">
           <div class="row sp"><button data-tedit="${t.id}" style="font-weight:700;text-align:left">${esc(t.title)}</button><span class="pill p-${t.priority}">${t.points}p</span></div>
-          <div class="row sp wrap"><span class="sub">${byId(S.projects,t.projectId)?.name||'General'}</span><span class="sub mono">${t.due||''}</span></div>
+          <div class="row sp wrap"><span class="sub">${esc(byId(S.projects,t.projectId)?.name||'General')}</span><span class="sub mono">${t.due||''}</span></div>
           ${t.blockedBy?.length?'<span class="pill p-high">🔒 Bloqueada</span>':''}
           <select data-tmv="${t.id}" style="padding:5px 8px;font-size:12px">${ST_LIST.map(([sk,sl])=>`<option value="${sk}" ${sk===t.status?'selected':''}>${sl}</option>`).join('')}</select>
         </div>`).join('')}
@@ -1204,7 +1204,7 @@ function vProjects(){
     body=`<div class="g3">${S.projects.map(p=>{
       const pct=projPct(p.id), fs=finStats(p.id), ar=byId(S.areas,p.areaId);
       return `<div class="card grid">
-        <div class="row sp"><span class="pill" style="border-left:3px solid ${ar?.color||'var(--acc)'}">${ar?.name||'Área'}</span><span class="pill p-${p.priority}">${p.status}</span></div>
+        <div class="row sp"><span class="pill" style="border-left:3px solid ${ar?.color||'var(--acc)'}">${esc(ar?.name||'Área')}</span><span class="pill p-${p.priority}">${p.status}</span></div>
         <h3 style="font-size:16px">${esc(p.name)}</h3>
         <div class="sub">${esc(p.goal)}</div>
         <div class="row sp sub"><span>Avance rollup</span><span class="mono">${pct}%</span></div>
@@ -1290,7 +1290,7 @@ function vStrategy(){
   <div class="g2">${S.okrs.map(o=>{
     const pct=okrPct(o), ar=byId(S.areas,o.areaId);
     return `<div class="card grid">
-      <div class="row sp"><span class="pill p-acc">${o.horizon}</span><span class="sub">${ar?.name||''}</span></div>
+      <div class="row sp"><span class="pill p-acc">${o.horizon}</span><span class="sub">${esc(ar?.name||'')}</span></div>
       <b>${esc(o.title)}</b>
       <div class="bar"><i style="width:${pct}%"></i></div>
       ${o.krs.map(kr=>{const c=kr.autoFromProjectId?projPct(kr.autoFromProjectId):kr.current;return `<div class="row sp sub"><span>${esc(kr.title)} ${kr.autoFromProjectId?'<span class="pill p-blue">Rollup</span>':''}</span><span class="mono">${c}/${kr.autoFromProjectId?100:kr.target} ${kr.unit}</span></div>`;}).join('')}
@@ -1464,7 +1464,7 @@ function vFinance(){
     <div class="tbl-wrap"><table>
       <thead><tr><th>Fecha</th><th>Concepto</th><th>Tipo</th><th>Estado</th><th>Monto</th></tr></thead>
       <tbody>${S.finance.map(f=>`<tr>
-        <td class="mono sub">${f.date}</td><td><b>${esc(f.title)}</b><div class="sub">${byId(S.projects,f.projectId)?.name||f.category}</div></td>
+        <td class="mono sub">${f.date}</td><td><b>${esc(f.title)}</b><div class="sub">${esc(byId(S.projects,f.projectId)?.name||f.category)}</div></td>
         <td><span class="pill ${f.type==='ingreso'?'p-low':'p-high'}">${f.type} · ${f.kind}</span></td>
         <td><button class="pill ${f.status==='pagado'?'p-low':'p-med'}" data-fst="${f.id}">${f.status}</button></td>
         <td class="mono" style="font-weight:800">${money(f.amount)}</td>
@@ -1499,7 +1499,7 @@ function vMarketing(){
   <div class="row sp"><b>📣 Calendario Editorial Multicanal</b><button class="btn sm" id="addMkBtn">+ Pieza</button></div>
   <div class="cols">${st.map(k=>`<div class="col"><div class="row sp"><b style="text-transform:capitalize">${k}</b><span class="pill">${S.marketing.filter(x=>x.stage===k).length}</span></div>
     ${S.marketing.filter(x=>x.stage===k).map(m=>`<div class="tcard">
-      <b>${esc(m.title)}</b><div class="row sp"><span class="pill p-acc">${m.channel}</span><span class="sub mono">${m.date}</span></div>
+      <b>${esc(m.title)}</b><div class="row sp"><span class="pill p-acc">${esc(m.channel)}</span><span class="sub mono">${m.date}</span></div>
       <div class="sub">${esc(m.campaign)}</div>
       <select data-mkst="${m.id}" style="padding:4px 8px;font-size:12px">${st.map(s=>`<option value="${s}" ${s===m.stage?'selected':''}>${s}</option>`).join('')}</select>
     </div>`).join('')}</div>`).join('')}</div>`;
@@ -3421,7 +3421,18 @@ window.rumboRewards=()=>{if(busy||!S.rpg)return;busy=true;try{
 const tx=async mode=>(await AT.open()).transaction('f',mode).objectStore('f');
 const req=r=>new Promise((res,rej)=>{r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
 const b64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(f.result);f.onerror=()=>rej(f.error);f.readAsDataURL(blob)});
-window.rumboBackup={
+// Un respaldo puede venir de otra persona: se le saca todo lo que el navegador podría ejecutar.
+function limpiarDatos(d){
+ const num=new Set(),est=/^(id|.*Ids?|color|status|priority|energy|kind|type|tipo|format|freq|rec|dest|scope|method|platform|horizon|start|end|due|date|day|ts|time|month|week|year|desde|hasta|fecha|.*(At|Date|Up|On))$/,raro=/[<>"'`&]/g;
+ (function ver(o){if(o&&typeof o==='object')for(const k in o){if(typeof o[k]==='number'&&!Array.isArray(o))num.add(k);else ver(o[k])}})(demoState());
+ const txt=(v,k)=>{
+  if(num.has(k)&&raro.test(v)){raro.lastIndex=0;return Number(v)||0}raro.lastIndex=0;
+  if(est.test(k))return v.replace(raro,'');
+  if(/^(u|url|href|src)$/.test(k)&&/^\s*(javascript|vbscript|data)\s*:/i.test(v.replace(/[\u0000-\u0020]/g,'')))return '';
+  return v.replace(/<(?=[a-z\/!?])/gi,'‹')};
+ return (function ir(o,k){if(typeof o==='string')return txt(o,k);if(Array.isArray(o))return o.map(x=>ir(x,k));
+  if(o&&typeof o==='object'){const n={};for(const q in o){const c=q.replace(raro,'');if(!/^(__proto__|constructor|prototype)$/.test(c))n[c]=ir(o[q],c)}return n}return o})(d,'')}
+window.rumboBackup={limpiar:limpiarDatos,
  async exportar(){
   const d=JSON.parse(JSON.stringify(S));if(d.settings)delete d.settings.geminiKey;
   let files=[],failed=false;
@@ -3435,7 +3446,7 @@ window.rumboBackup={
  },
  async importar(file){
   let d;try{d=JSON.parse(await file.text());if(!d.tasks)throw 0}catch(e){return toast('No es un respaldo válido de Rumbo')}
-  const files=d._adjuntos||[];delete d._adjuntos;let lost=0;
+  const files=(Array.isArray(d._adjuntos)?d._adjuntos:[]).filter(f=>f&&/^data:(image|video|audio|application\/(pdf|octet-stream))/i.test(f.data)&&!/svg|html|xml/i.test(String(f.type)+String(f.data).slice(0,60)));delete d._adjuntos;d=limpiarDatos(d);let lost=0;
   for(const f of files){try{const blob=await(await fetch(f.data)).blob();await req((await tx('readwrite')).put({id:f.id,name:f.name,type:f.type,blob}))}catch(e){lost++}}
   const key=(S.settings||{}).geminiKey;saveBlocked=false;
   S={...demoState(),...d};S.settings=S.settings||{};if(key&&!S.settings.geminiKey)S.settings.geminiKey=key;
