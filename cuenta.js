@@ -190,6 +190,7 @@ function changed() { if (!user || !ready) return; clearTimeout(timer); timer = s
 
 const STATE = { off: '', subiendo: 'Sincronizando…', ok: 'Todo sincronizado', espera: 'Esperando que cierres el formulario',
   adjuntos: 'Datos sincronizados, pero algún adjunto no subió', sinred: 'Sin conexión: se subirá al volver', error: 'No se pudo sincronizar. Se reintentará.' };
+window.rumboSync = () => linking ? 'subiendo' : state;
 function setState(s) { state = s; const el = document.getElementById('ctaState'); if (el) { el.textContent = STATE[s]; el.dataset.s = s; } }
 
 /* ---------- Primer ingreso en un equipo ---------- */
