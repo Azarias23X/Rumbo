@@ -20,10 +20,12 @@ def pad(ms,d): q=tt(d); y=sum(np.sin(2*np.pi*hz(m)*q*(1+c))+.3*np.sin(4*np.pi*hz
 mus=np.zeros((N,2)); C={}
 def nt(a,m,g,p=0,d=.9): C.setdefault((m,d),tecla(m,d)); pon(mus,C[(m,d)],a+rng.uniform(-.004,.004),g*rng.uniform(.9,1.08),p)
 # giro = donde llega la solución
-if k in ('proy','mic','volver','fin','via'): giro=T[{'proy':10,'mic':2,'volver':2,'fin':4,'via':2}[k]][0]-.2; B=60/{'proy':110,'mic':116,'volver':100,'fin':116,'via':112}[k]; ten=[(45,(57,60,64)),(41,(57,60,65))]; sol=[(41,(60,65,69)),(43,(59,62,67)),(45,(60,64,69)),(48,(60,64,67))]; mel=[72,76,79,76,74,79,83,79]
+NV={'olv':(11,15,120),'juicio':(14,17,108),'rev':(None,None,104)}.get(k)
+if NV: giro=T[NV[0]][0]-.15 if NV[0] else 18.9; B=60/NV[2]; ten=[(45,(57,60,64)),(41,(57,60,65)),(43,(55,59,62)),(40,(56,59,64))]; sol=[(41,(60,65,69)),(43,(59,62,67)),(45,(60,64,69)),(48,(60,64,67))]; mel=[72,76,79,76,74,79,83,79]
+elif k in ('proy','mic','volver','fin','via'): giro=T[{'proy':10,'mic':2,'volver':2,'fin':4,'via':2}[k]][0]-.2; B=60/{'proy':110,'mic':116,'volver':100,'fin':116,'via':112}[k]; ten=[(45,(57,60,64)),(41,(57,60,65))]; sol=[(41,(60,65,69)),(43,(59,62,67)),(45,(60,64,69)),(48,(60,64,67))]; mel=[72,76,79,76,74,79,83,79]
 elif k=='kanban': giro=T[9][0]-.25; B=60/112; ten=[(45,(57,60,64)),(41,(57,60,65)),(43,(55,59,62)),(40,(56,59,64))]; sol=[(41,(60,65,69)),(43,(59,62,67)),(45,(60,64,69)),(48,(60,64,67))]; mel=[72,76,79,76,74,79,83,79]
 else: giro=T[9][0]-.25; B=60/104; ten=[(50,(57,62,65)),(46,(58,62,65)),(43,(58,62,67)),(45,(57,61,64))]; sol=[(43,(59,62,67)),(50,(57,62,66)),(40,(59,64,67)),(48,(60,64,67))]; mel=[74,79,83,79,78,81,86,81]
-fin=T[-2][0]-.12 if k not in ('proy','mic','volver','fin','via') else T[{'proy':43,'mic':16,'volver':19,'fin':27,'via':3}[k]][0]-.1
+fin=(T[NV[1]][0]-.1 if NV[1] else DUR-.05) if NV else T[-2][0]-.12 if k not in ('proy','mic','volver','fin','via') else T[{'proy':43,'mic':16,'volver':19,'fin':27,'via':3}[k]][0]-.1
 # tensión: hacia atrás desde el giro para que caiga justo
 n=int(giro/B)
 for i in range(n+1):
@@ -49,6 +51,9 @@ for i in range(m):
 b,c=(48,(60,64,67,72,76)) if k!='cliente' else (43,(59,62,67,71,79))
 pon(mus,bombo(),fin,.9); pon(mus,bajo(b-12,2.0),fin,.6); pon(mus,pad(c,DUR-fin),fin,.4)
 for i,x in enumerate(c): nt(fin+i*.05,x+12,.3,(-1)**i*.3,2.2)
+if k=='rev': a,b=int(2.5*R),int(10.2*R); mus[a:b]=mus[a:b][::-1]; e=np.interp(np.arange(N)/R,[0,2.45,2.5,10.1,10.4,14.4,14.75,18.4,18.9],[1,1,.8,.9,.45,.45,.3,.25,1]); mus*=e[:,None]
+if k=='juicio': mus*=np.interp(np.arange(N)/R,[0,18.4,18.6,19.4,19.55],[1,1,.05,.05,1])[:,None]
+if k=='olv': mus*=np.interp(np.arange(N)/R,[0,16.6,16.8,18.7,18.8],[1,1,.35,.35,1])[:,None]
 ir=rng.normal(size=(int(.6*R),2))*np.exp(-np.arange(int(.6*R))/R*9)[:,None]; ir=fl(ir,'bandpass',(250,6500)); ir/=np.sqrt((ir**2).sum(0)); sala=lambda x,g:x+g*np.stack([fftconvolve(x[:,q],ir[:,q])[:N] for q in (0,1)],1)
 mus=sala(mus,.14); mus/=np.sqrt(np.mean(mus**2)); mus*=db(-20)
 v=sf.read(f'voz/{k}_c.wav')[0]; v=fl(v,'highpass',80); v=v+fl(v,'highpass',4000)*.2; e=np.sqrt(uf(v**2,int(.05*R)).clip(1e-9)); v=v/np.sqrt(np.mean(v[e>.2*e.max()]**2)); e=np.sqrt(sosfilt(butter(1,10,'lowpass',fs=R,output='sos'),v**2).clip(1e-6)); v=v*np.minimum(1,(1/e.clip(.3))**.4)*db(-15)
@@ -63,6 +68,10 @@ for a,q,g in J['EV']:
     if q=='barrido': pon(fx,SM[1105],a-pk[1105],db(-17)*g)
     elif q=='papel': pon(fx,SM[2380],a-pk[2380],db(-19)*g,p)
     elif q=='golpe': pon(fx,tono(150,46,.45,8),a,db(-9)*g); pon(fx,palma(),a,db(-20)*g)
+    elif q=='mazo': pon(fx,tono(330,120,.22,22),a,db(-8)*g); pon(fx,palma(),a,db(-13)*g)
+    elif q=='aviso': [pon(fx,camp(f,.5,9),a+i*.11,db(-19)*g,p) for i,f in enumerate((1319,1760))]
+    elif q=='grillo': w=tt(.32); pon(fx,np.sin(2*np.pi*4300*w)*(np.sin(2*np.pi*28*w)>.2)*np.hanning(len(w)),a,db(-27),p)
+    elif q=='rebobina': w=tt(g); y=np.sin(2*np.pi*np.cumsum(500+900*(w/g)+260*np.sin(2*np.pi*17*w))/R)*.5+fl(rng.normal(size=len(w)),'bandpass',(1500,6000)); pon(fx,y*np.hanning(len(w))**.4,a,db(-29))
     elif q=='sello': pon(fx,tono(210,80,.2,20),a,db(-12)); pon(fx,palma(),a,db(-22))
     elif q=='plop': pon(fx,tono(420*g,820*g,.15,28),a,db(-17),p)
     elif q=='tic': pon(fx,tono(1500*g,1100*g,.04,110),a,db(-22),p)
