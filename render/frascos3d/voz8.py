@@ -1,0 +1,2 @@
+import sys; sys.path.insert(0,'/home/user/Rumbo/render/tutorial'); import gemini
+gemini.tts("Si te comprometés con vos mismo,\n\ny te organizás con Rumbo,\n\nen menos de lo que esperás…\n\n¡estás haciendo ese viaje!",'Alnilam',"A young man from Buenos Aires in an inspiring, warm 7 second TikTok. Rioplatense accent. Starts intimate and sincere, almost a secret, then grows, and the last line bursts with joy and wonder. Brisk pace, clear diction. Never a radio announcer. Clean, dry, close-mic studio recording with no room echo. Very short pauses between lines.",'voz/b.wav')

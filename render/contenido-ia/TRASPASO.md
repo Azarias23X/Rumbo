@@ -13,11 +13,12 @@ App web para ordenar la vida (hoy, proyectos, sprints, hábitos, finanzas, clien
 - Mostrar primero una imagen de prueba si el estilo es nuevo, antes de generar todo.
 
 ## Ya hecho (no repetir la idea)
-Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`), tarea o proyecto, anotar gastos con el micrófono y volver sin culpa (`tutoriales-cortos`).
+Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`), tarea o proyecto, anotar gastos con el micrófono y volver sin culpa (`tutoriales-cortos`), organizar las finanzas y «Mi viaje» de 8 s (`frascos3d`).
 
 ## Herramientas
 - Voz: Gemini TTS, voz Alnilam, `render/tutorial/gemini.py`; `oir.py` transcribe para comprobar lo que se entiende, porque el audio no se puede oír. Revisar siempre el audio ya mezclado, sobre todo «rumbopa punto com». Cuota gratis limitada.
 - 3D: Blender por `bpy` (Python 3.13) con Cycles, `render/kanban3d/base.py`. Unos 25 s por imagen a 720 px en 4 núcleos: 28 s de video tardan más de una hora.
+- 3D rápido en el navegador con three.js (`render/frascos3d`): 32 s de video en unos 4 minutos, estilo liso.
 - Textos encima: HTML + Playwright (`cuadros.js`, `render/utiles/base.*`). Música original: `mix.py`. Codificar: `enc.sh`, cerca de −15 LUFS.
 - Pantallas de la app: `render/utiles/pantallas.js`, `render/propositos/pan.js`.
 - Video e imagen con IA: conectores de Canva y Figma, si están conectados; mirar límites y costo antes de usarlos. Sonidos y tomas de archivo: Mixkit, solo licencia gratuita.
