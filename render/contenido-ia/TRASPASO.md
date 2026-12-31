@@ -13,7 +13,7 @@ App web para ordenar la vida (hoy, proyectos, sprints, hábitos, finanzas, clien
 - Mostrar primero una imagen de prueba si el estilo es nuevo, antes de generar todo.
 
 ## Ya hecho (no repetir la idea)
-Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`).
+Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`), tarea o proyecto, anotar gastos con el micrófono y volver sin culpa (`tutoriales-cortos`).
 
 ## Herramientas
 - Voz: Gemini TTS, voz Alnilam, `render/tutorial/gemini.py`; `oir.py` transcribe para comprobar lo que se entiende, porque el audio no se puede oír. Revisar siempre el audio ya mezclado, sobre todo «rumbopa punto com». Cuota gratis limitada.
