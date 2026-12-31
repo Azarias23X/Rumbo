@@ -559,6 +559,12 @@ main#view::after{content:'Rumbo v1.2';display:block;text-align:center;font-size:
 .rap .capw{gap:14px;animation-duration:.18s}.rap{animation-duration:.12s}.rap-t{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.rap-t button{min-height:46px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.rap-t button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .rap-m{display:flex;align-items:center;gap:8px;border:2px solid var(--acc);border-radius:16px;padding:4px 14px;min-width:0}.rap-m>span{font-size:26px;font-weight:800;color:var(--mut)}.rap .rap-m input{border:0;background:none;outline:0;box-shadow:none;font-size:28px;font-weight:800;padding:8px 0;flex:1;min-width:0;width:100%}.rap-m b{font-size:14px;color:var(--mut);white-space:nowrap}
 .rap #rapC,.rap #rapT{font-size:17px;padding:14px}.rap-s{display:grid;gap:8px}.rap-s[hidden]{display:none}.rap-d{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rap-d .chip{min-height:40px;white-space:normal;cursor:pointer;color:var(--mut)}.rap-d .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.rap-ok{min-height:52px;font-size:16px;position:sticky;bottom:0;z-index:2;box-shadow:0 0 0 6px var(--card)}.rap-f .caphelp:empty{display:none}
+.bar3{display:grid;gap:4px;min-width:0}
+.bar3 [type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;padding:0;border:0;background:none;cursor:pointer;touch-action:pan-y;--t:linear-gradient(var(--bc),var(--bc)) 0/calc(15px + (100% - 30px)*var(--bp)) 100% no-repeat var(--line)}
+.bar3 [type=range]::-webkit-slider-runnable-track{height:14px;border-radius:99px;background:var(--t)}.bar3 [type=range]::-moz-range-track{height:14px;border-radius:99px;background:var(--t)}
+.bar3 [type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;margin-top:-8px;border-radius:50%;background:#fff;border:6px solid var(--bc);box-shadow:0 2px 8px #0004}.bar3 [type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:6px solid var(--bc);box-shadow:0 2px 8px #0004}
+.bar3 [type=range]:focus-visible{outline:2px solid var(--ink);outline-offset:-2px;border-radius:99px}.bar3-n{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:-6px}.bar3-n button{min-height:32px;font-size:12.5px;font-weight:700;color:var(--mut)}.bar3-n button:first-child{text-align:left}.bar3-n button:last-child{text-align:right}.bar3-n .on{color:var(--ink);font-weight:800}.bar3-n .on::before{content:'';display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--bc);margin-right:6px}:root[data-theme=dark] .sheet :is([type=date],[type=time]){color-scheme:dark}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .sheet :is([type=date],[type=time]){color-scheme:dark}}
+.tm-f{display:grid;gap:8px;min-width:0}.tm-c{display:flex;flex-wrap:wrap;gap:8px}.tm-c .chip{min-height:40px;padding:8px 14px;font-size:13px;cursor:pointer}.tm-c .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.tm-o{display:flex;align-items:center;gap:10px;justify-content:space-between}.tm-o input{width:130px;flex:none}.tm-r{background:var(--bg);border-radius:14px;padding:11px 14px;font-weight:700;font-size:13.5px}.tm-m summary{cursor:pointer;font-weight:800;min-height:32px}
 .cap.comp{align-items:center;padding:18px;z-index:120}.comp-w{width:100%;max-width:420px;max-height:min(86vh,86dvh);overflow:auto;display:grid;gap:12px;justify-items:center;text-align:center;background:var(--card);color:var(--ink);border-radius:28px;padding:24px 20px 20px;box-shadow:0 24px 70px #0006;outline:0;animation:fi .2s}.comp-w>*{max-width:100%;min-width:0}.comp h2{margin:0;font-size:22px;line-height:1.2;text-wrap:balance;overflow-wrap:anywhere}.comp p{margin:0;color:var(--mut);font-size:15px;line-height:1.45;overflow-wrap:anywhere}.comp #cmpS{min-height:2.9em}
 .comp-h{position:relative;width:74px;height:92px;border-radius:14px;background:var(--bg);border:2px solid var(--line);display:grid;gap:9px;align-content:center;padding:0 13px;overflow:hidden}.comp-h i{height:6px;border-radius:9px;background:var(--mut);opacity:.35}.comp-h i:nth-child(3){width:70%}.comp-h i:nth-child(4){width:45%}.comp-h b{position:absolute;left:0;right:0;top:-26px;height:26px;background:linear-gradient(transparent,#ff6a3d66);border-bottom:2px solid #ff6a3d;animation:compl 1.5s ease-in-out infinite alternate}@keyframes compl{to{transform:translateY(112px)}}
 .comp-b{width:100%;height:12px;border-radius:99px;background:var(--line);overflow:hidden}.comp-b i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(95deg,#ff6a3d,#e8368f);transition:width .12s linear}.comp #cmpN{font-size:20px;font-variant-numeric:tabular-nums}.comp-ok{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:#15803d;color:#fff;animation:fi .3s}
@@ -1085,7 +1091,7 @@ function vToday(){
   const tb=S.settings.todayBlocks;
   const log=getTodayLog();
   const mm=String(Math.floor(UI.pomoLeft/60)).padStart(2,'0'), ss=String(UI.pomoLeft%60).padStart(2,'0');
-  const slots=['08:00','09:00','11:00','14:00','16:00','19:00'];
+  const conHora=open.filter(t=>horaBien(t.timeBlock)&&(!t.due||t.due<=td)),slots=[...new Set(['08:00','09:00','11:00','14:00','16:00','19:00',...conHora.map(t=>horaBien(t.timeBlock))])].sort();
 
   return `
   <div class="card grid hero">
@@ -1120,15 +1126,15 @@ function vToday(){
     </div>`:''}
 
     ${tb.timeblock?`<div class="card grid">
-      <div class="row sp wrap"><b>⏱️ Time Blocking & Foco</b><span class="pill p-acc mono">${mm}:${ss}</span></div>
+      <div class="row sp wrap"><b>⏱️ Tu día por horas y Foco</b><span class="pill p-acc mono">${mm}:${ss}</span></div>
       <div class="row wrap">
         <select id="pomoSel" style="flex:1">${open.map(t=>`<option value="${t.id}" ${t.id===UI.pomoId?'selected':''}>${esc(t.title)} (${t.actualMin}m)</option>`).join('')||'<option value="">Sin tareas</option>'}</select>
         <button class="btn alt sm" id="pomoGo">${UI.pomoRun?'Pausar':'Foco'}</button>
         <button class="btn ghost sm" id="pomo25" title="Sumar 25 min">+25m</button>
       </div>
       <div class="grid" style="gap:6px">${slots.map(sl=>{
-        const ts=open.filter(t=>t.timeBlock===sl);
-        return `<div class="row sp" style="border-top:1px solid var(--line);padding-top:6px"><span class="sub mono">${sl}</span><span style="flex:1;font-size:13px">${ts.length?ts.map(t=>`<button data-tedit="${t.id}" style="font-weight:700">${esc(t.title)}</button>`).join(', '):'<span class="sub">Franja libre</span>'}</span></div>`;
+        const ts=conHora.filter(t=>horaBien(t.timeBlock)===sl);
+        return `<div class="row sp" style="border-top:1px solid var(--line);padding-top:6px"><span class="sub mono">${sl}</span><span style="flex:1;font-size:13px">${ts.length?ts.map(t=>`<button data-tedit="${t.id}" style="font-weight:700">${esc(t.title)}</button>${t.estMin?` <span class="sub">${t.estMin} min</span>`:''}`).join(', '):'<span class="sub">Libre</span>'}</span></div>`;
       }).join('')}</div>
     </div>`:''}
 
@@ -1172,7 +1178,7 @@ function vProjects(){
       return `<section class="col ${err?'wip-err':''}" data-kcol="${k}">
         <div class="row sp"><b>${l}</b><span class="pill ${err?'p-high':''}">${ts.length}${k==='doing'?`/${wipLim}`:''}</span></div>
         ${ts.map(t=>`<div class="tcard" draggable="true" data-kid="${t.id}">
-          <div class="row sp"><button data-tedit="${t.id}" style="font-weight:700;text-align:left">${esc(t.title)}</button><span class="pill p-${t.priority}">${t.points}p</span></div>
+          <div class="row sp"><button data-tedit="${t.id}" style="font-weight:700;text-align:left">${esc(t.title)}</button><span class="pill p-${t.priority}">${t.points} pts</span></div>
           <div class="row sp wrap"><span class="sub">${esc(byId(S.projects,t.projectId)?.name||'General')}</span><span class="sub mono">${t.due||''}</span></div>
           ${t.blockedBy?.length?'<span class="pill p-high">🔒 Bloqueada</span>':''}
           <select data-tmv="${t.id}" style="padding:5px 8px;font-size:12px">${ST_LIST.map(([sk,sl])=>`<option value="${sk}" ${sk===t.status?'selected':''}>${sl}</option>`).join('')}</select>
@@ -1653,28 +1659,60 @@ function openHub(pid){
   $('#hubSt').onchange=e=>{p.status=e.target.value;save();if(p.status==='completado')runRules('proj_done',{project:p});closeModal();render();};
 }
 
+/* Barras de la tarea: tres niveles que se arrastran, con su color y qué significa cada uno */
+const BARRAS={
+  mtPr:{t:'¿Qué tan importante es?',k:['low','med','high'],n:['Baja','Media','Alta'],c:[[23,163,74],[245,158,11],[217,55,27]],d:['Puede esperar sin problema.','Conviene hacerla pronto.','Va primero: si no la hacés, trae problemas.']},
+  mtEn:{t:'¿Cuánta energía y enfoque te pide?',k:['baja','rapido','profundo'],n:['Baja energía','Rápido','Profundo'],c:[[56,189,248],[99,102,241],[192,38,211]],d:['La podés hacer aunque tengas pocas ganas o poca energía.','Se resuelve de un tirón, con atención normal.','Necesita silencio y toda tu concentración.']}};
+const barraHTML=(id,v)=>{const b=BARRAS[id],i=Math.max(0,b.k.indexOf(v));return `<div class="bar3" data-bar="${id}"><b>${b.t}</b><input type="range" min="0" max="2" step="0.01" value="${i}" aria-label="${b.t}"><input type="hidden" id="${id}" value="${b.k[i]}"><div class="bar3-n">${b.n.map((n,x)=>`<button type="button" data-n="${x}" tabindex="-1">${n}</button>`).join('')}</div><div class="sub bar3-d"></div></div>`};
+function barras(){
+  $$('[data-bar]').forEach(w=>{const b=BARRAS[w.dataset.bar],R=w.querySelector('[type=range]'),H=w.querySelector('[type=hidden]');let cuadro=0;
+    /* n: el nivel elegido; mientras la barra se acomoda, ya es el de destino */
+    const pinta=(n=Math.round(+R.value))=>{const v=+R.value,i=Math.min(1,Math.floor(v)),f=v-i,c=b.c[i].map((x,q)=>Math.round(x+(b.c[i+1][q]-x)*f));
+      w.style.setProperty('--bc',`rgb(${c})`);w.style.setProperty('--bp',v/2);H.value=b.k[n];R.setAttribute('aria-valuetext',b.n[n]+'. '+b.d[n]);
+      w.querySelector('.bar3-d').textContent=b.d[n];w.querySelectorAll('[data-n]').forEach((x,q)=>x.classList.toggle('on',q===n))};
+    /* al soltar se acomoda sola en el nivel más cercano */
+    const ir=n=>{cancelAnimationFrame(cuadro);n=Math.max(0,Math.min(2,n));if(matchMedia('(prefers-reduced-motion:reduce)').matches){R.value=n;return pinta(n)}const a=+R.value,t0=performance.now(),p=t=>{const k=Math.min(1,Math.max(0,(t-t0)/180));R.value=a+(n-a)*(1-(1-k)**3);if(k>=1)R.value=n;pinta(n);if(k<1&&w.isConnected)cuadro=requestAnimationFrame(p)};pinta(n);cuadro=requestAnimationFrame(p)};
+    R.oninput=()=>{cancelAnimationFrame(cuadro);pinta()};R.onchange=()=>ir(Math.round(+R.value));
+    R.onkeydown=e=>{const v=b.k.indexOf(H.value),d={ArrowRight:v+1,ArrowUp:v+1,ArrowLeft:v-1,ArrowDown:v-1,Home:0,End:2,PageUp:v+1,PageDown:v-1}[e.key];if(d!==undefined){e.preventDefault();ir(d)}};
+    w.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>ir(+x.dataset.n));pinta()})}
+const HORAS=[['','Sin hora'],['09:00','Mañana 9:00'],['15:00','Tarde 15:00'],['20:00','Noche 20:00']],DURA=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[120,'2 horas']],TAM=[[1,'Chica'],[3,'Mediana'],[5,'Grande'],[8,'Muy grande']];
+const horaBien=v=>{const m=/^\s*(\d{1,2}):(\d{2})\s*$/.exec(v||'');return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:''};
+const tamDe=m=>m<=15?1:m<=45?3:m<=90?5:8;
 function openTaskModal(t=null){
+  const h0=horaBien(t?.timeBlock),chips=(L,k)=>`<div class="tm-c" data-tm="${k}">${L.map(([v,n])=>`<button type="button" class="chip" data-v="${v}">${n}</button>`).join('')}</div>`;
   openModal(`
-    <div class="row sp"><h3>${t?'Editar Tarea':'Nueva Tarea'}</h3><button class="ibtn" onclick="closeModal()">✕</button></div>
-    <input id="mtT" value="${t?esc(t.title):''}" placeholder="¿Qué hay que hacer?" autofocus>
-    <div class="g2">
-      <select id="mtP"><option value="">Sin proyecto</option>${S.projects.map(p=>`<option value="${p.id}" ${t?.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select>
-      <select id="mtS">${ST_LIST.map(([k,l])=>`<option value="${k}" ${(t?.status||'todo')===k?'selected':''}>${l}</option>`).join('')}</select>
-      <select id="mtPr"><option value="high" ${t?.priority==='high'?'selected':''}>Prioridad Alta</option><option value="med" ${(!t||t.priority==='med')?'selected':''}>Prioridad Media</option><option value="low" ${t?.priority==='low'?'selected':''}>Prioridad Baja</option></select>
-      <select id="mtEn">${Object.entries(EN_LBL).map(([k,l])=>`<option value="${k}" ${(t?.energy||'profundo')===k?'selected':''}>${l}</option>`).join('')}</select>
-      <input id="mtD" type="date" value="${t?.due||day()}">
-      <input id="mtB" placeholder="Franja (ej. 09:00)" value="${t?.timeBlock||''}">
-      <input id="mtPt" type="number" placeholder="Story Points" value="${t?.points||3}">
-      <input id="mtEm" type="number" placeholder="Min estimados" value="${t?.estMin||45}">
-    </div>
+    <div class="row sp"><h3>${t?'Editar Tarea':'Nueva Tarea'}</h3><button class="ibtn" aria-label="Cerrar" onclick="closeModal()">✕</button></div>
+    <input id="mtT" value="${t?esc(t.title):''}" placeholder="¿Qué hay que hacer?" aria-label="¿Qué hay que hacer?" autofocus>
+    ${barraHTML('mtPr',t?t.priority||'med':'med')}
+    ${barraHTML('mtEn',t?t.energy||'rapido':'rapido')}
+    <div class="tm-f"><label for="mtD"><b>¿Qué día?</b></label><input id="mtD" type="date" value="${t?t.due||'':day()}"></div>
+    <div class="tm-f"><b>¿A qué hora la vas a hacer?</b>${chips(HORAS,'mtB')}<label class="tm-o"><span class="sub">Otra hora</span><input id="mtB" type="time" value="${h0}"></label></div>
+    <div class="tm-f"><b>¿Cuánto tiempo te va a llevar?</b>${chips(DURA,'mtEm')}<label class="tm-o"><span class="sub">Otra duración, en minutos</span><input id="mtEm" type="number" inputmode="numeric" min="1" max="1440" value="${t?.estMin||45}"></label></div>
+    <div class="tm-r" id="mtRes" aria-live="polite"></div>
+    <details class="tm-m" ${t?'open':''}><summary>Más opciones</summary><div class="grid" style="gap:12px;margin-top:10px">
+      <div class="g2"><label class="sub">Proyecto<select id="mtP"><option value="">Sin proyecto</option>${S.projects.map(p=>`<option value="${p.id}" ${t?.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="sub">Estado<select id="mtS">${ST_LIST.map(([k,l])=>`<option value="${k}" ${(t?.status||'todo')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+      <div class="tm-f"><b>Tamaño de la tarea</b>${chips(TAM,'mtPt')}<input type="hidden" id="mtPt" value="${t?.points||3}"><div class="sub">Son los puntos que suma en tus sprints, para no cargar de más la semana. Si no lo tocás, sale solo de la duración.</div></div>
+    </div></details>
     <label class="row" style="font-size:13px;cursor:pointer"><input type="checkbox" id="mtTop" ${t?.top3?'checked':''} style="width:auto"> Fijar en Top 3 de Hoy</label>
     <div class="row sp">${t?'<button class="btn danger sm" id="mtDel">Borrar</button>':'<span></span>'}<button class="btn alt" id="mtOk">Guardar</button></div>
   `);
+  barras();
+  const V=k=>$('#'+k).value,res=()=>{
+    const m=Math.max(0,Math.round(+V('mtEm')||0)),h=V('mtB'),d=V('mtD'),dur=m>=60?Math.floor(m/60)+' h'+(m%60?' '+m%60+' min':''):m+' min';
+    if(!tocoTam&&m)$('#mtPt').value=tamDe(m);
+    $$('[data-tm] .chip').forEach(b=>{const k=b.parentElement.dataset.tm,on=k==='mtB'?b.dataset.v===h:k==='mtEm'?+b.dataset.v===m:+b.dataset.v===TAM.reduce((a,x)=>Math.abs(x[0]-V('mtPt'))<Math.abs(a-V('mtPt'))?x[0]:a,1);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    const cuando=!d?'':d===day()?'Hoy':d===day(1)?'Mañana':new Date(d+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase());
+    let fin='';if(h&&m){const x=+h.slice(0,2)*60+ +h.slice(3)+m;fin=String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
+    $('#mtRes').textContent=h?[cuando,fin?`de ${h} a ${fin}`:`a las ${h}`].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase())+'. Te reservamos ese rato en tu día.':[cuando,'sin hora fija',m?'unos '+dur:''].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase())+'.'};
+  let tocoTam=!!t,tocoHora=false;
+  $('#mtB').oninput=()=>{tocoHora=true;res()};['mtD','mtEm'].forEach(k=>$('#'+k).oninput=res);
+  $$('[data-tm] .chip').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.tm;if(k==='mtPt')tocoTam=true;if(k==='mtB')tocoHora=true;$('#'+k).value=b.dataset.v;res()});res();
   if(t)$('#mtDel').onclick=()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id);save();closeModal();render();};
   $('#mtOk').onclick=()=>{
     const title=$('#mtT').value.trim(); if(!title) return;
     const pid=$('#mtP').value, proj=byId(S.projects,pid);
-    const data={title,projectId:pid,areaId:proj?.areaId||S.areas[0]?.id||'',clientId:proj?.clientId||'',status:$('#mtS').value,priority:$('#mtPr').value,energy:$('#mtEn').value,due:$('#mtD').value,timeBlock:$('#mtB').value,points:Number($('#mtPt').value||3),estMin:Number($('#mtEm').value||30),top3:$('#mtTop').checked};
+    const data={title,projectId:pid,areaId:proj?.areaId||S.areas[0]?.id||'',clientId:proj?.clientId||'',status:$('#mtS').value,priority:$('#mtPr').value,energy:$('#mtEn').value,due:$('#mtD').value,timeBlock:$('#mtB').value||(tocoHora?'':t&&!h0&&t.timeBlock||''),points:Number($('#mtPt').value||3),estMin:Math.min(1440,Math.max(1,Math.round(+$('#mtEm').value)||30)),top3:$('#mtTop').checked};
     if(t){const prev=t.status;Object.assign(t,data);if(data.status==='done'&&prev!=='done')setTaskStatus(t.id,'done');else{save();render();}}
     else{S.tasks.unshift({id:uid(),sprintId:S.sprints[0]?.id||'',startDate:day(),actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:[],subtasks:[],rewarded:false,updatedAt:day(),...data});save();render();}
     closeModal();
