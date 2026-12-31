@@ -74,7 +74,7 @@ function abrir(tipo){
       :`<input id="rapT" enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${tipo==='idea'?'¿Qué se te ocurrió?':'¿Qué tenés que hacer?'}" aria-label="${tipo==='idea'?'Idea':'Tarea'}">
       ${tipo==='tarea'?'<div class="sub">Si escribís «mañana a las 10», la fecha se pone sola.</div>':''}`}
       <button class="btn alt rap-ok">${p?(tipo==='venta'?'Anotar venta':'Anotar gasto'):'Guardar'}</button>
-      <div class="row sp rap-f"><button type="button" class="caphelp" data-r="voz">Decirlo por voz</button><button type="button" class="caphelp" data-r="mas">${tipo==='idea'?'':'Cargar con detalles'}</button></div></form>`;
+      <div class="row sp rap-f"><button type="button" class="caphelp" data-r="voz">Decirlo por voz</button><button type="button" class="caphelp" data-r="mas">${tipo==='idea'?'':'Cargar con detalles'}</button></div>${!window.traerTexto?'':'<button type="button" class="caphelp" data-r="doc">Traer una nota o un documento</button>'}</form>`;
     if(p){$q('#rapM').value=val.m;$q('#rapC').value=val.c;$q('#rapM').oninput=e=>{val.m=e.target.value;ver()};$q('#rapC').oninput=e=>{val.c=e.target.value;deduce();sug()};
       $q('#rapM').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$q('#rapC').focus()}};deduce();ver();$q('#rapM').focus()}
     else{$q('#rapT').value=val.t;$q('#rapT').oninput=e=>{val.t=e.target.value};$q('#rapT').focus()}
@@ -83,6 +83,7 @@ function abrir(tipo){
   ov.onclick=e=>{
     if(e.target===ov)return quitar();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.r==='x')return quitar();
+    if(d.r==='doc'){const t=plata(tipo)?'':val.t;quitar();return traerTexto(t)}
     if(d.r==='voz'){quitar();return openCapture({listen:true})}
     if(d.r==='mas'){const p=plata(tipo),pre={title:val.c,amount:monto(val.m)||'',type:tipo==='venta'?'ingreso':'egreso',scope:dest==='personal'?'personal':'biz',negId:dest==='personal'?'':dest,_mas:true},t=val.t;quitar();
       if(p){if(!window.esPro||!esPro()){go('finance');const m=document.getElementById('fsM'),c=document.getElementById('fsT');if(m){m.value=pre.amount;c.value=pre.title}return}return finOpen('',pre)}
