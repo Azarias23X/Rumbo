@@ -1667,9 +1667,9 @@ const barraHTML=(id,v)=>{const b=BARRAS[id],i=Math.max(0,b.k.indexOf(v));return 
 function barras(){
   $$('[data-bar]').forEach(w=>{const b=BARRAS[w.dataset.bar],R=w.querySelector('[type=range]'),H=w.querySelector('[type=hidden]');let cuadro=0;
     /* n: el nivel elegido; mientras la barra se acomoda, ya es el de destino */
-    const pinta=(n=Math.round(+R.value))=>{const v=+R.value,i=Math.min(1,Math.floor(v)),f=v-i,c=b.c[i].map((x,q)=>Math.round(x+(b.c[i+1][q]-x)*f));
+    const pinta=(n=Math.round(+R.value))=>{const v=+R.value,i=Math.min(1,Math.floor(v)),f=v-i,c=b.c[i].map((x,q)=>Math.round(x+(b.c[i+1][q]-x)*f)),antes=H.value;
       w.style.setProperty('--bc',`rgb(${c})`);w.style.setProperty('--bp',v/2);H.value=b.k[n];R.setAttribute('aria-valuetext',b.n[n]+'. '+b.d[n]);
-      w.querySelector('.bar3-d').textContent=b.d[n];w.querySelectorAll('[data-n]').forEach((x,q)=>x.classList.toggle('on',q===n))};
+      w.querySelector('.bar3-d').textContent=b.d[n];w.querySelectorAll('[data-n]').forEach((x,q)=>x.classList.toggle('on',q===n));if(antes!==H.value)w.dispatchEvent(new Event('nivel'))};
     /* al soltar se acomoda sola en el nivel más cercano */
     const ir=n=>{cancelAnimationFrame(cuadro);n=Math.max(0,Math.min(2,n));if(matchMedia('(prefers-reduced-motion:reduce)').matches){R.value=n;return pinta(n)}const a=+R.value,t0=performance.now(),p=t=>{const k=Math.min(1,Math.max(0,(t-t0)/180));R.value=a+(n-a)*(1-(1-k)**3);if(k>=1)R.value=n;pinta(n);if(k<1&&w.isConnected)cuadro=requestAnimationFrame(p)};pinta(n);cuadro=requestAnimationFrame(p)};
     R.oninput=()=>{cancelAnimationFrame(cuadro);pinta()};R.onchange=()=>ir(Math.round(+R.value));
@@ -1677,6 +1677,8 @@ function barras(){
     w.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>ir(+x.dataset.n));pinta()})}
 const HORAS=[['','Sin hora'],['09:00','Mañana 9:00'],['15:00','Tarde 15:00'],['20:00','Noche 20:00']],DURA=[[15,'15 min'],[30,'30 min'],[45,'45 min'],[60,'1 hora'],[120,'2 horas']],TAM=[[1,'Chica'],[3,'Mediana'],[5,'Grande'],[8,'Muy grande']];
 const horaBien=v=>{const m=/^\s*(\d{1,2}):(\d{2})\s*$/.exec(v||'');return m&&+m[1]<24&&+m[2]<60?m[1].padStart(2,'0')+':'+m[2]:''};
+/* minutos estimados según la energía que pide */
+const ESTIMA={baja:15,rapido:30,profundo:60};
 const tamDe=m=>m<=15?1:m<=45?3:m<=90?5:8;
 function openTaskModal(t=null){
   const h0=horaBien(t?.timeBlock),chips=(L,k)=>`<div class="tm-c" data-tm="${k}">${L.map(([v,n])=>`<button type="button" class="chip" data-v="${v}">${n}</button>`).join('')}</div>`;
@@ -1687,11 +1689,11 @@ function openTaskModal(t=null){
     ${barraHTML('mtEn',t?t.energy||'rapido':'rapido')}
     <div class="tm-f"><label for="mtD"><b>¿Qué día?</b></label><input id="mtD" type="date" value="${t?t.due||'':day()}"></div>
     <div class="tm-f"><b>¿A qué hora la vas a hacer?</b>${chips(HORAS,'mtB')}<label class="tm-o"><span class="sub">Otra hora</span><input id="mtB" type="time" value="${h0}"></label></div>
-    <div class="tm-f"><b>¿Cuánto tiempo te va a llevar?</b>${chips(DURA,'mtEm')}<label class="tm-o"><span class="sub">Otra duración, en minutos</span><input id="mtEm" type="number" inputmode="numeric" min="1" max="1440" value="${t?.estMin||45}"></label></div>
     <div class="tm-r" id="mtRes" aria-live="polite"></div>
     <details class="tm-m" ${t?'open':''}><summary>Más opciones</summary><div class="grid" style="gap:12px;margin-top:10px">
       <div class="g2"><label class="sub">Proyecto<select id="mtP"><option value="">Sin proyecto</option>${S.projects.map(p=>`<option value="${p.id}" ${t?.projectId===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
       <label class="sub">Estado<select id="mtS">${ST_LIST.map(([k,l])=>`<option value="${k}" ${(t?.status||'todo')===k?'selected':''}>${l}</option>`).join('')}</select></label></div>
+      <div class="tm-f"><b>¿Cuánto tiempo te va a llevar?</b>${chips(DURA,'mtEm')}<label class="tm-o"><span class="sub">Otra duración, en minutos</span><input id="mtEm" type="number" inputmode="numeric" min="1" max="1440" value="${t?.estMin||ESTIMA[t?.energy]||30}"></label><div class="sub">Si no lo tocás, lo estimamos según la energía y el enfoque.</div></div>
       <div class="tm-f"><b>Tamaño de la tarea</b>${chips(TAM,'mtPt')}<input type="hidden" id="mtPt" value="${t?.points||3}"><div class="sub">Son los puntos que suma en tus sprints, para no cargar de más la semana. Si no lo tocás, sale solo de la duración.</div></div>
     </div></details>
     <label class="row" style="font-size:13px;cursor:pointer"><input type="checkbox" id="mtTop" ${t?.top3?'checked':''} style="width:auto"> Fijar en Top 3 de Hoy</label>
@@ -1705,9 +1707,11 @@ function openTaskModal(t=null){
     const cuando=!d?'':d===day()?'Hoy':d===day(1)?'Mañana':new Date(d+'T12:00').toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'}).replace(/^./,x=>x.toUpperCase());
     let fin='';if(h&&m){const x=+h.slice(0,2)*60+ +h.slice(3)+m;fin=String(Math.floor(x/60)%24).padStart(2,'0')+':'+String(x%60).padStart(2,'0')}
     $('#mtRes').textContent=h?[cuando,fin?`de ${h} a ${fin}`:`a las ${h}`].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase())+'. Te reservamos ese rato en tu día.':[cuando,'sin hora fija',m?'unos '+dur:''].filter(Boolean).join(', ').replace(/^./,x=>x.toUpperCase())+'.'};
-  let tocoTam=!!t,tocoHora=false;
-  $('#mtB').oninput=()=>{tocoHora=true;res()};['mtD','mtEm'].forEach(k=>$('#'+k).oninput=res);
-  $$('[data-tm] .chip').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.tm;if(k==='mtPt')tocoTam=true;if(k==='mtB')tocoHora=true;$('#'+k).value=b.dataset.v;res()});res();
+  /* lo que la persona ya ajustó a mano no se pisa */
+  let tocoDur=!!t&&(t.estMin||30)!==ESTIMA[t.energy],tocoTam=!!t&&(t.points||3)!==tamDe(t.estMin||30),tocoHora=false;
+  $('[data-bar=mtEn]').addEventListener('nivel',()=>{if(!tocoDur)$('#mtEm').value=ESTIMA[V('mtEn')];res()});
+  $('#mtB').oninput=()=>{tocoHora=true;res()};$('#mtD').oninput=res;$('#mtEm').oninput=()=>{tocoDur=true;res()};
+  $$('[data-tm] .chip').forEach(b=>b.onclick=()=>{const k=b.parentElement.dataset.tm;if(k==='mtPt')tocoTam=true;if(k==='mtB')tocoHora=true;if(k==='mtEm')tocoDur=true;$('#'+k).value=b.dataset.v;res()});res();
   if(t)$('#mtDel').onclick=()=>{S.tasks=S.tasks.filter(x=>x.id!==t.id);save();closeModal();render();};
   $('#mtOk').onclick=()=>{
     const title=$('#mtT').value.trim(); if(!title) return;
