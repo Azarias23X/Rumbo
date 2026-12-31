@@ -45,7 +45,7 @@ function guardarTexto(tipo,t){
     tipo==='idea'?[des]:[['Detallar',()=>openTaskModal(byId(S.tasks,id))],des]);
 }
 function abrir(tipo){
-  quitar();const mem=LS.get('rumbo_rapido',{});tipo=TIPOS.some(t=>t[0]===tipo)?tipo:mem.tipo||'gasto';
+  quitar();const mem=LS.get('rumbo_rapido',{});tipo=TIPOS.some(t=>t[0]===tipo)?tipo:mem.tipo||(S.settings.prog?'tarea':'gasto');
   const val={m:'',c:'',t:''};let dest='',tocado=false;
   ov=document.createElement('div');ov.className='cap rap';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Anotar rápido');
   document.body.appendChild(ov);

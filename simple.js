@@ -17,7 +17,7 @@ const opciones=actual=>MODOS.map(m=>`<button class="card modo-op" data-modo="${m
 
 function poner(id){
   S.settings.modo=id;
-  if(id==='simple'){delete S.settings.caminoPend;if(!RUTAS.includes(UI.route))UI.route='today'}
+  if(id==='simple'){if(S.settings.caminoPend&&!S.settings.prog&&window.rumboProg)rumboProg.iniciar();delete S.settings.caminoPend;if(!RUTAS.includes(UI.route))UI.route='today'}
   save();document.body.classList.toggle('modo-simple',id==='simple');
 }
 /* en Ajustes van chicas: la explicación se abre al tocar */
