@@ -1611,7 +1611,7 @@ function openCmd(){
     S.tasks.filter(t=>!nq||nz(t.title).includes(nq)).slice(0,4).forEach(t=>hits.push({ico:'✓',l:t.title,s:'Tarea',fn:()=>{closeModal();openTaskModal(t);}}));
     S.projects.filter(p=>!nq||nz(p.name).includes(nq)).slice(0,3).forEach(p=>hits.push({ico:'📁',l:p.name,s:'Hub Proyecto',fn:()=>{closeModal();openHub(p.id);}}));
     S.knowledge.filter(k=>!nq||nz(k.title).includes(nq)).slice(0,3).forEach(k=>hits.push({ico:'📄',l:k.title,s:'Segundo Cerebro',fn:()=>{UI.kId=k.id;UI.kTab='editor';closeModal();go('knowledge');}}));
-    hits.push({ico:'⚡',l:'Plantilla: Nuevo Proyecto Completo',s:'Acción',fn:()=>{closeModal();runTemplate('proj');}});
+    hits.push({ico:'⚡',l:'Nuevo proyecto',s:'Acción',fn:()=>{closeModal();runTemplate('proj');}});
     hits.push({ico:'🔄',l:'Plantilla: Revisión Semanal',s:'Acción',fn:()=>{closeModal();runTemplate('rev');}});
     hits.push({ico:'🧩',l:'Configurar Módulos',s:'Sistema',fn:()=>{closeModal();openModulesModal();}});
     $('#cmdList').innerHTML=hits.map((h,i)=>`<button class="card-in row sp" data-ci="${i}"><span>${h.ico} <b>${esc(h.l)}</b></span><span class="sub">${h.s}</span></button>`).join('');
@@ -1623,9 +1623,8 @@ function openCmd(){
 function runTemplate(type){
   if(type==='proj'){
     const pid=uid();
-    S.projects.unshift({id:pid,name:'Nuevo Proyecto Modular',areaId:S.areas[0]?.id||'',okrId:'',clientId:'',status:'activo',priority:'med',due:day(14),budget:1000,scope:'Alcance inicial.',goal:'Entregar en tiempo y forma.',milestones:[{id:uid(),title:'Hito 1',date:day(7),done:false}],risks:[],changelog:[]});
-    ['1. Briefing','2. Producción','3. Entrega'].forEach(t=>S.tasks.unshift({id:uid(),title:t,projectId:pid,sprintId:S.sprints[0]?.id||'',areaId:S.areas[0]?.id||'',clientId:'',status:'todo',priority:'med',points:3,energy:'profundo',due:day(7),startDate:day(),timeBlock:'',estMin:60,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:false,updatedAt:day()}));
-    save(); go('projects'); toast('📁 Proyecto completo creado');
+    S.projects.unshift({id:pid,name:'Nuevo proyecto',areaId:S.areas[0]?.id||'',okrId:'',clientId:'',status:'activo',priority:'med',due:day(14),budget:0,scope:'',goal:'',milestones:[],risks:[],changelog:[]});
+    save(); go('projects'); toast('📁 Proyecto creado');
   } else if(type==='rev'){
     const dn=S.tasks.filter(t=>t.status==='done').length, fs=finStats();
     S.reviews.unshift({id:uid(),period:'Semanal',date:day(),wins:`${dn} tareas cerradas · ${money(fs.inc)} cobrados`,bottlenecks:'Revisar tareas bloqueadas.',nextFocus:'Completar Top 3 cada mañana.',metrics:`${dn} tareas · ${money(fs.inc)}`});
@@ -2418,19 +2417,18 @@ const pj=id=>byId(S.projects,id),sh=p=>(p.show=p.show||{budget:false,progress:fa
 const _rt=runTemplate;runTemplate=function(t){return t==='proj'?projModal(null):_rt(t)};
 function projModal(id){const p=id?pj(id):null,s=p?sh(p):{budget:false,progress:false,rate:false};
  openModal(`<div class="row sp"><h3>${p?'Editar proyecto':'Nuevo proyecto'}</h3><button class="ibtn" onclick="closeModal()" aria-label="Cerrar">✕</button></div>
- <label class="sub">Nombre del proyecto<input id="pjN" maxlength="80" value="${p?esc(p.name):''}" placeholder="Nuevo Proyecto Modular" autofocus></label>
- ${p?'':`<label class="row" style="gap:8px"><input type="checkbox" id="pjT" checked style="width:auto;flex:none"><span>Crear con tareas iniciales (Briefing, Producción, Entrega)</span></label>`}
+ <label class="sub">Nombre del proyecto<input id="pjN" maxlength="80" value="${p?esc(p.name):''}" placeholder="Nuevo proyecto" autofocus></label>
  <div class="sub" style="margin-top:4px"><b>Datos opcionales</b> (ocultos salvo que los actives)</div>
  <label class="row" style="gap:8px"><input type="checkbox" id="pjB" ${s.budget?'checked':''} style="width:auto;flex:none"><span>Mostrar presupuesto</span></label>
- <label class="sub" id="pjBw" style="${s.budget?'':'display:none'}">Presupuesto<input id="pjBv" type="number" min="0" value="${p?(p.budget||0):1000}"></label>
+ <label class="sub" id="pjBw" style="${s.budget?'':'display:none'}">Presupuesto<input id="pjBv" type="number" min="0" value="${p?(p.budget||0):''}"></label>
  <label class="row" style="gap:8px"><input type="checkbox" id="pjG" ${s.progress?'checked':''} style="width:auto;flex:none"><span>Mostrar avance</span></label>
  <label class="row" style="gap:8px"><input type="checkbox" id="pjR" ${s.rate?'checked':''} style="width:auto;flex:none"><span>Mostrar valor por hora</span></label>
  <div class="row sp" style="gap:8px;flex-wrap:wrap;margin-top:8px">${p?'<button class="btn ghost sm" id="pjDel" style="color:#d9371b">Eliminar</button>':'<span></span>'}<div class="row" style="gap:8px"><button class="btn ghost sm" onclick="closeModal()">Cancelar</button><button class="btn sm" id="pjOk">${p?'Guardar':'Crear proyecto'}</button></div></div>`);
  $('#pjB').onchange=e=>{$('#pjBw').style.display=e.target.checked?'':'none'};
  $('#pjN').onkeydown=e=>{if(e.key==='Enter')$('#pjOk').click()};
- $('#pjOk').onclick=()=>{const name=$('#pjN').value.trim()||'Nuevo Proyecto Modular',f={budget:$('#pjB').checked,progress:$('#pjG').checked,rate:$('#pjR').checked},bv=Number($('#pjBv').value)||0;
+ $('#pjOk').onclick=()=>{const name=$('#pjN').value.trim()||'Nuevo proyecto',f={budget:$('#pjB').checked,progress:$('#pjG').checked,rate:$('#pjR').checked},bv=Number($('#pjBv').value)||0;
   if(p){p.name=name;p.show=f;if(f.budget)p.budget=bv;save();closeModal();render();toast('Proyecto actualizado')}
-  else{_rt('proj');const q=S.projects[0];q.name=name;q.show=f;if(f.budget)q.budget=bv;if(!$('#pjT').checked)S.tasks=S.tasks.filter(t=>t.projectId!==q.id);save();closeModal();render();toast('Proyecto «'+name+'» creado')}};
+  else{_rt('proj');const q=S.projects[0];q.name=name;q.show=f;if(f.budget)q.budget=bv;save();closeModal();render();toast('Proyecto «'+name+'» creado')}};
  const d=$('#pjDel');if(d)d.onclick=()=>confirmDel(p)}
 function confirmDel(p){const n=S.tasks.filter(t=>t.projectId===p.id).length;
  openModal(`<h3>¿Eliminar «${esc(p.name)}»?</h3><p class="sub">Esta acción no se puede deshacer.${n?` El proyecto tiene ${n} tarea${n>1?'s':''}.`:''}</p>${n?`<label class="row" style="gap:8px"><input type="checkbox" id="pjAll" style="width:auto;flex:none"><span>También eliminar sus ${n} tareas (si no, quedan sin proyecto)</span></label>`:''}<div class="row" style="gap:8px;justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost sm" id="pjNo">Cancelar</button><button class="btn sm" id="pjYes" style="background:#d9371b;color:#fff">Sí, eliminar</button></div>`);
