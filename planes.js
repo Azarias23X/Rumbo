@@ -29,6 +29,10 @@ function redraw() {
   window.rumboRedraw ? window.rumboRedraw() : window.render();
 }
 async function refresh() {
+  if (cloud.user()) {                             // con la sesión sin renovar contestaría «gratis»
+    const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
+    if (!session) return;
+  }
   const { data, error } = await sb.rpc('my_plan');
   if (error || !data) return;                     // sin conexión o sin planes.sql: queda la última copia
   const before = JSON.stringify(window.rumboPlan);

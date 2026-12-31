@@ -40,6 +40,7 @@ async function askServer(system, text, ctx) {
   });
   return (r && r.text) || '';
 }
+window.rumboChat = { on: () => !!cloud.user() && (checkedFor ? !!has.chat : localStorage.getItem('rumbo_ia') === cloud.user().id), pedir: body => call('ai', { action: 'chat', ...body }) };
 /* Diagnóstico: dice en palabras por qué la IA incluida responde o no. */
 async function testAI() {
   if (!cloud.user()) return 'Iniciá sesión para usar la IA incluida.';
@@ -106,7 +107,7 @@ async function tick() {
   try {
     const user = cloud.user();
     if (user && checkedFor !== user.id) {
-      try { has = await call('ai', { action: 'status' }); checkedFor = user.id; } catch (e) { /* se reintenta */ }
+      try { has = (await call('ai', { action: 'status' })) || has; const antes = window.rumboChat.on(); checkedFor = user.id; has.chat ? localStorage.setItem('rumbo_ia', user.id) : localStorage.removeItem('rumbo_ia'); if (antes !== window.rumboChat.on() && window.rumboRedraw && !document.querySelector('#modalRoot > *')) window.rumboRedraw(); } catch (e) { /* se reintenta */ }
     }
     if (!supported) pushState = 'nosupport';
     else if (!user) pushState = 'login';

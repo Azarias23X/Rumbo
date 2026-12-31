@@ -4,7 +4,7 @@
 const sencillo=()=>S.settings.modo==='simple';
 const svg=(d,n=22)=>`<svg viewBox="0 0 24 24" width="${n}" height="${n}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 const ESTRELLA='<path d="M12 3l2.7 5.6 6.1.8-4.5 4.2 1.2 6-5.5-3-5.5 3 1.2-6L3.2 9.4l6.1-.8z"/>';
-const RUTAS=['today','habits','finance','rpg','settings','tutorial'];
+const RUTAS=['today','ia','habits','finance','rpg','settings','tutorial'];
 const MODOS=[
   {id:'simple',n:'Sencilla',d:'Anotás, tachás y listo. Sin etiquetas, proyectos ni tableros para mantener.',
    ideal:'Ideal si te abruman las apps complejas, si empezaste varios sistemas y los dejaste, o si solo querés no olvidarte de nada.',
