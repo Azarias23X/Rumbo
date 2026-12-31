@@ -89,5 +89,36 @@
     }
    ]
   }
- ]
+ ],
+ "share_target": {
+  "action": "./compartir",
+  "method": "POST",
+  "enctype": "multipart/form-data",
+  "params": {
+   "title": "title",
+   "text": "text",
+   "url": "url",
+   "files": [
+    {
+     "name": "archivos",
+     "accept": [
+      "text/plain",
+      "text/markdown",
+      "text/csv",
+      "text/html",
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.oasis.opendocument.text",
+      ".txt",
+      ".md",
+      ".csv",
+      ".html",
+      ".pdf",
+      ".docx",
+      ".odt"
+     ]
+    }
+   ]
+  }
+ }
 }

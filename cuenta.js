@@ -244,7 +244,7 @@ async function wipeDevice() {
   localStorage.removeItem('rumbo_os_v1');
   localStorage.removeItem('rumbo_os_v1_danado');
   root.rumboFiles?.close(); (await db()).close();
-  await Promise.all(['rumbo-cloud', 'rumbo-att', 'rumbo-sw'].map(n => new Promise(r => {
+  await Promise.all(['rumbo-cloud', 'rumbo-att', 'rumbo-sw', 'rumbo-share'].map(n => new Promise(r => {
     const q = indexedDB.deleteDatabase(n); q.onsuccess = q.onerror = q.onblocked = () => r();
   })));
   location.replace(HOME);
