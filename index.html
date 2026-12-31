@@ -334,8 +334,8 @@ button.crest{border:3px solid #3b2410;cursor:pointer}.compass{pointer-events:aut
 .px1{animation:pxa 22s ease-in-out infinite alternate}.px2{animation:pxa 14s ease-in-out infinite alternate-reverse}@keyframes pxa{to{transform:translateX(9px)}}
 .talk .bgs svg{height:100%}
 @media (min-width:900px){.talk .bgs svg{left:50%;right:auto;width:640px;transform:translateX(-50%)}.talk{background:radial-gradient(#2b1a3a,#0e0814)}}
-.abub{position:fixed;z-index:75;left:10px;right:10px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:520px;margin:auto;display:grid;grid-template-columns:62px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:10px 12px;border-radius:16px;color:#3b2410;font-family:'IM Fell English',Georgia,serif;font-size:16px;line-height:1.35;background:radial-gradient(120% 90% at 50% 0,#f6e9c1,#e3cc93 70%,#cfae6c);box-shadow:inset 0 0 0 2px #6b4115,inset 0 0 0 5px #ecdcae,0 10px 26px rgba(0,0,0,.4);animation:abin .4s cubic-bezier(.2,1.4,.4,1)}
-.abub.out{opacity:0;transform:translateY(16px);transition:.4s}.abav{width:62px;height:62px;border-radius:50%;background:radial-gradient(#fff7d6,#d9bf86);border:2px solid #6b4115;overflow:hidden}.abav svg{width:100%;height:100%}
+.abub{position:fixed;z-index:58;left:12px;right:78px;bottom:calc(92px + env(safe-area-inset-bottom,0px));width:fit-content;max-width:min(360px,calc(100vw - 90px));cursor:pointer;display:grid;grid-template-columns:42px minmax(0,1fr) 30px;gap:9px;align-items:center;padding:6px 4px 6px 7px;border-radius:16px;color:#3b2410;font-family:'IM Fell English',Georgia,serif;font-size:16px;line-height:1.25;background:radial-gradient(120% 90% at 50% 0,#f6e9c1,#e3cc93 70%,#cfae6c);box-shadow:inset 0 0 0 2px #6b4115,0 8px 20px rgba(0,0,0,.3);animation:abin .4s cubic-bezier(.2,1.4,.4,1)}body:has(.abub) .tut-q{visibility:hidden}@media(min-width:900px){.abub{left:auto}}
+.abub.out{opacity:0;transform:translateY(16px);transition:.4s}.abav{width:42px;height:42px;border-radius:50%;background:radial-gradient(#fff7d6,#d9bf86);border:2px solid #6b4115;overflow:hidden}.abav svg{width:100%;height:100%}
 .abx{background:none;border:0;font-size:22px;color:#6b4115;cursor:pointer;align-self:start}
 @keyframes abin{from{opacity:0;transform:translateY(24px) scale(.96)}}
 .hud{background:repeating-linear-gradient(95deg,#00000012 0 2px,transparent 2px 7px),linear-gradient(#6a4423,#3a2410 60%,#2d1b0c);position:relative}
@@ -2236,27 +2236,38 @@ async function vzSpeak(text,onEnd){vzStop();const id=VZ.run,done=()=>{if(id===VZ
 function speak(t,m){vzSpeak(t,()=>m(0))}
 /* ---- Aldo habla solo ---- */
 const UN=()=>((S.settings&&S.settings.userName)||'').trim();
-const withName=t=>{const n=UN();if(!n||t.includes(n)||Math.random()>.6)return t;const c=t[0];return /[¡¿]/.test(c)?c+n+', '+t.charAt(1).toLowerCase()+t.slice(2):n+', '+t.charAt(0).toLowerCase()+t.slice(1)};
+const withName=t=>{const n=UN().split(' ')[0];if(!n||t.includes(n)||Math.random()>.6)return t;const c=t[0];return /[¡¿]/.test(c)?c+n+', '+t.charAt(1).toLowerCase()+t.slice(2):n+', '+t.charAt(0).toLowerCase()+t.slice(1)};
+/* lo dice en un globo: una idea y nada más */
+const corto=(t,n)=>{t=String(t||'');return t.length>n?t.slice(0,n-1).replace(/\s+\S*$/,'')+'…':t};
 const EVL={
-deuda:d=>[`${d.n>1?'Tenés '+d.n+' deudas por atender':'Ojo con la deuda «'+d.titulo+'»'}: ${d.estado}. Esto no se puede pasar por alto. ¿La resolvemos hoy?`,`La deuda «${d.titulo}» ${d.estado}. Saldo: ${d.saldo}. Yo me ocupo de recordártelo hasta que quede saldada.`],
-logro:d=>[`¡${d.nombre}! Eso sí que se ve bien. Pero apuesto a que podés con el siguiente.`,`Logro desbloqueado: ${d.nombre}. Me emociona. ¿Vamos por otro más grande?`,`¡Mirá eso, ${d.nombre}! Y todavía te queda mucho mapa por delante.`],
-nivel:d=>[`¡Nivel ${d.nivel}! Ya no sos el mismo que arrancó. ¿Vamos por el siguiente?`,`Subiste al nivel ${d.nivel}. Yo ya lo sabía, pero me encanta verlo.`],
-jefe:()=>['¡Lo derrotaste! Eso fue épico. Que se enteren todos en el reino.','El jefe cayó. Y vos seguís de pie. ¿Quién viene ahora?'],
-estacion:d=>[`Llegamos a ${d.lugar}. Mirá esos paisajes. Vale la pena cada paso.`,`${d.lugar}, en ${d.bioma}. Un buen lugar para pensar el próximo movimiento.`],
-abandono:d=>[`Che… hace ${d.dias} días que no avanzás. Yo acá, con la brújula en la mano, esperándote.`,`Pensé que me habías abandonado. No es un reproche… bueno, un poquito sí. Volvé con una sola tarea chica.`,`${d.dias} días sin noticias tuyas. El mapa se llenó de polvo. Hoy, aunque sea un paso, ¿sí?`]};
-const EVT={deuda:'Recordá con firmeza y cariño que la deuda "{titulo}" {estado} (saldo {saldo}, acreedor {acreedor}); hay {vencidas} vencidas. Insistí en que no se puede pasar por alto y proponé pagar o renegociar hoy.',logro:'Felicitá con entusiasmo a la persona por el logro "{nombre}" y desafiala a ir por algo más grande. Mencioná algo concreto de su contexto si ayuda.',nivel:'Celebrá que subió al nivel {nivel} y retala a llegar al siguiente.',jefe:'Celebrá de forma épica que derrotó a un jefe y desafiala a la próxima aventura.',estacion:'Comentá con curiosidad que llegaron a "{lugar}" ({bioma}) y animala a seguir caminando.',abandono:'Estás decepcionado y te sentís un poco abandonado porque hace {dias} días que la persona no avanza. Mostrá la herida con cariño y algo de ironía, sin culpar con dureza, e invitala a volver hoy con una acción pequeña.'};
-const AB={q:[],busy:false,last:0};
-function aldoSays(ev,d){d=d||{};if(S.rpg.autoTalk===false)return;if(ev==='estacion'&&Date.now()-AB.last<30000)return;AB.q.push([ev,d]);if(!AB.busy)abNext()}
-async function abNext(){const it=AB.q.shift();if(!it){AB.busy=false;return}AB.busy=true;const[ev,d]=it,v=vit(),mood=ev==='abandono'?'cansado':ev==='estacion'?'animado':'radiante';
- let t=null;if(window.RumboAI&&RumboAI.on()){const p=(EVT[ev]||'').replace(/\{(\w+)\}/g,(_,k)=>d[k]);t=await RumboAI.ask('Sos Aldo, un explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, voseo. Respondé en 1 o 2 frases cortas, sin comillas ni emojis.',p,{nivel:lvl(),racha:S.rpg.streak,vencidas:v.od,estado:v.mood,pendientes:S.tasks.filter(x=>x.status!=='done').slice(0,3).map(x=>x.title)})}
+deuda:d=>d.n>1?[`Tenés ${d.n} deudas por atender. ¿Vemos una?`]:[`«${corto(d.titulo,28)}» ${d.estado}. ¿La vemos hoy?`],
+logro:d=>[`¡${corto(d.nombre,38)}! Bien ahí.`,`¡${corto(d.nombre,38)}! ¿Vamos por otro?`],
+nivel:d=>[`¡Nivel ${d.nivel}! Se nota el camino.`,`¡Nivel ${d.nivel}! Yo ya lo sabía.`],
+jefe:()=>['¡Lo derrotaste! Qué batalla.','El jefe cayó y vos seguís de pie.'],
+estacion:d=>[`Llegamos a ${d.lugar}. ¡Qué vista!`,`${d.lugar}. Buen lugar para seguir.`],
+abandono:()=>['¡Volviste! Empecemos por algo chico.','Te guardé el lugar. ¿Un paso hoy?','¡Qué bueno verte! ¿Una sola tarea?']};
+const EVT={deuda:'Recordá con firmeza y cariño que la deuda "{titulo}" {estado} (saldo {saldo}, acreedor {acreedor}); hay {vencidas} vencidas. Insistí en que no se puede pasar por alto y proponé pagar o renegociar hoy.',logro:'Felicitá con entusiasmo a la persona por el logro "{nombre}" y desafiala a ir por algo más grande. Mencioná algo concreto de su contexto si ayuda.',nivel:'Celebrá que subió al nivel {nivel} y retala a llegar al siguiente.',jefe:'Celebrá de forma épica que derrotó a un jefe y desafiala a la próxima aventura.',estacion:'Comentá con curiosidad que llegaron a "{lugar}" ({bioma}) y animala a seguir caminando.',abandono:'La persona volvió después de {dias} días. Recibila con alegría, sin reproches ni mencionar los días, e invitala a una acción pequeña.'};
+const AB={q:[],busy:false,last:0,t:0};
+/* Aldo no interrumpe: si hay una ventana abierta, un formulario o alguien escribiendo, espera su turno */
+const abTapado=()=>document.hidden||UI.route==='ia'||document.getElementById('modalRoot').children.length>0||!!document.querySelector('.ptd,.tvid,.foco,.rsm,.coach,.namegate,.cap,.sheet,.cta,.wrp,.talk,.caminos,.recp,#finBar,#saveWarn')||!!(document.activeElement&&document.activeElement.matches('input:not([type=checkbox]):not([type=radio]),textarea,select'));
+const abPeso={jefe:6,nivel:5,abandono:4,logro:3,deuda:2,estacion:1};
+function aldoSays(ev,d){d=d||{};if(S.rpg.autoTalk===false)return;if(ev==='estacion'&&Date.now()-AB.last<30000)return;AB.q.push([ev,d,Date.now()]);if(!AB.busy){AB.busy=true;setTimeout(abNext,1800)}}
+async function abNext(){
+ AB.q=AB.q.filter(x=>Date.now()-x[2]<120000);if(!AB.q.length){AB.busy=false;return}AB.busy=true;if(abTapado())return setTimeout(abNext,1000);
+ /* si pasaron varias cosas juntas, dice solo la más importante: el resto ya salió como aviso */
+ const it=AB.q.sort((a,b)=>abPeso[b[0]]-abPeso[a[0]])[0];AB.q=[];const[ev,d]=it,v=vit(),mood=ev==='abandono'||ev==='estacion'?'animado':'radiante';
+ let t=null;if(window.RumboAI&&RumboAI.on()){const p=(EVT[ev]||'').replace(/\{(\w+)\}/g,(_,k)=>d[k]);t=await RumboAI.ask('Sos Aldo, un explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, voseo. Respondé UNA sola frase de 10 palabras como máximo, sin comillas ni emojis.',p,{nivel:lvl(),racha:S.rpg.streak,vencidas:v.od,estado:v.mood,pendientes:S.tasks.filter(x=>x.status!=='done').slice(0,3).map(x=>x.title)})}
+ if(t&&t.length>75){const f=(t.match(/^.*?[.!?…](?=\s|$)/)||[''])[0];t=f&&f.length<=75?f:null}
  if(!t){const a=EVL[ev](d);t=a[Math.floor(Math.random()*a.length)]}
- t=withName(t);AB.last=Date.now();document.querySelectorAll('.abub').forEach(e=>e.remove());const el=document.createElement('div');el.className='abub';el.setAttribute('role','status');
- el.innerHTML=`<div class="abav">${avatar(mood,G().eq,'').replace('viewBox="-40 -92 80 100"','viewBox="-26 -80 52 52"')}</div><div><div class="cz" style="font-size:11px;opacity:.7">ALDO</div><div class="abtx"></div></div><button class="abx" aria-label="Cerrar">&times;</button>`;
- document.body.appendChild(el);let n=0,tm=null,fin=false,talking=false;const tx=el.querySelector('.abtx'),sv=el.querySelector('.abav svg'),end=()=>{if(fin)return;fin=true;clearInterval(tm);vzStop();el.classList.add('out');setTimeout(()=>{el.remove();abNext()},400)};
- el.querySelector('.abx').onclick=end;tm=setInterval(()=>{tx.textContent=t.slice(0,++n);if(n>=t.length){clearInterval(tm);setTimeout(()=>{if(!talking)end()},Math.max(6000,t.length*85))}},26);
- if(navigator.userActivation&&!navigator.userActivation.hasBeenActive){sv.classList.remove('yap')}else{talking=true;sv.classList.add('yap');setTimeout(end,20000+t.length*200);vzSpeak(t,()=>{talking=false;sv.classList.remove('yap');setTimeout(end,Math.max(2500,(t.length-n)*30+2500))})}}
+ if(abTapado()){AB.q.push(it);return setTimeout(abNext,1000)}
+ if(t.length<45)t=withName(t);AB.last=Date.now();document.querySelectorAll('.abub').forEach(e=>e.remove());const el=document.createElement('div');el.className='abub';el.setAttribute('role','status');
+ el.innerHTML=`<div class="abav">${avatar(mood,G().eq,'').replace('viewBox="-40 -92 80 100"','viewBox="-26 -80 52 52"')}</div><div class="abtx"></div><button class="abx" aria-label="Cerrar">&times;</button>`;
+ document.body.appendChild(el);let n=0,tm=null,fin=false,talking=false;const tx=el.querySelector('.abtx'),sv=el.querySelector('.abav svg'),end=()=>{if(fin)return;fin=true;clearInterval(tm);clearInterval(vig);vzStop();el.classList.add('out');setTimeout(()=>{el.remove();abNext()},400)};
+ const falta=document.createElement('span');falta.style.visibility='hidden';const dicho=document.createElement('span');tx.append(dicho,falta);falta.textContent=t;   /* el globo nace con su tamaño final */
+ const vig=setInterval(()=>{if(abTapado())end()},250);el.onclick=end;tm=setInterval(()=>{dicho.textContent=t.slice(0,++n);falta.textContent=t.slice(n);if(n>=t.length){clearInterval(tm);setTimeout(()=>{if(!talking)end()},Math.max(3500,t.length*70))}},26);
+ if(navigator.userActivation&&!navigator.userActivation.hasBeenActive){sv.classList.remove('yap')}else{talking=true;sv.classList.add('yap');setTimeout(end,9000+t.length*120);vzSpeak(t,()=>{talking=false;sv.classList.remove('yap');setTimeout(end,Math.max(1500,(t.length-n)*30+1500))})}}
 function absDays(){const la=S.rpg.lastAct||S.rpg.lastDay;if(!la)return 0;return Math.floor((new Date(day()+'T12:00')-new Date(la+'T12:00'))/864e5)}
-function checkAbsence(tries){tries=tries||0;if(S.rpg.autoTalk===false)return;const g=G();if(g.absDay===day())return;if(document.querySelector('.coach')&&tries<6)return setTimeout(()=>checkAbsence(tries+1),4000);const d=absDays();if(d>=2){g.absDay=day();save();aldoSays('abandono',{dias:d})}}
+function checkAbsence(tries){tries=tries||0;if(S.rpg.autoTalk===false)return;const g=G();if(g.absDay===day()||window.rumboVuelta)return;if(document.querySelector('.coach')&&tries<6)return setTimeout(()=>checkAbsence(tries+1),4000);const d=absDays();if(d>=2){g.absDay=day();save();aldoSays('abandono',{dias:d})}}
 addEventListener('load',()=>setTimeout(checkAbsence,3500));window.aldoSays=aldoSays;
 /* ---- Fondo de la conversación según el lugar ---- */
 function talkScene(){const i=reach(),k=Math.floor(i/3),ph=phase(),w=wx(),L=LAND[k],t=STN[i][1],nt=ph==='night',sk=SKY[ph],u=(s,x,y,sc,st)=>`<use href="#s-${s}" transform="translate(${x} ${y}) scale(${sc})"${st?` style="${st}"`:''}/>`;
