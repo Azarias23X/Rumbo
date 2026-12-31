@@ -69,6 +69,7 @@ ir=rng.normal(size=(int(.6*R),2))*np.exp(-np.arange(int(.6*R))/R*9)[:,None]; ir=
 mus=sala(mus,.14); mus/=np.sqrt(np.mean(mus**2)); mus*=db(-20)
 v=sf.read(f'voz/{k}_c.wav')[0]; v=fl(v,'highpass',80); v=v+fl(v,'highpass',4000)*.2; e=np.sqrt(uf(v**2,int(.05*R)).clip(1e-9)); v=v/np.sqrt(np.mean(v[e>.2*e.max()]**2)); e=np.sqrt(sosfilt(butter(1,10,'lowpass',fs=R,output='sos'),v**2).clip(1e-6)); v=v*np.minimum(1,(1/e.clip(.3))**.4)*db(-15)
 H=np.zeros((N,2)); pon(H,v,0); H=sala(H,.03); w=int(.2*R); env=uf(mf((uf(np.abs(H[:,0]),int(.05*R))>.012).astype(float),w),w)[:,None]; mus=mus*(1-.34*env)-fl(mus,'bandpass',(600,3500))*(.22*env)
+kf=np.clip((q0-T[18][0]+.05)/.15,0,1)*np.clip((T[20][1]+.25-q0)/.3,0,1); mus*=(1-.5*kf)[:,None]; H*=(1+.22*kf)[:,None]   # la dirección se tiene que entender
 fx=np.zeros((N,2))
 def lee(i): b=subprocess.run(['ffmpeg','-v','error','-i',f'sfx/{i}.mp3','-ac','2','-ar',str(R),'-f','f32le','-'],capture_output=True).stdout; x=np.frombuffer(b,'f4').reshape(-1,2).astype(float); return x/np.abs(x).max()
 SM={i:lee(i) for i in (1105,2380)}; pk={i:np.argmax(uf(np.abs(x).mean(1),200))/R for i,x in SM.items()}
