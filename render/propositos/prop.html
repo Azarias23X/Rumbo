@@ -1,0 +1,31 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="base.css"><style>
+#w{position:absolute;inset:0;overflow:hidden;background:#17131c}#bg,#lu{position:absolute;inset:0;width:1080px;height:1920px}#lu{mix-blend-mode:screen}
+#vi{position:absolute;inset:0;background:radial-gradient(75% 65% at 50% 52%,#0000 55%,#1a081826);z-index:20}
+.cap.o{text-shadow:0 4px 26px #1208207a}.cap.o .g{text-shadow:none;background:linear-gradient(100deg,#ffb03c,#ff6aa8);-webkit-background-clip:text}
+.pil{border-radius:99px;background:#fffaf0;color:#6a4a2a;font:700 42px/88px P;height:88px;text-align:center;z-index:30;box-shadow:0 14px 30px #5a2a0a33}
+</style><div id="w"><img id="bg"><img id="lu"><div id="vi"></div></div><script src="base.js"></script><script>
+window.listo=(async()=>{T=await(await fetch('t.json')).json();const DUR=28.5;window.DUR=DUR;const bg=D.getElementById('bg'),lu=D.getElementById('lu');
+const t2=4.72,t3=T[11][0]-.25,t4=T[16][0]-.18,t5=T[18][0]-.22,CO=[t2,t3,t4],tg=T[2][0]+.3,tv=T[10][1]-.42;
+const cz=t=>{let s=1.012,b=0;for(const c of CO){const d=t-c;if(d<0&&d>-.17){const k=(1+d/.17)**2;s=1.012+.42*k;b=15*k}else if(d>=0&&d<.24){const k=(1-d/.24)**3;s=1.012+.3*k;b=11*k}}return[s,b]};
+F.push(t=>{const[s,b]=cz(t);let h=0;for(const[g,m]of[[tg,1],[tv,.5]])if(t>g)h+=m*Math.exp(-(t-g)*7);const x=Math.sin(t*61)*10*h,tr=`translate(${x}px,${Math.cos(t*53)*8*h}px) scale(${s+.02*h})`;bg.style.transform=lu.style.transform=tr;bg.style.filter=b>.4?`blur(${b}px)`:'';lu.style.filter='blur(26px)';lu.style.opacity=t<t2?.12:.07});
+an(el(W,'a','','inset:0;height:560px;background:linear-gradient(#1d1038e6 55%,#1d103800);z-index:10'),t=>t<t2?{o:.85}:null);
+const O=(a,i,h,o)=>{const n=W.children.length;cap(a,i,h,{c:'#fff',...o});W.children[n].classList.add('o')};
+O('Tu lista de | propósitos *2027',0,T[1][0]-.08,{y:112,s:104,ya:1});O('es la de *2026',1,t2-.05,{y:125,s:108});O('con otro número.',2,t2-.05,{y:243,s:92});
+cap('No te falta | *voluntad.',3,T[4][0]-.1,{y:165,s:112});cap('A «ir al gimnasio»',4,T[6][0]-.12,{y:175,s:88});cap('le faltan *3_cosas:',5,T[6][0]-.12,{y:285,s:104});
+cap('Un *día.',6,T[7][0]-.1,{y:215,s:150});cap('Una *hora.',7,T[8][0]-.1,{y:215,s:150});cap('Y qué hacés | *si_fallás.',8,T[9][0]-.1,{y:170,s:110});
+cap('Deja de ser un deseo',9,t3-.05,{y:180,s:86});cap('y pasa a ser un *plan.',10,t3-.05,{y:290,s:96});
+cap('En *Rumbo',11,T[13][0]-.1,{y:150,s:104});cap('lo cargás en 1 minuto.',12,T[13][0]-.1,{y:272,s:76});
+cap('Te *avisa a la hora',13,T[14][0]-.08,{y:220,s:104});cap('y cada día cumplido',14,t4-.05,{y:170,s:86});cap('*suma_a_tu_racha.',15,t4-.05,{y:276,s:108});
+const pil=(tx,w,y,a,b)=>an(el(W,'a pil',tx,`left:${540-w/2}px;width:${w}px;top:${y}px`),t=>t<a||t>b?null:{s:back((t-a)/.3),o:cl((b-t)/.12)});
+an(el(W,'ej','Datos de ejemplo','top:1760px'),t=>t<t3+.3||t>t4-.1?null:{o:1});
+O('Este año, cambiá',[T[16][0],T[17][0]+.4],t5+.05,{y:510,s:92});O('algo *más_que_el_número.',[T[17][0]+.4,T[17][1]],t5+.05,{y:622,s:76});
+const ct=el(W,'cta','Gratis en rumbopa.com','top:1140px;height:156px;line-height:156px;z-index:30');an(ct,t=>t<T[18][0]+.15?null:{s:back((t-T[18][0]-.15)/.35)*(1+.012*Math.sin((t-T[18][0])*6)),o:1});
+an(el(W,'a','¿Qué propósito repetís<br>todos los años?','left:0;width:1080px;top:1322px;text-align:center;color:#fff;font:700 46px/1.25 P;z-index:30;text-shadow:0 3px 18px #5a1040aa'),t=>{const a=T[19][0]+.1;return t<a?null:{o:cl((t-a)/.25),y:(1-out((t-a)/.3))*30}});
+/* sonidos */
+ev(.02,'papel');ev(tg-.35,'barrido');ev(tg,'golpe',1.4);ev(tg+.05,'plop',1.3);CO.forEach(c=>ev(c,'barrido'));ev(t2+.3,'papel');ev(T[4][1],'sello');
+[0,1,2].forEach(i=>{ev(T[5][0]+.16+i*.32,'tic',.8+i*.2);ev(T[6+i][0]-.05,'papel');ev(T[6+i][0]+.2,'toc',2);ev(T[9][0]+.12+i*.28,'nota',i*2)});for(let i=0;i<5;i++)ev(T[7][0]+.15+i*.14,'reloj');ev(T[8][0]+.15,'papel',.7);
+ev(tv-.2,'papel');ev(tv,'sello');ev(tv+.03,'logro');ev(T[12][0],'toc');ev(T[12][0]+.5,'toc');[0,.14].forEach(d=>ev(T[13][0]-.05+d,'moneda'));ev(T[14][0]+.55,'sello');ev(T[14][0]+.58,'logro');ev(T[15][0],'plop',1.4);
+ev(t4+.02,'golpe',1.1);for(let i=0;i<7;i++)ev(t4+1.03+i*.13,'tic',.7+i*.08);ev(t5+.15,'golpe',1.3);ev(T[18][0]+.2,'plop',1.2);
+window.EVs=EV;await D.fonts.ready;await Promise.all([...D.fonts].map(f=>f.load()));
+window.cuadro=async f=>{const n=String(Math.min(f,683)).padStart(4,'0');bg.src=lu.src=`r2/f${n}.jpg`;await Promise.all([bg.decode(),lu.decode()]);draw(f/24)};})();
+</script>
