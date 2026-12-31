@@ -1082,17 +1082,63 @@ function taskRow(t){
 }
 
 /* --- A. HOY (CENTRO DE COMANDO DIARIO) --- */
-function vToday(){
+/* con «solo» devuelve nada más que esas tarjetas (progresivo.js) */
+function vToday(solo){
   const td=day(), dStr=new Date().toLocaleDateString('es-AR',{weekday:'long',day:'numeric',month:'long'});
   const done=S.tasks.filter(t=>t.status==='done').length, tot=S.tasks.length;
   const open=S.tasks.filter(t=>t.status!=='done');
   const top3=open.filter(t=>t.top3).slice(0,3);
   const overdue=open.filter(t=>t.due&&t.due<td);
-  const tb=S.settings.todayBlocks;
+  const tb=solo||S.settings.todayBlocks;
   const log=getTodayLog();
   const mm=String(Math.floor(UI.pomoLeft/60)).padStart(2,'0'), ss=String(UI.pomoLeft%60).padStart(2,'0');
   const conHora=open.filter(t=>horaBien(t.timeBlock)&&(!t.due||t.due<=td)),slots=[...new Set(['08:00','09:00','11:00','14:00','16:00','19:00',...conHora.map(t=>horaBien(t.timeBlock))])].sort();
 
+  const tarjetas=`${tb.top3?`<div class="card grid" data-hb="top3">
+      <div class="row sp"><b>⭐ Top 3 Prioridades del Día</b><span class="sub">${top3.length}/3</span></div>
+      <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
+      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">Quedaron de antes (${overdue.length})</b>${overdue.length>1?' <button class="btn ghost xs" data-limpio>Repartir en los próximos días</button>':''}<div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
+    </div>`:''}
+
+    ${tb.inbox?`<div class="card grid" data-hb="inbox">
+      <div class="row sp"><b>📥 Inbox GTD</b><span class="sub">${S.inbox.length} sin procesar</span></div>
+      <div class="row">
+        <input id="inTxt" placeholder="Capturá una idea o pendiente…">
+        <button class="ibtn" id="micBtn" title="Dictado por voz">🎤</button>
+        <button class="btn sm" id="inAdd">Sumar</button>
+      </div>
+      <div class="grid" style="gap:7px">${S.inbox.length?S.inbox.map(i=>`<div class="card-in row sp">
+        <span style="font-size:13px">${esc(i.text)}</span>
+        <div class="row"><button class="btn ghost xs" data-int="${i.id}">→ Tarea</button><button class="btn ghost xs" data-inn="${i.id}">→ Nota</button><button class="btn ghost xs" data-ind="${i.id}">✕</button></div>
+      </div>`).join(''):'<div class="sub">Inbox despejado.</div>'}</div>
+    </div>`:''}
+
+    ${tb.timeblock?`<div class="card grid" data-hb="timeblock">
+      <div class="row sp wrap"><b>⏱️ Tu día por horas y Foco</b><span class="pill p-acc mono">${mm}:${ss}</span></div>
+      <div class="row wrap">
+        <select id="pomoSel" style="flex:1">${open.map(t=>`<option value="${t.id}" ${t.id===UI.pomoId?'selected':''}>${esc(t.title)} (${t.actualMin}m)</option>`).join('')||'<option value="">Sin tareas</option>'}</select>
+        <button class="btn alt sm" id="pomoGo">${UI.pomoRun?'Pausar':'Foco'}</button>
+        <button class="btn ghost sm" id="pomo25" title="Sumar 25 min">+25m</button>
+      </div>
+      <div class="grid" style="gap:6px">${slots.map(sl=>{
+        const ts=conHora.filter(t=>horaBien(t.timeBlock)===sl);
+        return `<div class="row sp" style="border-top:1px solid var(--line);padding-top:6px"><span class="sub mono">${sl}</span><span style="flex:1;font-size:13px">${ts.length?ts.map(t=>`<button data-tedit="${t.id}" style="font-weight:700">${esc(t.title)}</button>${t.estMin?` <span class="sub">${t.estMin} min</span>`:''}`).join(', '):'<span class="sub">Libre</span>'}</span></div>`;
+      }).join('')}</div>
+    </div>`:''}
+
+    ${tb.habits&&S.settings.modules.habits?`<div class="card grid" data-hb="habits">
+      <div class="row sp"><b>🌿 Hábitos y Check-in</b><span class="sub">⚡${log.energy}/5 · 😴${log.sleep}h</span></div>
+      <div class="grid" style="gap:7px">${S.habits.map(h=>{
+        const on=h.checks.includes(td);
+        return `<div class="card-in row sp"><div class="row"><button class="chk ${on?'on':''}" data-hchk="${h.id}">${on?'✓':''}</button><span style="font-size:13px;font-weight:600">${esc(h.name)}</span></div><span class="sub mono">${h.checks.length}/${h.targetPerWeek} sem</span></div>`;
+      }).join('')}</div>
+      <div class="row sp wrap" style="border-top:1px solid var(--line);padding-top:8px">
+        <label class="row" style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="opDone" ${log.openDone?'checked':''} style="width:auto"> Rutina apertura</label>
+        <label class="row" style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="clDone" ${log.closeDone?'checked':''} style="width:auto"> Rutina cierre</label>
+        <button class="btn ghost xs" data-go="habits">Métricas →</button>
+      </div>
+    </div>`:''}`;
+  if(solo)return tarjetas;
   return `
   <div class="card grid hero">
     <div class="row sp wrap">
@@ -1106,52 +1152,10 @@ function vToday(){
   </div>
 
   <div class="g2">
-    ${tb.top3?`<div class="card grid">
-      <div class="row sp"><b>⭐ Top 3 Prioridades del Día</b><span class="sub">${top3.length}/3</span></div>
-      <div class="grid" style="gap:7px">${top3.length?top3.map(taskRow).join(''):'<div class="sub">Tocá ★ en cualquier tarea para fijarla en tu Top 3.</div>'}</div>
-      ${overdue.length?`<div style="margin-top:6px"><b style="color:var(--danger);font-size:12.5px">Quedaron de antes (${overdue.length})</b>${overdue.length>1?' <button class="btn ghost xs" data-limpio>Repartir en los próximos días</button>':''}<div class="grid" style="gap:6px;margin-top:6px">${overdue.map(taskRow).join('')}</div></div>`:''}
-    </div>`:''}
-
-    ${tb.inbox?`<div class="card grid">
-      <div class="row sp"><b>📥 Inbox GTD</b><span class="sub">${S.inbox.length} sin procesar</span></div>
-      <div class="row">
-        <input id="inTxt" placeholder="Capturá una idea o pendiente…">
-        <button class="ibtn" id="micBtn" title="Dictado por voz">🎤</button>
-        <button class="btn sm" id="inAdd">Sumar</button>
-      </div>
-      <div class="grid" style="gap:7px">${S.inbox.length?S.inbox.map(i=>`<div class="card-in row sp">
-        <span style="font-size:13px">${esc(i.text)}</span>
-        <div class="row"><button class="btn ghost xs" data-int="${i.id}">→ Tarea</button><button class="btn ghost xs" data-inn="${i.id}">→ Nota</button><button class="btn ghost xs" data-ind="${i.id}">✕</button></div>
-      </div>`).join(''):'<div class="sub">Inbox despejado.</div>'}</div>
-    </div>`:''}
-
-    ${tb.timeblock?`<div class="card grid">
-      <div class="row sp wrap"><b>⏱️ Tu día por horas y Foco</b><span class="pill p-acc mono">${mm}:${ss}</span></div>
-      <div class="row wrap">
-        <select id="pomoSel" style="flex:1">${open.map(t=>`<option value="${t.id}" ${t.id===UI.pomoId?'selected':''}>${esc(t.title)} (${t.actualMin}m)</option>`).join('')||'<option value="">Sin tareas</option>'}</select>
-        <button class="btn alt sm" id="pomoGo">${UI.pomoRun?'Pausar':'Foco'}</button>
-        <button class="btn ghost sm" id="pomo25" title="Sumar 25 min">+25m</button>
-      </div>
-      <div class="grid" style="gap:6px">${slots.map(sl=>{
-        const ts=conHora.filter(t=>horaBien(t.timeBlock)===sl);
-        return `<div class="row sp" style="border-top:1px solid var(--line);padding-top:6px"><span class="sub mono">${sl}</span><span style="flex:1;font-size:13px">${ts.length?ts.map(t=>`<button data-tedit="${t.id}" style="font-weight:700">${esc(t.title)}</button>${t.estMin?` <span class="sub">${t.estMin} min</span>`:''}`).join(', '):'<span class="sub">Libre</span>'}</span></div>`;
-      }).join('')}</div>
-    </div>`:''}
-
-    ${tb.habits&&S.settings.modules.habits?`<div class="card grid">
-      <div class="row sp"><b>🌿 Hábitos y Check-in</b><span class="sub">⚡${log.energy}/5 · 😴${log.sleep}h</span></div>
-      <div class="grid" style="gap:7px">${S.habits.map(h=>{
-        const on=h.checks.includes(td);
-        return `<div class="card-in row sp"><div class="row"><button class="chk ${on?'on':''}" data-hchk="${h.id}">${on?'✓':''}</button><span style="font-size:13px;font-weight:600">${esc(h.name)}</span></div><span class="sub mono">${h.checks.length}/${h.targetPerWeek} sem</span></div>`;
-      }).join('')}</div>
-      <div class="row sp wrap" style="border-top:1px solid var(--line);padding-top:8px">
-        <label class="row" style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="opDone" ${log.openDone?'checked':''} style="width:auto"> Rutina apertura</label>
-        <label class="row" style="font-size:12.5px;cursor:pointer"><input type="checkbox" id="clDone" ${log.closeDone?'checked':''} style="width:auto"> Rutina cierre</label>
-        <button class="btn ghost xs" data-go="habits">Métricas →</button>
-      </div>
-    </div>`:''}
+    ${tarjetas}
   </div>`;
 }
+const hoyBase=vToday;
 
 /* --- B. PROYECTOS Y TAREAS (6 VISTAS INTERCAMBIABLES) --- */
 function vProjects(){
@@ -2465,7 +2469,7 @@ window.openCoach=openCoach;window.closeCoach=closeCoach;
 function card(){const l=C().log[td()];return l?`<div class="card row sp" style="margin-bottom:14px"><div><b>${ci('heartbeat')} Check-in de hoy</b><div class="sub">Energía ${l.score}/100 · tu plan está listo</div></div><button class="btn sm" id="cOpen">Ver plan</button></div>`:`<div class="card row sp" style="margin-bottom:14px;border-color:var(--acc)"><div><b>${ci('heartbeat')} Empezá el día con tu check-in</b><div class="sub">1 minuto: ánimo, motivación, salud y sueño. Armo tu plan.</div></div><button class="btn alt sm" id="cOpen">Empezar</button></div>`}
 window.tarjetaCheckin=card;
 const _bv=bindView;bindView=function(){_bv();const o=$('#cOpen');if(o)o.onclick=openCoach};
-addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap,#modalRoot>*,body.en-ia')&&(UN()||S.settings.nameAsked))openCoach()},1500));
+addEventListener('load',()=>setTimeout(()=>{const c=C();if(!c.log[td()]&&c.skip!==td()&&S.settings.modo!=='simple'&&!(window.rumboProg&&rumboProg.espera())&&!window.rumboVuelta&&!document.querySelector('.coach,.namegate,.caminos,.cap,#modalRoot>*,body.en-ia')&&(UN()||S.settings.nameAsked))openCoach()},1500));
 })();
 
 /* ===== Proyectos: nombre, edición, borrado y datos opcionales ===== */
@@ -2506,7 +2510,7 @@ const nm=()=>((S.settings&&S.settings.userName)||'').trim(),ld=()=>new Date().to
 function gate(){if(document.querySelector('.namegate'))return;const o=document.createElement('div');o.className='namegate';o.setAttribute('role','dialog');o.setAttribute('aria-label','Tu nombre');
  o.innerHTML=`<div class="ngc"><div class="ngi"><svg viewBox="-50 -50 100 100" width="76" height="76" aria-hidden="true"><circle r="46" fill="#ecdcae" stroke="#6b4115" stroke-width="4"/><path d="M0-40l8 40-8 40-8-40z" fill="#b3261e"/><path d="M-40 0l40-8 40 8-40 8z" fill="#6b4115" opacity=".8"/></svg></div><h1>¡Hola! Soy Aldo</h1><p>Antes de empezar, ¿cómo te llamás? Así puedo hablarte por tu nombre.</p><input id="ngN" maxlength="30" placeholder="Tu nombre" autocomplete="given-name" aria-label="Tu nombre"><div class="row" style="gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn alt" id="ngOk">Continuar</button><button class="btn ghost" id="ngSk">Ahora no</button></div></div>`;
  document.body.appendChild(o);const i=o.querySelector('#ngN');i.focus();
- const fin=ok=>{if(ok){const v=i.value.trim();if(v)S.settings.userName=v.slice(0,30)}S.settings.nameAsked=true;save();o.remove();render();const c=S.coach||{},sigue=()=>{if(window.openCoach&&S.settings.modo!=='simple'&&!(c.log&&c.log[ld()])&&c.skip!==ld())setTimeout(openCoach,300)};const tras=()=>{if(!(window.tutorialBienvenida&&window.tutorialBienvenida(sigue)))sigue()};if(window.elegirCaminos&&!S.settings.caminos)window.elegirCaminos(tras);else tras()};
+ const fin=ok=>{if(ok){const v=i.value.trim();if(v)S.settings.userName=v.slice(0,30)}S.settings.nameAsked=true;save();o.remove();render();const c=S.coach||{},sigue=()=>{if(window.openCoach&&S.settings.modo!=='simple'&&!(window.rumboProg&&rumboProg.espera())&&!(c.log&&c.log[ld()])&&c.skip!==ld())setTimeout(openCoach,300)};const tras=()=>{if(!(window.tutorialBienvenida&&window.tutorialBienvenida(sigue)))sigue()};if(window.elegirCaminos&&!S.settings.caminos)window.elegirCaminos(tras);else tras()};
  $('#ngOk').onclick=()=>{if(!i.value.trim())return i.focus();fin(true)};$('#ngSk').onclick=()=>fin(false);i.onkeydown=e=>{if(e.key==='Enter')$('#ngOk').click()}}
 addEventListener('load',()=>setTimeout(()=>{if(!nm()&&!S.settings.nameAsked)gate()},600));
 const _vt=vToday;vToday=function(){const h=_vt(),n=nm();return n?h.replace('Buen rumbo hoy','Buen rumbo, '+esc(n)):h};
@@ -2888,7 +2892,8 @@ ACT['plan.new']=()=>planOpen();ACT['plan.edit']=id=>planOpen(id);ACT['plan.post'
 ACT['plan.ok']=id=>{const p=byId(S.plan,id);finOpen(null,{planId:p.id,type:p.type,scope:p.scope,negId:p.negId||'',title:p.title,amount:p.amount,date:T(),category:p.category,party:p.party,rec:p.rec||'',status:'pagado'})};
 ACT['plan.del']=id=>{const p=byId(S.plan,id);ask('¿Eliminar el previsto «'+p.title+'»?',()=>{S.plan=S.plan.filter(x=>x.id!==id);save();closeModal();render();if(planDue().length&&UI.route==='finance')setTimeout(planPopup,100)})};
 /* ---- Avisos fuera del módulo ---- */
-const _vtF=vToday;vToday=function(){fin();const h=_vtF(),a=esPro()?finAlertsHTML():'';return a?a.replace(/data-act="fin.tab" data-id="deu"/g,'data-act="fin.go" data-id="deu"').replace('data-act="fin.popup"','data-act="fin.go" data-id="pre"')+h:h};
+window.finAvisos=()=>{fin();const a=esPro()?finAlertsHTML():'';return a?a.replace(/data-act="fin.tab" data-id="deu"/g,'data-act="fin.go" data-id="deu"').replace('data-act="fin.popup"','data-act="fin.go" data-id="pre"'):''};
+const _vtF=vToday;vToday=function(){fin();return finAvisos()+_vtF()};
 ACT['fin.go']=v=>{UI.finTab=v;go('finance')};
 ACT['pj.done']=()=>{UI.pDone=!UI.pDone;render()};
 ACT['sp.dias']=v=>{S.settings.doneDias=Number(v);save();render()};
@@ -3268,7 +3273,7 @@ function mnPopup(manual){const L=manual?mnL().filter(m=>!m.done||m.due===T()).so
 ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(3,'Tarea menor')}catch(e){}}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
 ACT['mn.del']=id=>{const m=byId(mnL(),id);ask('¿Eliminar «'+m.title+'»?',()=>{S.minor=S.minor.filter(x=>x.id!==id);save();mnPopup(UI._mnAll)})};ACT['mn.all']=()=>{UI._mnAll=true;mnPopup(true)};ACT['mn.open']=()=>{UI._mnAll=false;mnPopup(false)};
 const _vtM=vToday;vToday=function(){const n=mnPend().length;return `<div class="mnw" id="mnWrap"><div class="mn-under" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Hecha</small></span><span class="no"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Aún no</small></span></div><div class="card row sp mn-card"><div class="mn-normal"><b>Tareas menores</b><div class="sub">${n?n+' pendiente'+(n>1?'s':'')+' · sin proyecto, de pocos minutos':'Nada pendiente. Podés sumar cosas chicas acá.'}</div></div><button class="btn sm" data-act="mn.open">${n?'Resolver':'Agregar'}</button></div></div>`+_vtM()};
-addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('body.en-ia'))return setTimeout(()=>w(k),6000);if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
+addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('body.en-ia'))return setTimeout(()=>w(k),6000);if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(window.rumboProg&&rumboProg.espera())return;if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
 /* ---- Parámetros de la URL (atajos, compartir, notificaciones) ---- */
 function handleParams(search,fromMsg){const q=new URLSearchParams(search||location.search);let did=false;
  if(q.get('anotar')&&window.anotarRapido){did=true;anotarRapido(q.get('anotar'))}
@@ -3434,7 +3439,7 @@ window.openWrapped=openWrapped;window.openPrePlan=openPrePlan;
 /* ---- Disparadores ---- */
 /* quien recién empieza todavía no tiene un mes para cerrar */
 const reciente=()=>['tasks','minor','habits','inbox','projects','finance','knowledge','goals'].reduce((a,k)=>a+(S[k]||[]).filter(x=>!/^Ejemplo:/.test(x.title||x.name||x.text||'')).length,0)<5;
-function monthTriggers(k){if(S.settings.modo==='simple'||reciente())return;if(document.querySelector('body.en-ia'))return void setTimeout(()=>monthTriggers(k),6000);if(document.querySelector('.coach,.namegate,.cap')&&k<10)return setTimeout(()=>monthTriggers(k+1),3500);const left=diff(monthEnd(T()),T()),ym=M0();if(left===0&&S.settings.wrapSeen!==ym){S.settings.wrapSeen=ym;save();openWrapped(ym);return}if(left>=1&&left<=3&&S.settings.preSeen!==T()){S.settings.preSeen=T();save();openPrePlan()}}
+function monthTriggers(k){if(S.settings.modo==='simple'||reciente()||window.rumboProg&&rumboProg.espera())return;if(document.querySelector('body.en-ia'))return void setTimeout(()=>monthTriggers(k),6000);if(document.querySelector('.coach,.namegate,.cap')&&k<10)return setTimeout(()=>monthTriggers(k+1),3500);const left=diff(monthEnd(T()),T()),ym=M0();if(left===0&&S.settings.wrapSeen!==ym){S.settings.wrapSeen=ym;save();openWrapped(ym);return}if(left>=1&&left<=3&&S.settings.preSeen!==T()){S.settings.preSeen=T();save();openPrePlan()}}
 addEventListener('load',()=>setTimeout(()=>{monthRoll();monthTriggers(0)},5200));
 const _vtMo=vToday;vToday=function(){const left=diff(monthEnd(T()),T()),nx=ymAdd(M0(),1),n=nmL().filter(x=>x.month===nx&&!x.done).length,h=_vtMo();if(!n&&left>7)return h;return `<div class="card row sp plan-card" style="margin-bottom:14px"><span class="plan-ico" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path class="aguja" d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></span><div style="flex:1 1 200px;min-width:0"><b>Plan de ${mname(nx)}</b><div class="sub">${n?n+' elemento'+(n>1?'s':'')+' planificado'+(n>1?'s':''):'Todavía no planificaste el mes que viene'}${left<=3?' · el mes cierra '+(left?'en '+left+' día'+(left>1?'s':''):'hoy'):''}</div></div><div class="row" style="gap:6px"><button class="btn ghost sm" data-act="nm.plan">Ver / editar</button><button class="btn sm" data-act="${left===0?'wr.open':'wr.pre'}">${left===0?'Ver resumen':'Planificar'}</button></div></div>`+h};
 
@@ -3588,5 +3593,6 @@ window.onload=()=>render();
 <script src="rapido.js"></script>
 <script src="asistente.js"></script>
 <script src="compartir.js"></script>
+<script src="progresivo.js"></script>
 </body>
 </html>
