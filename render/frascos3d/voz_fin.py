@@ -1,0 +1,2 @@
+import sys; sys.path.insert(0,'/home/user/Rumbo/render/tutorial'); import gemini
+gemini.tts("Tu viaje empieza hoy.",'Alnilam',"A young man from Buenos Aires closing a short cinematic TikTok. Argentine Rioplatense accent. Warm, confident, smiling, with a sense of arrival; the sentence ends firmly, falling intonation, a clear ending. Very clear diction. Clean, dry, close-mic studio recording, no room echo.",'voz/revf.wav')
