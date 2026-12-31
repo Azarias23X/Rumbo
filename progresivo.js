@@ -1,17 +1,18 @@
 /* Empezar de a poco. Aldo pregunta una sola vez, a quien llega y a quien ya usa Rumbo, si le parece complicado:
    · «Sí»: ve solo lo indispensable y cada día se abre algo; al cuarto día están todas las funciones y a la semana, todas las opciones al agregar.
+     Si anota muchas tareas, las funciones se le abren antes, de a una.
    · «No»: queda todo como está y le muestra lo principal.
    S.settings.prog = {on, desde, base, n, niv, visto, guia} · S.settings.progPreg = 'si' | 'no' */
 (()=>{
 const P=()=>S.settings.prog,activo=()=>!!(P()&&P().on),simple=()=>S.settings.modo==='simple';
 const ej=x=>/^Ejemplo:/.test(x.title||x.name||''),mias=()=>[...(S.tasks||[]),...(S.minor||[])].filter(x=>!ej(x)).length;
-/* d: día desde que empezó · n: tareas que lo adelantan · t: qué se abre · a: cómo lo cuenta Aldo */
+/* d: día desde que empezó · n: tareas anotadas que lo adelantan · t: qué se abre · a: cómo lo cuenta Aldo */
 const NIV=[
   null,
   {d:2,n:3,t:'la importancia de cada tarea',a:'¡Ya anotaste varias! ¿Sumamos algo nuevo?'},
-  {d:2,t:'la energía que te pide y tu Top 3',a:'¡Volviste! ¿Te muestro lo nuevo de hoy?'},
-  {d:3,t:'la hora, los avisos y tu día por horas',a:'Ya le agarraste la mano. ¿Vemos algo más?'},
-  {d:4,t:'hábitos, check-in y el resto de Rumbo',a:'Ya tenés todas las funciones. ¿Las miramos?'},
+  {d:2,n:6,t:'la energía que te pide y tu Top 3',a:'¡Volviste! ¿Te muestro lo nuevo de hoy?'},
+  {d:3,n:10,t:'la hora, los avisos y tu día por horas',a:'Ya le agarraste la mano. ¿Vemos algo más?'},
+  {d:4,n:15,t:'hábitos, check-in y el resto de Rumbo',a:'Ya tenés todas las funciones. ¿Las miramos?'},
   {d:7,t:'todas las opciones al agregar una tarea',a:'¡Una semana juntos! Se abrió lo último.'}
 ];
 const FIN=NIV.length-1,TODO=4;   /* TODO: desde acá la pantalla Hoy ya es la completa */
@@ -32,7 +33,9 @@ function contar(){
   if(!activo())return;const p=P(),c=mias()-p.base;let cambio=false;
   if(c>p.n){p.n=c;cambio=true}
   if(!p.guia&&p.n&&!guia){p.guia=true;cambio=true}
-  if(!guia){const d=vaDia();while(p.niv<FIN&&(d>=NIV[p.niv+1].d||p.n>=NIV[p.niv+1].n)){p.niv++;cambio=true}}
+  if(!guia){const d=vaDia();while(p.niv<FIN&&d>=NIV[p.niv+1].d){p.niv++;p.nv=p.n;p.antes=false;cambio=true}
+    /* le agarró la mano: se adelanta una función, cuando ya vio la anterior y sumó al menos 3 tareas más */
+    const s=NIV[p.niv+1];if(s&&s.n&&p.n>=s.n&&p.visto===p.niv&&p.n-(p.nv||0)>=3){p.niv++;p.nv=p.n;p.antes=true;cambio=true}}
   if(p.guia&&p.niv===FIN&&p.visto===FIN){p.on=false;cambio=true}
   if(cambio)save();
 }
@@ -57,8 +60,8 @@ function vista(){
   const b={top3:abre(2),timeblock:abre(3),inbox:S.inbox.length>0,habits:false};
   if(Object.values(b).some(Boolean))o+=`<div class="g2">${hoyBase(b)}</div>`;
   /* solo se cuenta el próximo paso cuando ya se anotó algo */
-  if(s&&p.guia){const f=s.d-d,q=(s.n?`Anotá ${s.n-p.n} ${s.n-p.n===1?'tarea':'tareas'} más o volvé mañana.`:f===1?'Se abre mañana.':`Se abre en ${f} días.`);
-    o+=`<div class="card grid pg-p"><div class="row sp"><b>Día ${d} de 4</b><button class="caphelp" data-pg="todo">Ver todo ahora</button></div><div class="bar"><i style="width:${Math.min(100,d*25)}%"></i></div><div class="sub">Lo próximo: <b>${s.t}</b>. ${q}</div></div>`}
+  if(s&&p.guia){const f=s.d-d,m=Math.max(s.n-p.n,3-(p.n-(p.nv||0)),1),q=`${f===1?'Se abre mañana':`Se abre en ${f} días`}, o antes si anotás ${m} ${m===1?'tarea':'tareas'} más.`;
+    o+=`<div class="card grid pg-p"><div class="row sp"><b>Día ${d} de 4</b><button class="caphelp" data-pg="todo">Ver todo ahora</button></div><div class="bar"><i style="width:${Math.min(100,Math.max(d,p.niv)*25)}%"></i></div><div class="sub">Lo próximo: <b>${s.t}</b>. ${q}</div></div>`}
   return `<div class="pg grid">${o}</div>`+(window.rumboLegal?rumboLegal():'');
 }
 const _vt=vToday;vToday=function(){return activo()&&!simple()&&nivel()<TODO?vista():_vt()};
@@ -116,7 +119,7 @@ function primera(){
     {el:()=>$1('.sm-fila'),b:'¡Listo!',t:'¡Tu primera tarea! Cuando la termines, tocá el círculo. Vamos de a poco: lo primero es agarrar el hábito de anotar.'}],fin);
   const todo=nivel()>=FIN;
   marcar([abrir(),
-    {el:()=>$1('#modalRoot .sheet h3'),b:'Dale',t:todo?'Acá se agrega una tarea. Vamos paso a paso, es cortito.':'Vamos de a poco. Al principio ves solo lo indispensable, así agarrás el hábito de anotar tareas. A medida que avances, esto se va completando.'},
+    {el:()=>$1('#modalRoot .sheet h3'),b:'Dale',t:todo?'Acá se agrega una tarea. Vamos paso a paso, es cortito.':'Vamos de a poco. Al principio ves solo lo indispensable, así agarrás el hábito de anotar tareas. Después de los 7 días vas a tener todo para detallarlas bien, y lo vas a ir aprendiendo de a poco.'},
     {el:()=>$1('#mtT'),foco:true,b:'Siguiente',t:'Escribí algo chico que tengas que hacer. Por ejemplo: «Llamar a mamá».',listo:()=>!!$1('#mtT')?.value.trim()},
     {el:()=>$1('#mtD')?.closest('.tm-f'),b:'Siguiente',t:'¿Para qué día es? Ya te puse hoy. Si es para otro día, cambialo acá.'},
     {el:()=>$1('#mtOk'),t:'Tocá «Guardar» y ya está.',espera:()=>nueva()&&sinVentana()},
@@ -127,13 +130,13 @@ const NUEVO={
   1:{v:[{el:()=>$1('[data-bar=mtPr]'),t:'Nuevo: deslizá la barra según qué tan importante es. Verde puede esperar, rojo va primero.'}]},
   2:{h:[{el:()=>$1('[data-hb=top3]'),opc:1,t:'Nuevo: tu Top 3. Tocá la estrella de lo que sí o sí querés hacer hoy.'}],v:[{el:()=>$1('[data-bar=mtEn]'),t:'Nuevo: marcá cuánta energía y enfoque te pide. Así elegís según cómo estés.'}]},
   3:{h:[{el:()=>$1('[data-hb=timeblock]'),opc:1,t:'Nuevo: tu día por horas. Con «Foco» te concentrás en una sola tarea.'}],v:[{el:()=>$1('#mtB')?.closest('.tm-f'),t:'Ponele una hora a la tarea y te reservo ese rato.'},{el:()=>$1('#mtRec'),t:'Y si no querés olvidarte, tocá acá y te aviso.'}]},
-  4:{h:[{el:()=>$1('[data-hb=habits]'),opc:1,t:'Nuevo: tus hábitos. Los marcás cada día y ves cómo venís.'},{el:()=>$1('#cOpen')?.closest('.card'),opc:1,t:'El check-in: un minuto para contarme cómo estás, y te armo el día según eso.'},{el:()=>$1('#addTaskBtn'),t:'Ya tenés todas las funciones. Agregar una tarea sigue siendo simple unos días más.'}]},
+  4:{h:[{el:()=>$1('[data-hb=habits]'),opc:1,t:'Nuevo: tus hábitos. Los marcás cada día y ves cómo venís.'},{el:()=>$1('#cOpen')?.closest('.card'),opc:1,t:'El check-in: un minuto para contarme cómo estás, y te armo el día según eso.'},{el:()=>$1('#addTaskBtn'),t:'Ya tenés todas las funciones. A los 7 días de haber empezado se suma lo último para detallar bien tus tareas.'}]},
   5:{v:[{el:()=>$1('.tm-m'),t:'En «Más opciones» están el proyecto, la duración y el resto. Ya tenés Rumbo completo. ¡Buen camino!'}]}
 };
 const conBoton=L=>L.map((p,i)=>p.espera?p:{b:i===L.length-1?'Entendido':'Siguiente',...p});
 function novedad(){
   const p=P(),K=[];for(let k=p.visto+1;k<=p.niv;k++)K.push(k);if(UI.route!=='today')go('today');
-  const fin=()=>{const q=P();if(q){q.visto=K[K.length-1];save();contar()}if(sinVentana())render()};
+  const fin=()=>{const q=P();if(q){q.visto=K[K.length-1];q.nv=q.n;save();contar()}if(sinVentana())render()};
   /* si faltó varios días, se lo cuenta de una vez en lugar de un recorrido largo */
   if(K.length>2)return charla('Se abrieron cosas nuevas',['Ya podés usar '+K.map(k=>NIV[k].t).join('; ')+'.','Las vas a encontrar en Hoy y al agregar una tarea.'],[['Genial',fin]]);
   const h=K.flatMap(k=>NUEVO[k].h||[]),v=K.flatMap(k=>NUEVO[k].v||[]);
@@ -153,7 +156,7 @@ function charla(titulo,parrafos,botones,alSalir){
 function activar(){
   S.settings.progPreg='si';delete S.settings.prog;iniciar();if(UI.route!=='today')go('today');else render();
   const hay=P().base>0;
-  charla('Listo, activé el modo de a poco',['Hoy ves solo lo indispensable y cada día se abre algo más. En 4 días tenés todas las funciones.','Te va a servir para agarrar primero el hábito de anotar, sin marearte.'+(hay?' Lo que ya cargaste sigue guardado.':'')],[[hay?'Agregar una tarea':'Agregar mi primera tarea',primera],['Después',()=>{}]]);
+  charla('Listo, activé el modo de a poco',['Hoy ves solo lo indispensable y cada día se abre algo más. En 4 días tenés todas las funciones, y si anotás seguido se abren antes.','Te va a servir para agarrar primero el hábito de anotar, sin marearte. Después de los 7 días ya vas a tener todo para detallar bien cada tarea, y lo vas a ir aprendiendo de a poco.'+(hay?' Lo que ya cargaste sigue guardado.':'')],[[hay?'Agregar una tarea':'Agregar mi primera tarea',primera],['Después',()=>{}]]);
 }
 const recorrido=()=>conBoton([
   {el:()=>$1('#addTaskBtn'),t:'Acá agregás una tarea: qué es, qué tan importante es y cuánta energía te pide.'},
@@ -181,7 +184,7 @@ function globo(){
   if(++libre<8||g)return;visto=true;
   if(pregunta())return preguntar();
   const uno=!P().guia;g=document.createElement('div');g.id='pgAldo';g.className='pg-al';g.setAttribute('role','status');
-  g.innerHTML=`<div class="pg-t"><span>${uno?(P().base?'¿Agregamos una tarea juntos?':'¿Agregamos nuestra primera tarea?'):esc(NIV[P().niv].a)}</span><button class="btn sm">${uno?'Vamos':'Ver'}</button></div>${cara()}`;
+  g.innerHTML=`<div class="pg-t"><span>${uno?(P().base?'¿Agregamos una tarea juntos?':'¿Agregamos nuestra primera tarea?'):esc(P().antes&&P().niv>1?'¡Le agarraste la mano! Te abro algo antes de tiempo.':NIV[P().niv].a)}</span><button class="btn sm">${uno?'Vamos':'Ver'}</button></div>${cara()}`;
   g.querySelector('.btn').onclick=()=>{g.remove();document.body.classList.remove('con-pg');uno?primera():novedad()};
   document.body.appendChild(g);document.body.classList.add('con-pg');
 }
@@ -207,7 +210,8 @@ const st=document.createElement('style');st.textContent=`.pg-no{display:none!imp
 body.con-pg #view>.container{padding-bottom:210px}@keyframes pgin{from{opacity:0;transform:translateX(60px)}}
 .pg-g{position:fixed;inset:0;z-index:150;pointer-events:none}.pg-o{position:fixed;pointer-events:auto}.pg-g.sin .pg-o:first-of-type{background:rgba(12,9,18,.74)}.pg-r{position:fixed;border-radius:16px;box-shadow:0 0 0 200vmax rgba(12,9,18,.74);pointer-events:none}.pg-r::after{content:'';position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 3px #ff6a3d,0 0 0 9px #ff6a3d44;animation:pgr 1.4s ease-in-out infinite alternate}@keyframes pgr{to{box-shadow:0 0 0 3px #e8368f,0 0 0 13px #e8368f22}}
 .pg-c{position:fixed;width:min(340px,calc(100vw - 20px));display:grid;grid-template-columns:56px minmax(0,1fr);gap:11px;align-items:start;background:var(--card);color:var(--ink);border-radius:20px;padding:14px;box-shadow:0 14px 40px #0007;pointer-events:auto}.pg-c.entra{animation:fi .25s}.pg-c p{margin:0 0 10px;font-weight:600;font-size:15px;line-height:1.4}.pg-b{gap:12px;flex-wrap:wrap}.pg-b .btn{min-height:42px;padding:9px 18px}.pg-b [hidden]{display:none!important}.pg-b .btn:disabled{opacity:.45}.pg-c .caphelp{min-height:40px}
-.pg-d{position:fixed;inset:0;z-index:140;background:rgba(12,9,18,.6);display:grid;place-items:center;padding:18px;animation:fi .2s}.pg-dw{width:100%;max-width:400px;max-height:calc(100dvh - 36px);overflow:auto;background:var(--card);color:var(--ink);border-radius:28px;padding:24px 20px 20px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 24px 70px #0006;outline:0}.pg-dw .pg-a{width:88px;height:88px}.pg-dw h2{margin:0;font-size:22px;line-height:1.2;text-wrap:balance}.pg-dw p{margin:0;color:var(--mut);font-size:15px;line-height:1.45}.pg-db{display:grid;gap:8px;width:100%;margin-top:4px}.pg-db .btn{min-height:48px;justify-content:center}
+.pg-d{position:fixed;inset:0;z-index:140;background:rgba(12,9,18,.6);display:grid;place-items:center;padding:18px;animation:fi .2s}.pg-dw{width:100%;max-width:400px;max-height:calc(100dvh - 36px);overflow:auto;background:var(--card);color:var(--ink);border-radius:28px;padding:24px 20px 20px;display:grid;gap:12px;justify-items:center;text-align:center;box-shadow:0 24px 70px #0006;outline:0}.pg-dw .pg-a{width:88px;height:88px}.pg-dw h2{margin:0;font-size:22px;line-height:1.2;text-wrap:balance}.pg-dw p{margin:0;text-wrap:balance;color:var(--mut);font-size:15px;line-height:1.45}.pg-db{display:grid;gap:8px;width:100%;margin-top:4px}.pg-db .btn{min-height:48px;justify-content:center}
+@media (max-height:640px){.pg-d{padding:10px 14px}.pg-dw{max-height:calc(100dvh - 20px);padding:16px 16px 14px;gap:9px}.pg-dw .pg-a{width:60px;height:60px}.pg-dw h2{font-size:20px}.pg-dw p{font-size:14px;line-height:1.4}}
 @media (prefers-reduced-motion:reduce){.pg-d{animation:none}.pg-al,.pg-r::after,.pg-c.entra{animation:none}}`;
 document.head.appendChild(st);
 render();
