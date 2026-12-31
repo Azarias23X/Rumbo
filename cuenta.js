@@ -137,6 +137,10 @@ async function syncFiles(meta) {
 /* ---------- Sincronización ---------- */
 const table = () => sb.from('rumbo_data');
 async function fetchRow() {
+  if (!navigator.onLine) throw new Error('sin conexión');
+  // sin una sesión vigente la base contesta «no hay nada»: nunca tomarlo como una cuenta vacía
+  const { data: { session } } = await sb.auth.getSession();
+  if (!session || session.user.id !== user?.id) throw new Error('sesión sin renovar');
   const { data, error } = await table().select('data,version').eq('user_id', user.id).maybeSingle();
   if (error) throw error;
   return data;
@@ -181,11 +185,16 @@ function sync() {
   setState('subiendo');
   running = (async () => {
     try { const r = await cycle(); setState(r || 'ok'); return r === 'ok' || r === 'adjuntos'; }
-    catch (e) { console.warn('sync', e); setState(navigator.onLine ? 'error' : 'sinred'); return false; }
+    catch (e) { console.warn('sync', e); setState(navigator.onLine ? 'error' : 'sinred'); if (navigator.onLine) pronto(); return false; }
     finally { running = null; if (again) { again = false; changed(); } }
   })();
   return running;
 }
+/* tras un fallo con internet se insiste a los 8 segundos. La biblioteca recuerda un minuto que no pudo renovar
+   la sesión: se borra ese recuerdo para no hacer esperar a quien recién recupera la conexión. */
+let pronta = 0;
+const olvidarFallo = () => { sb.auth.lastRefreshFailure = null; };
+function pronto() { clearTimeout(pronta); pronta = setTimeout(() => { olvidarFallo(); sync(); }, 8000); }
 function changed() { if (!user || !ready) return; clearTimeout(timer); timer = setTimeout(sync, 2000); }
 
 const STATE = { off: '', subiendo: 'Sincronizando…', ok: 'Todo sincronizado', espera: 'Esperando que cierres el formulario',
@@ -404,24 +413,37 @@ document.addEventListener('click', e => {   // con sesión, "demo" y "en blanco"
 }, true);
 
 /* ---------- Arranque ---------- */
-let linking = null;
+let linking = null, provisoria = false;
+/* La llave de la sesión vence cada hora y sin conexión no se puede renovar. Si este equipo ya estaba vinculado
+   a la cuenta, se entra con lo guardado y se sincroniza cuando vuelve internet. */
+const sesionGuardada = () => { try { const x = JSON.parse(localStorage.getItem(sb.auth.storageKey)); return x && x.refresh_token && x.user && x.user.id ? x.user : null; } catch (e) { return null; } };
+{
+  const u = !mailLink && !cameBack && !loginError && sesionGuardada();
+  if (u) {
+    user = u; provisoria = true; if (!navigator.onLine) setState('sinred');
+    getMeta().then(m => { if (provisoria && m && m.owner === u.id) ready = true; }).catch(() => {});
+  }
+}
 sb.auth.onAuthStateChange((event, session) => setTimeout(() => {   // setTimeout: no llamar a Supabase dentro del aviso
   if (event === 'PASSWORD_RECOVERY') newPassword();
   const next = session?.user || null;
   if (event === 'INITIAL_SESSION' && mailLink) mailScreen();
   if (next) {
     document.querySelector('.cta.login')?.remove(); root.rumboPortada?.cerrar();
-    if (user?.id === next.id) return;
-    user = next; ready = false;
+    if (user?.id === next.id && !provisoria) { user = next; return; }
+    provisoria = false; user = next; ready = false;
     linking = linking || link().catch(e => { console.warn('cuenta', e); setState('error'); }).finally(() => { linking = null; render(); });
+  } else if (event === 'INITIAL_SESSION' && provisoria && sesionGuardada()) {
+    setState(navigator.onLine ? 'error' : 'sinred');   // no se pudo renovar por falta de conexión: la sesión sigue siendo suya
   } else {
-    user = null; ready = false; setState('off');
+    provisoria = false; user = null; ready = false; setState('off');
     if (event === 'INITIAL_SESSION' && cameBack && !loginError) { history.replaceState(null, '', location.pathname); loginScreen('Si recién confirmaste tu email, ya está listo: entrá con tu contraseña.'); }
     else if (event === 'INITIAL_SESSION' && !document.querySelector('.cta.mail') && (loginError || !localStorage.getItem('rumbo_sin_cuenta'))) { if (loginError || !root.rumboPortada?.abrir()) loginScreen(); }
   }
 }, 0));
-const retry = () => { if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
-addEventListener('online', retry);
+const retry = () => { if (user && provisoria) return changed(); if (user && !ready && !linking) linking = link().catch(() => setState('error')).finally(() => { linking = null; }); else sync(); };
+addEventListener('online', () => { olvidarFallo(); sb.auth.getSession().catch(() => {}).then(retry); });
+addEventListener('offline', () => { if (user) setState('sinred'); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) retry(); else if (ready) sync(); });
 setInterval(() => { if (!document.hidden) retry(); }, 60000);
 

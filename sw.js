@@ -3,7 +3,14 @@ self.addEventListener('install',e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==V).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{const r=e.request;if(r.method!=='GET')return;
 if(/\/tutorial\/[^/]+\.mp4$/.test(new URL(r.url).pathname))return; /* los videos se piden a la red, sin guardarlos */
-e.respondWith(fetch(r).then(res=>{if(res.ok&&(new URL(r.url).origin===location.origin||/fonts\.(googleapis|gstatic)\.com/.test(r.url))){const cp=res.clone();caches.open(V).then(c=>c.put(r,cp))}return res}).catch(()=>caches.match(r).then(m=>m||(r.mode==='navigate'?caches.match('index.html'):Response.error()))))});
+const u=new URL(r.url),propio=u.origin===location.origin;if(!propio&&!/^fonts\.(googleapis|gstatic)\.com$/.test(u.hostname))return;
+/* './' y no 'index.html': el servidor redirige ese nombre y el navegador no acepta una respuesta redirigida al abrir la app */
+const inicio=new URL(self.registration.scope).pathname,app=r.mode==='navigate'&&(u.pathname===inicio||u.pathname===inicio+'index.html');
+const guardado=()=>app?caches.match('./'):caches.match(r,{ignoreSearch:propio});
+const red=fetch(r).then(res=>{if(res.ok&&!res.redirected){const cp=res.clone();caches.open(V).then(c=>c.put(app?inicio:propio?u.pathname:r,cp))}return res});
+/* con wifi pero sin internet la red no contesta: a los 4 segundos se abre lo guardado */
+e.respondWith(new Promise(ok=>{const t=setTimeout(()=>guardado().then(m=>m&&ok(m)),4000);
+red.then(x=>{clearTimeout(t);ok(x)},()=>{clearTimeout(t);guardado().then(m=>ok(m||Response.error()))})}))});
 
 /* ---------- Notificaciones ---------- */
 const db=()=>new Promise((res,rej)=>{const r=indexedDB.open('rumbo-sw',1);r.onupgradeneeded=()=>{const d=r.result;['cfg','fired'].forEach(s=>d.createObjectStore(s));d.createObjectStore('inbox',{keyPath:'id',autoIncrement:true})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});

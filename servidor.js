@@ -107,7 +107,7 @@ async function tick() {
   try {
     const user = cloud.user();
     if (user && checkedFor !== user.id) {
-      try { has = await call('ai', { action: 'status' }); const antes = window.rumboChat.on(); checkedFor = user.id; has.chat ? localStorage.setItem('rumbo_ia', user.id) : localStorage.removeItem('rumbo_ia'); if (antes !== window.rumboChat.on() && window.rumboRedraw && !document.querySelector('#modalRoot > *')) window.rumboRedraw(); } catch (e) { /* se reintenta */ }
+      try { has = (await call('ai', { action: 'status' })) || has; const antes = window.rumboChat.on(); checkedFor = user.id; has.chat ? localStorage.setItem('rumbo_ia', user.id) : localStorage.removeItem('rumbo_ia'); if (antes !== window.rumboChat.on() && window.rumboRedraw && !document.querySelector('#modalRoot > *')) window.rumboRedraw(); } catch (e) { /* se reintenta */ }
     }
     if (!supported) pushState = 'nosupport';
     else if (!user) pushState = 'login';
