@@ -11,7 +11,6 @@ const CAMINOS=[
 ];
 const TODOS=()=>MOD_LIST.map(x=>x.id);
 function aplicar(ids,activos){
-  if(S.settings.caminoPend&&!S.settings.prog&&window.rumboProg)rumboProg.iniciar(ids.includes('todo'));   /* recién llega: de a poco */
   S.settings.modules=Object.fromEntries(TODOS().map(k=>[k,activos.includes(k)]));
   S.settings.caminos=ids;delete S.settings.caminoPend;save();
   if(UI.route!=='settings'&&UI.route!=='today'&&!S.settings.modules[UI.route])UI.route='today';
