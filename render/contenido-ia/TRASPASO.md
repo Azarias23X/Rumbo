@@ -30,6 +30,8 @@ Todos los videos finales se guardan en «Videoteca de Rumbo», página privada d
 2. `publish_files` con el `slug`, la `base_version` vigente, el mp4, la portada y el json (hasta 32 MB por archivo y 64 MB por envío; lo no nombrado se conserva). Si es una corrección, usar el mismo nombre de archivo.
 Carpetas: `hechos-con-ia`, `tutoriales-redes`, `tutoriales-app`, `organicos` (estilo celular, casual), `marca` (lanzamiento y fechas). Se pueden sumar en `carpetas`. No subir los videos a este repositorio: es público.
 
+Además, la persona dueña guarda una copia en su computadora, carpeta «Videos Rumbo». Con cada video nuevo entregar también un zip sin compresión, con el original a tamaño completo: «Videos Rumbo/<1 Animados con IA | 2 Tutoriales para redes | 3 Tutoriales dentro de la app | 4 Organicos | 5 Lanzamiento y marca>/<Título>/<Título>.mp4», « - portada.jpg» y « - texto.txt» (sin ¿?¡!:/ en los nombres).
+
 ## Reglas
 - `main` se publica solo en la web: **no subir nada a `main` sin permiso explícito**. No abrir PR si no lo pide. `render/` no se publica.
 - El repositorio es público: nunca claves, correos ni datos personales en archivos, commits o chat. La clave de Gemini solo se usa para llamar a Google.
