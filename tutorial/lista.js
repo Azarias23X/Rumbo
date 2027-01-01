@@ -29,7 +29,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "today"
   ],
-  "titulo": "Hoy y Captura rápida",
+  "titulo": "Hoy y Anotar rápido",
   "sub": "Tu punto de partida cada día",
   "dur": 58,
   "glosario": [
@@ -158,7 +158,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "sprints"
   ],
-  "titulo": "Sprints y Scrum",
+  "titulo": "Sprints",
   "sub": "Trabajar en tramos cortos",
   "dur": 50,
   "glosario": [
@@ -200,7 +200,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "strategy"
   ],
-  "titulo": "Estrategia y OKRs",
+  "titulo": "Metas y Estrategia",
   "sub": "Cómo pasar de «quiero» a «lo estoy logrando»",
   "dur": 84,
   "glosario": [
@@ -342,7 +342,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "crm"
   ],
-  "titulo": "CRM Comercial",
+  "titulo": "Clientes",
   "sub": "Que ningún cliente se te pierda",
   "dur": 39,
   "glosario": [
@@ -414,7 +414,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "ops"
   ],
-  "titulo": "Operaciones y SOP",
+  "titulo": "Manuales y Stock",
   "sub": "Que el trabajo salga igual de bien siempre",
   "dur": 40,
   "glosario": [
@@ -481,7 +481,7 @@ window.RUMBO_TUTORIAL=[
   "mods": [
    "kpis"
   ],
-  "titulo": "Tablero de KPIs",
+  "titulo": "Números clave",
   "sub": "Los números que te dicen cómo venís",
   "dur": 47,
   "glosario": [

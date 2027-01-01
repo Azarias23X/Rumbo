@@ -43,6 +43,8 @@ const css=`.ptd{position:fixed;inset:0;z-index:300;overflow:auto;-webkit-overflo
 .ptd-t h3{font-size:23px;letter-spacing:-.03em;line-height:1.15;font-weight:800}.ptd-t p{font-size:15.5px;font-weight:500;opacity:.82}
 .ptd-t div{width:min(268px,100%);margin:16px auto 0;border:7px solid #17131f;border-bottom:0;border-radius:32px 32px 0 0;overflow:hidden;background:#f5f5f4}.ptd-t img{display:block;width:100%;height:auto}
 .ptd-x{display:grid;gap:14px;margin:30px 0 0}.ptd-x span{display:flex;gap:12px;align-items:center;font-weight:600;font-size:15.5px}.ptd-x svg{flex:none;color:#7a45f0}
+.ptd-pr{margin-top:44px}.ptd-pr>div{display:grid;gap:14px;margin:22px auto 0;max-width:820px}.ptd-pr article{background:#fff;border:2px solid #e3d9fb;border-radius:26px;padding:22px;display:grid;gap:4px;align-content:start}.ptd-pr .si{border-color:#7a45f0}
+.ptd-pr h3{font-size:17px;font-weight:800;color:#4a1fb8}.ptd-pr article>b{font-size:30px;letter-spacing:-.04em;line-height:1.15}.ptd-pr small{font-size:14px;color:#5f5674;font-weight:600}.ptd-pr ul{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:9px}.ptd-pr li{display:flex;gap:9px;align-items:flex-start;font-size:15px;font-weight:500}.ptd-pr li svg{flex:none;color:#1f9d55;margin-top:2px}.ptd-px{background:#f4f0ff;border-radius:18px;padding:14px;margin-top:16px}.ptd-px b{font-size:13.5px;color:#4a1fb8}.ptd-px ul{margin-top:8px!important}.ptd-pr .ptd-px svg{color:#7a45f0}.ptd-nt{text-align:center;font-size:14px;color:#5f5674;font-weight:600;margin-top:16px!important}
 .ptd-f{margin:34px -20px 0;padding:34px 20px calc(30px + env(safe-area-inset-bottom,0px));background:linear-gradient(170deg,#6a35ea,#4a1fb8);color:#fff;display:grid;justify-items:center;text-align:center}
 .ptd-f h2{color:#fff}.ptd-pie{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 18px;margin-top:22px;font-size:13px}.ptd-pie a{color:#e6dbff;padding:6px 0}
 .ptd-v{position:fixed;inset:0;z-index:2;background:#1a0a40a6;display:grid;align-items:end;animation:ptdo .2s}@keyframes ptdo{from{opacity:0}}
@@ -56,6 +58,7 @@ const css=`.ptd{position:fixed;inset:0;z-index:300;overflow:auto;-webkit-overflo
  .ptd-img{grid-column:2;grid-row:1;width:min(520px,68vh);justify-self:center}.ptd-tx{grid-column:1;grid-row:1}.ptd-sub{text-wrap:pretty;margin-left:0!important}
  .ptd-qr{display:flex;gap:16px;align-items:center;margin-top:22px;font-size:14.5px;font-weight:600;color:#efe7ff;max-width:400px}.ptd-qr img{border-radius:14px;flex:none}
  .ptd-c{padding:34px 40px 0}.ptd-l{grid-template-columns:repeat(2,1fr);gap:20px}.ptd-x{grid-template-columns:repeat(3,1fr);max-width:940px;margin:40px auto 0}.ptd-f{margin:48px -40px 0;padding-top:48px}
+ .ptd-pr>div{grid-template-columns:1fr 1fr}
  .ptd-v{align-items:center}.ptd-v>div{border-radius:28px}}
 @media(prefers-reduced-motion:reduce){.ptd *,.ptd-v>div{animation:none!important;transition:none!important}}`;
 
@@ -66,14 +69,25 @@ const vista=()=>`<header class="ptd-h"><div class="ptd-w"><div class="ptd-m"><im
 <div class="ptd-tx"><div><h1>Tu vida en orden, <em>como un juego</em></h1>
 <p class="ptd-sub">Tareas, hábitos, metas y tu plata en un solo lugar. Cada cosa que cumplís te hace avanzar.</p></div>
 ${red?`<div class="ptd-red">${ic(D.sale,20)}<span>Estás viendo Rumbo dentro de ${red}. Para instalarla o entrar con Google, abrila en ${cual}.</span></div>`:''}
-${botones('<p class="ptd-n" style="margin-top:12px">Gratis para empezar · versión completa con suscripción</p>')}
+${botones('<p class="ptd-n" style="margin-top:12px">Gratis para empezar · <span data-precio="corto">versión completa con suscripción</span></p>')}
 <div class="ptd-qr"><img src="portada/qr.svg" width="92" height="92" alt="Código QR que abre rumbopa.com"><span>¿La querés en el celular? Escaneá el código con la cámara.</span></div></div></div></div></header>
 <main class="ptd-c"><div class="ptd-w"><h2>Todo lo tuyo, sin mil aplicaciones</h2><div class="ptd-l">
 ${[['hoy','Sabé qué hacer hoy','Anotá escribiendo o hablando. Rumbo te lo recuerda.','#ffe3d3'],['plata','Mirá en qué se va tu plata','Anotás lo que gastás y lo que cobrás en segundos.','#dff5e3'],['habitos','Sostené tus hábitos','Pasos chicos, rachas que dan ganas de cuidar.','#ffeebd'],['reino','Avanzá en tu mapa','Cada tarea cumplida suma experiencia y mueve a Aldo.','#dfe9ff']].map(([n,t,p,c])=>`<section class="ptd-t" style="background:${c}"><h3>${t}</h3><p>${p}</p><div><img src="portada/${n}.webp" width="480" height="763" loading="lazy" alt=""></div></section>`).join('')}</div>
 <div class="ptd-x"><span>${ic(D.nube)}Con tu cuenta, lo mismo en todos tus equipos</span><span>${ic(D.pc)}Funciona en iPhone, Android y computadora</span><span>${ic(D.cand)}Solo vos ves tus datos en la app</span></div>
+<section class="ptd-pr"><h2>Si querés ir más allá y avanzar mejor</h2><p class="ptd-nt">Empezás gratis. Cuando quieras más, esto te ofrece la suscripción.</p><div>
+<article><h3>Gratis</h3><b>$0</b><ul>${['Tus tareas y proyectos, sin límite','Hábitos, recordatorios y rachas','Anotar lo que gastás y lo que cobrás','La primera isla del mapa de Aldo'].map(x=>`<li>${ic(D.ok,18)}${x}</li>`).join('')}</ul></article>
+<article class="si"><h3>Rumbo completo</h3><b data-precio="mes">Con suscripción</b><small data-precio="anio">El precio lo ves antes de pagar.</small><ul>${['Todo lo gratis','Clientes, metas y contenido para tu negocio','Finanzas en detalle: deudas, pagos que vienen y negocio','El mapa entero de Aldo'].map(x=>`<li>${ic(D.ok,18)}${x}</li>`).join('')}</ul>
+<div class="ptd-px"><b>Próximamente</b><ul>${['La IA de Rumbo, entrenada para ayudarte','Complementos','Misiones y desafíos con recompensas','Y más'].map(x=>`<li>${ic(D.mas,18)}${x}</li>`).join('')}</ul></div></article></div>
+<p class="ptd-nt">Para empezar no hace falta tarjeta. Pagues o no, tus datos siguen siendo tuyos.</p></section>
 <footer class="ptd-f"><h2>Empezá hoy</h2>${botones('<p class="ptd-n" style="margin-top:14px">Es una app web: se instala desde acá, sin pasar por una tienda.</p>')}
 <nav class="ptd-pie"><a href="legal/seguridad.html">Cómo cuidamos tus datos</a><a href="legal/privacidad.html">Privacidad</a><a href="legal/terminos.html">Términos</a><a href="legal/baja.html">Baja</a><a href="legal/arrepentimiento.html">Arrepentimiento</a></nav></footer></div></main>`;
 
+/* el precio sale del servidor de pagos, así nunca queda uno viejo escrito acá; si no responde, se muestra sin número */
+function precio(){
+  const pon=p=>{if(!caja||!(p&&p.mensual>0))return;const n=x=>'$'+Number(x).toLocaleString('es-AR'),t={corto:`completo, ${n(p.mensual)} por mes`,mes:`${n(p.mensual)} por mes`,anio:p.anual>0?`o ${n(p.anual)} por año · pesos argentinos`:'pesos argentinos'};
+    caja.querySelectorAll('[data-precio]').forEach(e=>{e.textContent=t[e.dataset.precio]})};
+  fetch(cfg.supabaseUrl+'/functions/v1/pago',{method:'POST',headers:{apikey:cfg.supabaseKey,Authorization:'Bearer '+cfg.supabaseKey,'Content-Type':'application/json'},body:'{"action":"info"}'}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.listo)pon(d.precios)}).catch(()=>{});
+}
 let caja=null,color='';
 const meta=()=>document.querySelector('meta[name=theme-color]');
 function abrir(){
@@ -83,7 +97,7 @@ function abrir(){
   caja=document.createElement('div');caja.className='ptd';
   /* la marca .cta le avisa al resto de la app que hay una pantalla abierta (tutoriales, recordatorios, valoración) */
   caja.innerHTML=vista()+'<i class="cta" style="display:none"></i>';if(red)caja.classList.add('ptd-in');
-  document.body.appendChild(caja);const s=document.getElementById('shell');if(s)s.inert=true;
+  document.body.appendChild(caja);precio();const s=document.getElementById('shell');if(s)s.inert=true;
   if(meta()){color=meta().content;meta().content='#5a24d6'}
   return true;
 }
