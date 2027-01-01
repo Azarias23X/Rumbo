@@ -66,7 +66,8 @@ window.rumboPaywall = async function () {
   const ahorro = info.listo ? Math.round((1 - info.precios.anual / (info.precios.mensual * 12)) * 100) : 0;
   const unico = window.rumboPlan?.why === 'pago';   // con tiempo pagado solo se puede sumar más
   box.innerHTML = `<b style="font-size:20px">⭐ Rumbo completo</b>
-    <div class="sub">Clientes, Metas y Estrategia, Finanzas detalladas, Marketing, Manuales y Stock, Sprints, Revisiones, Segundo Cerebro, Números clave, Automatizaciones, la IA incluida y todo el mapa de Aldo.</div>
+    <div class="sub">Clientes, Metas y Estrategia, Finanzas detalladas, Marketing, Manuales y Stock, Sprints, Revisiones, Segundo Cerebro, Números clave, Automatizaciones y todo el mapa de Aldo.</div>
+    <div class="card-in grid" style="gap:4px"><b>Próximamente</b><div class="sub">La IA de Rumbo, entrenada para ayudarte · Complementos · Misiones y desafíos con recompensas · Y más</div></div>
     <div class="sub">Tus datos se conservan siempre, pagues o no.</div>
     ${window.rumboInvitar?.disponible() ? '<button class="btn ghost" data-inv="compartir">Probalo 14 días gratis invitando a alguien</button>' : ''}
     ${!info.listo ? '<div class="sub"><b>Los pagos todavía no están disponibles.</b></div>'
