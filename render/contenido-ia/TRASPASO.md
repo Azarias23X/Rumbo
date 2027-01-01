@@ -30,7 +30,7 @@ Todos los videos finales se guardan en «Videoteca de Rumbo», página privada d
 2. Subir el mp4 original, sin comprimir, con `upload_asset` (hasta 32 MiB por archivo; 1 GiB en total). Si pesa más, cortarlo con `split` y subir las partes.
 3. Sumar el video al principio de `videos`: carpeta, archivo (`/_blob/<id>`), nombre (`rumbo-x.mp4`), titulo, segundos, fecha, portada, texto, fijar, nota; y `partes` (lista de `/_blob/<id>` en orden) si se cortó.
 4. `publish_files` con el `slug` y la `base_version` vigente: solo la portada y `videoteca.json` (lo no nombrado se conserva). Mantener la declaración `downloads` y `assets`.
-Carpetas: `hechos-con-ia`, `tutoriales-redes`, `tutoriales-app`, `organicos` (estilo celular, casual), `marca` (lanzamiento y fechas). Se pueden sumar en `carpetas`. No subir los videos a este repositorio: es público.
+Carpetas: `hechos-con-ia`, `tutoriales-redes`, `tutoriales-app`, `organicos` (solo los que grabó la persona dueña, sin IA), `marca` (lanzamiento y fechas). Se pueden sumar en `carpetas`. No subir los videos a este repositorio: es público.
 
 Además, la persona dueña guarda una copia en su computadora, carpeta «Videos Rumbo». Con cada video nuevo entregar también un zip sin compresión, con el original a tamaño completo: «Videos Rumbo/<1 Animados con IA | 2 Tutoriales para redes | 3 Tutoriales dentro de la app | 4 Organicos | 5 Lanzamiento y marca>/<Título>/<Título>.mp4», « - portada.jpg» y « - texto.txt» (sin ¿?¡!:/ en los nombres).
 
