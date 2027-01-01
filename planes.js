@@ -121,6 +121,7 @@ function card() {
   if (real?.admin) {
     html += `<div class="card grid" style="margin-bottom:14px"><b>🛠️ Administrador</b>
       <label class="fl ck"><input type="checkbox" id="plPrev" ${preview ? 'checked' : ''}> Ver la app como usuario gratis (solo en este equipo)</label>
+      ${window.rumboProg ? window.rumboProg.admin() : ''}
       ${!panel ? '<div class="sub">Cargando…</div>' : `
       <label class="fl ck"><input type="checkbox" id="plOn" ${panel.activo ? 'checked' : ''}> Cobro activado para todos</label>
       <div class="sub">Suscripciones activas: ${Number(panel.suscriptores)}</div>

@@ -756,11 +756,11 @@ function demoState(){
       {id:'a4',name:'Aprendizaje',type:'personal',owner:'Yo',status:'activo',color:'#2f6df6',vision:'Destilar conocimiento aplicable en proyectos reales.'}
     ],
     okrs:[
-      {id:'o1',title:'Consolidar facturación mensual estable',areaId:'a1',horizon:'Q4',krs:[
+      {id:'o1',title:'Consolidar facturación mensual estable',areaId:'a1',horizon:'Q'+Math.ceil((new Date().getMonth()+1)/3),krs:[
         {id:'kr1',title:'Ingresos cobrados del mes',current:3400,target:4500,unit:'USD',autoFromProjectId:''},
         {id:'kr2',title:'Avance E-commerce Norte',current:0,target:100,unit:'%',autoFromProjectId:'p1'}
       ]},
-      {id:'o2',title:'Lanzar Rumbo OS v1.0',areaId:'a2',horizon:'Q4',krs:[
+      {id:'o2',title:'Lanzar Rumbo OS v1.0',areaId:'a2',horizon:'Q'+Math.ceil((new Date().getMonth()+1)/3),krs:[
         {id:'kr3',title:'Avance del proyecto Rumbo',current:0,target:100,unit:'%',autoFromProjectId:'p2'}
       ]}
     ],
@@ -3064,7 +3064,7 @@ function refreshKRs(){let ch=0;S.okrs.forEach(o=>(o.krs||[]).forEach(kr=>{const 
 function bounds(o){if(o.start&&o.end)return[o.start,o.end];const y=T().slice(0,4),h=o.horizon;if(h==='Mensual')return[M0()+'-01',addD(addM(M0()+'-01',1),-1)];const q={Q1:['-01-01','-03-31'],Q2:['-04-01','-06-30'],Q3:['-07-01','-09-30'],Q4:['-10-01','-12-31']}[h];if(q)return[y+q[0],y+q[1]];if(h==='Anual')return[y+'-01-01',y+'-12-31'];return null}
 function pace(o){if((o.status||'activo')!=='activo')return null;const b=bounds(o);if(!b)return null;const tot=Math.max(1,diff(b[1],b[0])),tm=clamp(diff(T(),b[0])/tot,0,1),pr=okrPct(o)/100;if(pr>=1)return{k:'ok',l:'Cumplido',c:'p-low',f:100};if(T()>b[1])return{k:'late',l:'Vencido',c:'p-high',f:Math.round(pr*100)};const r=pr/Math.max(.05,tm),f=tm>.05?Math.round(Math.min(150,pr/tm*100)):null;return r>=.9?{k:'ok',l:'En ritmo',c:'p-low',f}:r>=.6?{k:'risk',l:'En riesgo',c:'p-med',f}:{k:'late',l:'Atrasado',c:'p-high',f}}
 const aName=id=>(byId(S.areas,id)||{}).name||'';
-function okrOpen(id,pre){const e=id?byId(S.okrs,id):null,d=Object.assign({title:'',why:'',areaId:'',horizon:'Q4',start:'',end:'',owner:'Yo',status:'activo',confidence:'3',krs:[]},pre||{},e?JSON.parse(JSON.stringify(e)):{});d.krs.forEach(k=>{k.mode=kmode(k)});
+function okrOpen(id,pre){const e=id?byId(S.okrs,id):null,d=Object.assign({title:'',why:'',areaId:'',horizon:'Q'+Math.ceil(+T().slice(5,7)/3),start:'',end:'',owner:'Yo',status:'activo',confidence:'3',krs:[]},pre||{},e?JSON.parse(JSON.stringify(e)):{});d.krs.forEach(k=>{k.mode=kmode(k)});
  FMopen({title:e?'Editar OKR':'Nuevo OKR',data:d,fields:[{k:'title',l:'Objetivo (inspirador, cualitativo)',ph:'Ej: Tener ingresos estables y previsibles'},{k:'why',l:'¿Por qué importa?',t:'area',rows:2},{k:'areaId',l:'Área',t:'select',h:1,opts:()=>[['','—'],...S.areas.map(a=>[a.id,a.name])]},{k:'status',l:'Estado',t:'select',h:1,opts:OKR_ST},{k:'horizon',l:'Horizonte',t:'select',h:1,opts:HZ.map(x=>[x,x])},{k:'owner',l:'Responsable',h:1},{k:'start',l:'Inicio (opcional)',t:'date',h:1},{k:'end',l:'Fin (opcional)',t:'date',h:1},{k:'confidence',l:'Confianza en lograrlo (1-5)',t:'select',h:1,opts:[['1','1'],['2','2'],['3','3'],['4','4'],['5','5']]},
   {k:'krs',l:'Resultados clave (se miden solos si elegís Ventas, Proyecto o Automático)',t:'list',add:'Agregar resultado clave',blank:{title:'',mode:'manual',vNeg:'',vMide:'plata',vPer:'mes',metric:'inc_month',autoFromProjectId:'',start:0,current:0,target:100,unit:'',w:1,hist:[]},
    item:[{k:'title',ph:'Resultado clave medible',w:3},{k:'mode',t:'select',rx:1,opts:[['manual','Manual'],['ventas','Ventas de un trabajo o emprendimiento'],['project','Avance de un proyecto'],['auto','Automático (datos de la app)']]},{k:'vNeg',t:'select',opts:[...(negVar()?[['','Todos juntos']]:[]),...negOpts()],show:it=>it.mode==='ventas'},{k:'vMide',t:'select',rx:1,opts:V_MIDE,show:it=>it.mode==='ventas'},{k:'vPer',t:'select',opts:V_PER,show:it=>it.mode==='ventas'},{k:'metric',t:'select',opts:Object.entries(AUTOM).map(([k,v])=>[k,v[0]]),show:it=>it.mode==='auto',rx:1},{k:'autoFromProjectId',t:'select',opts:S.projects.map(p=>[p.id,p.name]).concat([['','(elegí proyecto)']]),show:it=>it.mode==='project'},{k:'start',t:'number',ph:'Inicio',w:1,show:it=>it.mode!=='project'},{k:'current',t:'number',ph:'Actual',w:1,show:it=>it.mode==='manual'},{k:'target',t:'number',ph:'Meta',w:1,show:it=>it.mode!=='project'},{k:'unit',ph:'unidad',w:1,show:it=>it.mode==='manual'},{k:'w',t:'number',ph:'Peso',w:1}]}],
