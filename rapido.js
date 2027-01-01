@@ -24,6 +24,8 @@ function barra(txt,botones){
   b.onclick=e=>{const t=e.target.closest('button');if(!t)return;clearTimeout(finBarra.t);b.remove();botones[+t.dataset.i][1]()};
   document.body.appendChild(b);finBarra.t=setTimeout(()=>b.remove(),9000);
 }
+/* al marcar algo como hecho: un toque sin querer se puede volver atrás */
+window.rumboHecha=(titulo,volver)=>{if(document.querySelector('.talk,.foco,.mnw.modo,.coach'))return;const t=String(titulo||'');barra('Hecha: '+(t.length>60?t.slice(0,58)+'…':t),[['Deshacer',volver]]);document.getElementById('finBar').classList.add('una')};
 /* completa solo lo que no se preguntó: primero lo que ya anotaste igual, después el rubro por palabra */
 function guardarPlata(tipo,concepto,m,dest,elegido){
   const type=tipo==='venta'?'ingreso':'egreso',k=nz(concepto).trim(),H=historia(tipo);
@@ -41,11 +43,11 @@ function guardarTexto(tipo,t){
   if(tipo==='tarea'&&parseLocal(t).length!==1)it.title=cap1(t);
   const made=capAdd([it]),id=made[0][1];if(it.rec&&window.recActivar)recActivar(id);render();
   const des=['Deshacer',()=>{capUndo(made);toast('Listo, no se anotó')}];
-  barra(tipo==='idea'?'Idea guardada en tu Inbox':'Tarea anotada para '+(byId(S.tasks,id).due===T()?'hoy':dl(byId(S.tasks,id).due)),
+  barra(tipo==='idea'?'Guardada en Ideas sueltas':'Tarea anotada para '+(byId(S.tasks,id).due===T()?'hoy':dl(byId(S.tasks,id).due)),
     tipo==='idea'?[des]:[['Detallar',()=>openTaskModal(byId(S.tasks,id))],des]);
 }
 function abrir(tipo){
-  quitar();const mem=LS.get('rumbo_rapido',{});tipo=TIPOS.some(t=>t[0]===tipo)?tipo:mem.tipo||'gasto';
+  quitar();const mem=LS.get('rumbo_rapido',{});tipo=TIPOS.some(t=>t[0]===tipo)?tipo:mem.tipo||(S.settings.prog?'tarea':'gasto');
   const val={m:'',c:'',t:''};let dest='',tocado=false;
   ov=document.createElement('div');ov.className='cap rap';ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Anotar rápido');
   document.body.appendChild(ov);
@@ -74,7 +76,7 @@ function abrir(tipo){
       :`<input id="rapT" enterkeyhint="done" autocomplete="off" maxlength="160" placeholder="${tipo==='idea'?'¿Qué se te ocurrió?':'¿Qué tenés que hacer?'}" aria-label="${tipo==='idea'?'Idea':'Tarea'}">
       ${tipo==='tarea'?'<div class="sub">Si escribís «mañana a las 10», la fecha se pone sola.</div>':''}`}
       <button class="btn alt rap-ok">${p?(tipo==='venta'?'Anotar venta':'Anotar gasto'):'Guardar'}</button>
-      <div class="row sp rap-f"><button type="button" class="caphelp" data-r="voz">Decirlo por voz</button><button type="button" class="caphelp" data-r="mas">${tipo==='idea'?'':'Cargar con detalles'}</button></div></form>`;
+      <div class="row sp rap-f"><button type="button" class="caphelp" data-r="voz">Decirlo por voz</button><button type="button" class="caphelp" data-r="mas">${tipo==='idea'?'':'Cargar con detalles'}</button></div>${!window.traerTexto?'':'<button type="button" class="caphelp" data-r="doc">Traer una nota o un documento</button>'}</form>`;
     if(p){$q('#rapM').value=val.m;$q('#rapC').value=val.c;$q('#rapM').oninput=e=>{val.m=e.target.value;ver()};$q('#rapC').oninput=e=>{val.c=e.target.value;deduce();sug()};
       $q('#rapM').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$q('#rapC').focus()}};deduce();ver();$q('#rapM').focus()}
     else{$q('#rapT').value=val.t;$q('#rapT').oninput=e=>{val.t=e.target.value};$q('#rapT').focus()}
@@ -83,6 +85,7 @@ function abrir(tipo){
   ov.onclick=e=>{
     if(e.target===ov)return quitar();const b=e.target.closest('button');if(!b)return;const d=b.dataset;
     if(d.r==='x')return quitar();
+    if(d.r==='doc'){const t=plata(tipo)?'':val.t;quitar();return traerTexto(t)}
     if(d.r==='voz'){quitar();return openCapture({listen:true})}
     if(d.r==='mas'){const p=plata(tipo),pre={title:val.c,amount:monto(val.m)||'',type:tipo==='venta'?'ingreso':'egreso',scope:dest==='personal'?'personal':'biz',negId:dest==='personal'?'':dest,_mas:true},t=val.t;quitar();
       if(p){if(!window.esPro||!esPro()){go('finance');const m=document.getElementById('fsM'),c=document.getElementById('fsT');if(m){m.value=pre.amount;c.value=pre.title}return}return finOpen('',pre)}
@@ -97,7 +100,7 @@ function abrir(tipo){
 window.anotarRapido=abrir;
 document.getElementById('quickBtn').onclick=()=>abrir();
 /* ================= 2 · VOLVER SIN CULPA ================= */
-const DIAS=3,POR_DIA=3,TOPE=14;
+const DIAS=3,POR_DIA=3,TOPE=14;                 /* hoy entra una sola: volver tiene que ser fácil */
 const mas=(f,n)=>addD(f,n),entre=(a,b)=>Math.round((DT(b)-DT(a))/864e5);
 /* último día con vida: lo que recuerda este equipo o lo que se hizo desde cualquier otro */
 function ultimo(){
@@ -119,14 +122,14 @@ function limpiar(){
   const ocupa=f=>{if(c[f]==null)c[f]=[...(S.tasks||[]).filter(t=>t.status!=='done'&&t.due===f),...(S.minor||[]).filter(m=>!m.done&&m.due===f)].length;return c[f]};
   const antes=L.map(({k,o,f})=>[k,o.id,f,o[f],o.rem,o.luego,o.updatedAt]);let d=0,hoy=0;
   L.forEach(({k,o,f})=>{
-    while(d<TOPE&&ocupa(mas(h,d))>=POR_DIA)d++;
+    while(d<TOPE&&ocupa(mas(h,d))>=(d?POR_DIA:1))d++;
     if(d>=TOPE&&f==='due'){o.due='';o.luego=true;delete o.rem}
     else{const n=mas(h,Math.min(d,TOPE-1));c[n]=ocupa(n)+1;o[f]=n;if(n===h)hoy++;
       if(o.rem){const r=n+o.rem.slice(10);if(r>h+'T'+ahora())o.rem=r;else delete o.rem}}
     if(k==='tasks')o.updatedAt=h;
   });
   save();render();
-  barra(hoy===L.length?'Listo. Todo quedó para hoy, sin nada atrasado.':hoy?`Listo. ${hoy} para hoy y el resto repartido de a poco.`:'Listo. Repartido de a poco en los próximos días.',[['Deshacer',()=>{
+  barra(hoy===L.length?'Listo. Quedó para hoy, sin nada atrasado.':hoy?'Listo. Una para hoy y el resto repartido de a poco.':'Listo. Repartido de a poco en los próximos días.',[['Deshacer',()=>{
     antes.forEach(([k,id,f,v,rem,luego,up])=>{const o=byId(S[k]||[],id);if(!o)return;o[f]=v;if(rem)o.rem=rem;if(luego)o.luego=luego;else delete o.luego;if(up)o.updatedAt=up});save();render();toast('Volvió todo como estaba')}]]);
 }
 window.arrancarLimpio=limpiar;
@@ -134,7 +137,7 @@ let abierta=false;
 function saludo(){
   abierta=true;const n=(S.settings.userName||'').trim().split(' ')[0],o=document.createElement('div');
   o.className='cap vuelta';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-labelledby','vuT');
-  o.innerHTML=`<div class="capw" tabindex="-1" style="outline:0"><h2 id="vuT">Volviste${n?', '+esc(n):''}. ¿Arrancamos limpio desde hoy?</h2><p>Lo que quedó de antes lo reparto en los próximos días, de a poco. No se borra nada.</p><button class="btn alt" data-v="si">Arrancar limpio</button><button class="btn ghost" data-v="no">Dejar todo como está</button></div>`;
+  o.innerHTML=`<div class="capw" tabindex="-1" style="outline:0"><h2 id="vuT">Volviste${n?', '+esc(n):''}. ¿Arrancamos limpio desde hoy?</h2><p>${vencidas().length===1?'Te quedó una sola cosa de antes: la paso a los próximos días.':'Dejo una cosa para hoy, la más importante, y reparto el resto en los próximos días.'} No se borra nada.</p><button class="btn alt" data-v="si">Arrancar limpio</button><button class="btn ghost" data-v="no">Dejar todo como está</button></div>`;
   const cerrar=()=>{o.remove();abierta=false;window.rumboVuelta=false};
   o.onclick=e=>{const b=e.target.closest('[data-v]');if(!b)return;cerrar();S.settings.mnPop=T();if(b.dataset.v==='si'){if(typeof go==='function')go('today');limpiar()}else save()};
   o.onkeydown=e=>{if(e.key==='Escape')cerrar()};

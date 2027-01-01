@@ -164,11 +164,11 @@ function limpias(L){
     return o}).filter(o=>o&&!ya.has(o.tipo+':'+cl(o.titulo)));
 }
 const tarea=(o,x)=>({id:uid(),title:o.titulo,projectId:'',sprintId:'',areaId:'',clientId:'',status:'todo',priority:o.prioridad||'med',points:o.minutos>=60?3:2,energy:o.minutos>=60?'profundo':'rapido',due:o.fecha,startDate:T(),timeBlock:o.hora||'',estMin:o.minutos,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],notes:o.detalle||'',rewarded:false,updatedAt:T(),...x});
-function agregar(o,c){
+function agregar(o,c,origen){
   const made=[];
   if(o.tipo==='tarea'){const t=tarea(o);if(o.avisar)t.rem=capRem(o.fecha,o.hora);S.tasks.unshift(t);made.push(['tasks',t.id]);if(o.avisar&&window.recActivar)recActivar(t.id)}
   if(o.tipo==='habito'){const h={id:uid(),name:o.titulo,type:'hacer',freq:(o.dias||[]).length?'dias':o.veces===7?'diario':'semanal',days:(o.dias||[]).length?o.dias:[1,2,3,4,5],targetPerWeek:o.veces,checks:[],vals:{},qty:0,unit:'',time:o.hora,remind:false,diff:'media',routine:'libre',notes:o.detalle,paused:false};S.habits.push(h);made.push(['habits',h.id])}
-  if(o.tipo==='proyecto'){const pid=uid();S.projects.unshift({id:pid,name:o.titulo,areaId:'',okrId:'',clientId:'',status:'activo',priority:'med',due:o.fecha,budget:0,scope:o.detalle,goal:o.detalle.split(/(?<=\.)\s/)[0]||o.titulo,milestones:[],risks:[],changelog:[{date:T(),text:'Creado con Rumbo IA'}]});made.push(['projects',pid]);
+  if(o.tipo==='proyecto'){const pid=uid();S.projects.unshift({id:pid,name:o.titulo,areaId:'',okrId:'',clientId:'',status:'activo',priority:'med',due:o.fecha,budget:0,scope:o.detalle,goal:o.detalle.split(/(?<=\.)\s/)[0]||o.titulo,milestones:[],risks:[],changelog:[{date:T(),text:origen||'Creado con Rumbo IA'}]});made.push(['projects',pid]);
     o.pasos.slice().reverse().forEach(p=>{const t=tarea({titulo:p.titulo,minutos:p.minutos,fecha:addD(T(),p.dia)},{projectId:pid});S.tasks.unshift(t);made.push(['tasks',t.id])});
     if(c.esp==='rutina'&&!prog()){const hs=c.m.flatMap(m=>m.a||[]).filter(x=>x.tipo==='habito'&&x.ok).flatMap(x=>x.ok.map(k=>k[1]));IA().prog={inicio:T(),pid,chat:c.id,habs:hs,rev:[]}}}
   if(o.tipo==='contenido'){capAdd([{kind:'contenido',title:o.titulo,detail:o.detalle}]).forEach(k=>{made.push(k);const m=byId(S.marketing,k[1]);if(m)m.channel=o.canal})}
@@ -330,7 +330,7 @@ const _bs=window.buildSchedule;if(_bs)window.buildSchedule=function(){const L=_b
   if(p&&visible()&&S.settings.notif&&S.settings.notif.on&&revis(p).length<4){const f=fechaRev(p),d=DT(f);d.setHours(19,0,0,0);if(d.getTime()>Date.now()-6e5)L.push({id:'ia:rev:'+f,at:d.getTime(),title:'Revisión de tu rutina',body:'Diez minutos para ver qué funcionó esta semana.',url:'./?ia=1'})}return L};
 const _hp=window.handleParams;if(_hp)window.handleParams=function(s,m){const q=new URLSearchParams(s||location.search);if(q.get('ia')){if(!m)history.replaceState(null,'',location.pathname);UI.iaC='';go('ia');return true}return _hp(s,m)};
 addEventListener('load',()=>{if(/[?&]ia=/.test(location.search))setTimeout(()=>window.handleParams(),1300)});
-window.rumboIA={visible,prog,datos,limpias,texto,recordar};
+window.rumboIA={visible,prog,datos,limpias,texto,recordar,agregar,cuando};
 
 document.head.insertAdjacentHTML('beforeend',`<style>
 body.en-ia #view{padding:0;overflow:hidden}body.en-ia #view>.container{height:100%;max-width:780px;display:block}body.en-ia .capfab,body.en-ia #quickBtn{display:none!important}

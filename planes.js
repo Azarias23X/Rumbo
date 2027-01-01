@@ -29,6 +29,10 @@ function redraw() {
   window.rumboRedraw ? window.rumboRedraw() : window.render();
 }
 async function refresh() {
+  if (cloud.user()) {                             // con la sesión sin renovar contestaría «gratis»
+    const { data: { session } } = await sb.auth.getSession().catch(() => ({ data: {} }));
+    if (!session) return;
+  }
   const { data, error } = await sb.rpc('my_plan');
   if (error || !data) return;                     // sin conexión o sin planes.sql: queda la última copia
   const before = JSON.stringify(window.rumboPlan);
@@ -62,7 +66,8 @@ window.rumboPaywall = async function () {
   const ahorro = info.listo ? Math.round((1 - info.precios.anual / (info.precios.mensual * 12)) * 100) : 0;
   const unico = window.rumboPlan?.why === 'pago';   // con tiempo pagado solo se puede sumar más
   box.innerHTML = `<b style="font-size:20px">⭐ Rumbo completo</b>
-    <div class="sub">Sprints, Estrategia y OKRs, KPIs, Revisiones, Segundo Cerebro, Finanzas detalladas, CRM, Marketing, Operaciones, Automatizaciones, la IA incluida y todo el mapa de Aldo.</div>
+    <div class="sub">Clientes, Metas y Estrategia, Finanzas detalladas, Marketing, Manuales y Stock, Sprints, Revisiones, Segundo Cerebro, Números clave, Automatizaciones y todo el mapa de Aldo.</div>
+    <div class="card-in grid" style="gap:4px"><b>Próximamente</b><div class="sub">La IA de Rumbo, entrenada para ayudarte · Complementos · Misiones y desafíos con recompensas · Y más</div></div>
     <div class="sub">Tus datos se conservan siempre, pagues o no.</div>
     ${window.rumboInvitar?.disponible() ? '<button class="btn ghost" data-inv="compartir">Probalo 14 días gratis invitando a alguien</button>' : ''}
     ${!info.listo ? '<div class="sub"><b>Los pagos todavía no están disponibles.</b></div>'
@@ -117,6 +122,7 @@ function card() {
   if (real?.admin) {
     html += `<div class="card grid" style="margin-bottom:14px"><b>🛠️ Administrador</b>
       <label class="fl ck"><input type="checkbox" id="plPrev" ${preview ? 'checked' : ''}> Ver la app como usuario gratis (solo en este equipo)</label>
+      ${window.rumboProg ? window.rumboProg.admin() : ''}
       ${!panel ? '<div class="sub">Cargando…</div>' : `
       <label class="fl ck"><input type="checkbox" id="plOn" ${panel.activo ? 'checked' : ''}> Cobro activado para todos</label>
       <div class="sub">Suscripciones activas: ${Number(panel.suscriptores)}</div>
