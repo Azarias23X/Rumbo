@@ -13,7 +13,7 @@ App web para ordenar la vida (hoy, proyectos, sprints, hábitos, finanzas, clien
 - Mostrar primero una imagen de prueba si el estilo es nuevo, antes de generar todo.
 
 ## Ya hecho (no repetir la idea)
-Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`), tarea o proyecto, anotar gastos con el micrófono y volver sin culpa (`tutoriales-cortos`), organizar las finanzas y «Mi viaje» de 8 s (`frascos3d`).
+Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kanban, «Lo pienso y te aviso» (clientes), entrevista en la calle, Propósitos 2027, videotutorial de 4 pasos (`videotutorial`), tarea o proyecto, anotar gastos con el micrófono y volver sin culpa (`tutoriales-cortos`), organizar las finanzas, «Mi viaje» de 8 s, «Te vas a olvidar una», «El juicio» y «Empieza por el final» (`frascos3d`).
 
 ## Herramientas
 - Voz: Gemini TTS, voz Alnilam, `render/tutorial/gemini.py`; `oir.py` transcribe para comprobar lo que se entiende, porque el audio no se puede oír. Revisar siempre el audio ya mezclado, sobre todo «rumbopa punto com». Cuota gratis limitada.
@@ -23,6 +23,12 @@ Lanzamiento, gastos hormiga (`plata`), tarea, de a poco, película con Aldo, kan
 - Pantallas de la app: `render/utiles/pantallas.js`, `render/propositos/pan.js`.
 - Video e imagen con IA: conectores de Canva y Figma, si están conectados; mirar límites y costo antes de usarlos. Sonidos y tomas de archivo: Mixkit, solo licencia gratuita.
 - Las fuentes de letra, el entorno de Blender y los videos terminados no están en el repositorio: se reinstalan o se piden.
+
+## Videoteca (obligatorio con cada video terminado)
+Todos los videos finales se guardan en «Videoteca de Rumbo», página privada de la cuenta (artifact `c53812a3-a68f-4fca-a564-a6f537d57eba`). Al entregar un video nuevo o una versión corregida:
+1. `list_files` y `read_file` de `videoteca.json`; sumar el video al principio de `videos` (carpeta, archivo, titulo, segundos, fecha, portada, texto, fijar, nota).
+2. `publish_files` con el `slug`, la `base_version` vigente, el mp4, la portada y el json (hasta 32 MB por archivo y 64 MB por envío; lo no nombrado se conserva). Si es una corrección, usar el mismo nombre de archivo.
+Carpetas: `hechos-con-ia`, `tutoriales-redes`, `tutoriales-app`, `organicos` (estilo celular, casual), `marca` (lanzamiento y fechas). Se pueden sumar en `carpetas`. No subir los videos a este repositorio: es público.
 
 ## Reglas
 - `main` se publica solo en la web: **no subir nada a `main` sin permiso explícito**. No abrir PR si no lo pide. `render/` no se publica.
