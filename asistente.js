@@ -19,7 +19,7 @@ const num=v=>Number(v)||0,hora=()=>new Date().toTimeString().slice(0,5),F=/^\d{4
    Se aprende charlando o con «Conozcámonos». Se ve, se corrige y se borra desde la app. Los temas son los mismos que en el servidor. */
 const TEMA={oficio:'A qué te dedicás',horarios:'Tus horarios',ritmo:'Cómo rendís',gustos:'Lo que disfrutás',trabas:'Lo que te frena',metas:'Lo que querés lograr',trato:'Cómo te hablo',otro:'Otras cosas'};
 const esTema=k=>Object.prototype.hasOwnProperty.call(TEMA,k);
-const MAXK=40,DELICADO=/diagnos|depresi|ansiedad|psiqui|medicaci|pastilla|embaraz|enferm|contrasena|password|\bclave\b|\bdeb[eo]\b|deuda|\$|\b\d+ ?mil\b|\d{5,}|@/;
+const MAXK=40,DELICADO=/\b(pareja|novi[oa]|marido|espos[oa]|ex|suegr[oa]|jef[ea])\b|diagnos|depresi|ansiedad|psiqui|medicaci|pastilla|embaraz|enferm|contrasena|password|\bclave\b|\bdeb[eo]\b|deuda|\$|\b\d+ ?mil\b|\d{5,}|@/;
 function recordar(k,t,id){
   const a=IA();t=cap1(String(t||'').replace(/\s+/g,' ').trim().slice(0,160));if(!esTema(k)||t.length<4)return'';
   const x=id&&a.mem.find(m=>m.id===id);if(x){x.k=k;x.t=t;x.d=T();return x.id}
