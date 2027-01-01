@@ -19,7 +19,7 @@ const num=v=>Number(v)||0,hora=()=>new Date().toTimeString().slice(0,5),F=/^\d{4
    Se aprende charlando o con «Conozcámonos». Se ve, se corrige y se borra desde la app. Los temas son los mismos que en el servidor. */
 const TEMA={oficio:'A qué te dedicás',horarios:'Tus horarios',ritmo:'Cómo rendís',gustos:'Lo que disfrutás',trabas:'Lo que te frena',metas:'Lo que querés lograr',trato:'Cómo te hablo',otro:'Otras cosas'};
 const esTema=k=>Object.prototype.hasOwnProperty.call(TEMA,k);
-const MAXK=40,DELICADO=/diagnos|depresi|ansiedad|psiqui|medicaci|pastilla|embaraz|enferm|contrasena|password|\bclave\b|\d{7,}|@/;
+const MAXK=40,DELICADO=/diagnos|depresi|ansiedad|psiqui|medicaci|pastilla|embaraz|enferm|contrasena|password|\bclave\b|\bdeb[eo]\b|deuda|\$|\b\d+ ?mil\b|\d{5,}|@/;
 function recordar(k,t,id){
   const a=IA();t=cap1(String(t||'').replace(/\s+/g,' ').trim().slice(0,160));if(!esTema(k)||t.length<4)return'';
   const x=id&&a.mem.find(m=>m.id===id);if(x){x.k=k;x.t=t;x.d=T();return x.id}
@@ -38,13 +38,17 @@ let pensando='',rec=null;   /* id del chat que espera respuesta */
 
 /* ================= Lo que se le cuenta (si la persona quiere) ================= */
 /* nunca van: clientes, conceptos de los gastos, notas ni documentos */
+/* lo pendiente, esté donde esté: el modo sencillo guarda sus cosas en «minor» */
+const pend=()=>[...(S.tasks||[]).filter(t=>t.status!=='done').map(o=>['tasks',o]),...(S.minor||[]).filter(m=>!m.done).map(o=>['minor',o])];
+let REFS={};   /* T1, H1… → de qué se habla. Se arma con cada mensaje */
 function datos(e){
+  REFS={};let nT=0,nH=0;const ref=(k,o,l)=>{const r=l+(l==='T'?++nT:++nH);REFS[r]=[k,o.id];return r};
   const h=T(),d={},hace=n=>addD(h,-n+1),va=(...x)=>e==='guia'||x.includes(e);
-  const L=(S.tasks||[]),ab=L.filter(t=>t.status!=='done'&&!t.luego),hoy=ab.filter(t=>t.due&&t.due<=h),hechas=n=>L.filter(t=>t.status==='done'&&t.doneAt>=hace(n)).length+(S.minor||[]).filter(m=>m.done&&m.doneAt>=hace(n)).length;
-  const fila=t=>({t:String(t.title).slice(0,80),min:num(t.estMin)||undefined,prioridad:t.priority,vence:t.due||undefined,hora:t.timeBlock||undefined});
-  if(va('tiempo','rutina','habitos'))d.tareas={abiertas:ab.length,minutos_estimados_para_hoy:hoy.reduce((a,t)=>a+num(t.estMin),0)||undefined,atrasadas:ab.filter(t=>t.due&&t.due<h).length,hechas_ultimos_7_dias:hechas(7),hechas_ultimos_28_dias:hechas(28),
-    para_hoy_o_antes:hoy.sort((a,b)=>(b.top3?1:0)-(a.top3?1:0)).slice(0,14).map(fila),proximos_7_dias:va('tiempo','rutina')?ab.filter(t=>t.due>h&&t.due<=addD(h,7)).slice(0,14).map(fila):undefined};
-  if(va('tiempo','habitos','rutina'))d.habitos=(S.habits||[]).slice(0,15).map(x=>({n:String(x.name).slice(0,60),tipo:x.type==='evitar'?'evitar':undefined,meta_por_semana:x.freq==='diario'?7:x.freq==='dias'?(x.days||[]).length:num(x.targetPerWeek)||undefined,hechos_ultimos_7_dias:(x.checks||[]).filter(c=>c>=hace(7)).length,hechos_ultimos_28_dias:(x.checks||[]).filter(c=>c>=hace(28)).length,hora:x.time||undefined,pausado:x.paused||undefined}));
+  const L=(S.tasks||[]),P=pend(),ab=P.filter(([,t])=>!t.luego),de=([k,t])=>({k,o:t,due:t.due||'',top:t.top3||t.star,min:num(t.estMin)}),hoy=ab.map(de).filter(t=>t.due&&t.due<=h),hechas=n=>L.filter(t=>t.status==='done'&&t.doneAt>=hace(n)).length+(S.minor||[]).filter(m=>m.done&&m.doneAt>=hace(n)).length;
+  const fila=x=>{const t=x.o;return{id:ref(x.k,t,'T'),t:String(t.title).slice(0,80),min:x.min||undefined,prioridad:t.priority,vence:x.due||undefined,hora:t.timeBlock||t.hora||undefined}};
+  if(va('tiempo','rutina','habitos'))d.tareas={abiertas:ab.length,minutos_estimados_para_hoy:hoy.reduce((a,t)=>a+t.min,0)||undefined,atrasadas:hoy.filter(t=>t.due<h).length,hechas_ultimos_7_dias:hechas(7),hechas_ultimos_28_dias:hechas(28),
+    para_hoy_o_antes:hoy.sort((a,b)=>(b.top?1:0)-(a.top?1:0)).slice(0,18).map(fila),proximos_7_dias:va('tiempo','rutina')?ab.map(de).filter(t=>t.due>h&&t.due<=addD(h,7)).slice(0,14).map(fila):undefined,sin_fecha:va('tiempo')?ab.map(de).filter(t=>!t.due).slice(0,8).map(fila):undefined,para_algun_dia:P.length-ab.length||undefined};
+  if(va('tiempo','habitos','rutina'))d.habitos=(S.habits||[]).slice(0,15).map(x=>({id:ref('habits',x,'H'),n:String(x.name).slice(0,60),tipo:x.type==='evitar'?'evitar':undefined,meta_por_semana:x.freq==='diario'?7:x.freq==='dias'?(x.days||[]).length:num(x.targetPerWeek)||undefined,hechos_ultimos_7_dias:(x.checks||[]).filter(c=>c>=hace(7)).length,hechos_ultimos_28_dias:(x.checks||[]).filter(c=>c>=hace(28)).length,hora:x.time||undefined,pausado:x.paused||undefined}));
   const c=S.coach&&S.coach.log&&S.coach.log[h];if(c&&va('tiempo','habitos','rutina'))d.como_esta_hoy={energia_0_a_100:c.score,horas_de_sueno:c.sleepH,animo_1_a_5:c.mood};
   if(va('dinero')){
     const mes=h.slice(0,7),ant=addD(mes+'-01',-1).slice(0,7),sum=(m,sc)=>{const r={entra:0,sale:0},cat={};(S.finance||[]).filter(f=>f.status==='pagado'&&String(f.date).startsWith(m)&&(f.scope||'biz')===sc&&f.kind!=='transfer').forEach(f=>{const a=num(f.amount);if(f.type==='ingreso')r.entra+=a;else{r.sale+=a;cat[f.category||'Otros']=(cat[f.category||'Otros']||0)+a}});r.gastos_mas_grandes=Object.entries(cat).sort((a,b)=>b[1]-a[1]).slice(0,5).map(([k,v])=>[String(k).slice(0,30),Math.round(v)]);return r.entra||r.sale?r:undefined};
@@ -132,30 +136,55 @@ async function enviar(txt,alLlegar){
   await responder(c.id,ult,alLlegar);
 }
 async function responder(cid,ult,alLlegar){
-  const c0=IA().chats.find(c=>c.id===cid);let r=null,err='';
-  try{r=await rumboChat.pedir({esp:c0.esp,hoy:T(),hora:hora(),nombre:(S.settings.userName||'').slice(0,40),mensajes:c0.m.filter(m=>!m.err).slice(-14).map(m=>({r:m.r,t:m.t+(m.a&&m.a.length?'\n[Propuse: '+m.a.map(x=>x.titulo+(x.ok?' (agregado)':'')).join('; ')+']':'')})),datos:IA().datos===false?null:datos(c0.esp),sabe:IA().mem.map(x=>({id:x.id,tipo:x.k,texto:x.t})),memoria:IA().memo!==false})}
+  const c0=IA().chats.find(c=>c.id===cid);let r=null,err='',refs={};
+  try{const dt=IA().datos===false?null:datos(c0.esp);refs=dt?REFS:{};r=await rumboChat.pedir({esp:c0.esp,hoy:T(),hora:hora(),nombre:(S.settings.userName||'').slice(0,40),mensajes:c0.m.filter(m=>!m.err).slice(-14).map(m=>({r:m.r,t:m.t+(m.a&&m.a.length?'\n[Propuse: '+m.a.map(x=>(x.tipo==='cambio'?QUE[x.que]+': ':'')+x.titulo+(x.ok?(x.tipo==='cambio'?' (hecho)':' (agregado)'):'')).join('; ')+']':'')})),datos:dt,sabe:IA().mem.map(x=>({id:x.id,tipo:x.k,texto:x.t})),memoria:IA().memo!==false})}
   catch(e){const s=e&&e.context&&e.context.status;err=s===429?'Llegaste al límite de mensajes de hoy. Mañana seguimos.':s===403?'Rumbo IA es parte de Rumbo completo.':s===502||s===504?'La IA está con mucha demanda. Probá de nuevo en un rato.':'No me pude conectar. Revisá tu conexión y probá de nuevo.'}
   pensando='';
   const c=IA().chats.find(x=>x.id===cid);   /* la sincronización pudo reemplazar los datos mientras esperaba */
   if(!c){render();return}
   if(!r&&CRISIS.test(nz(c.m[c.m.length-1].t)))r={respuesta:AYUDA,acciones:[],sugerencias:[]};
   c.m=c.m.filter(m=>!m.err);
-  if(r&&r.respuesta){c.m.push({id:uid(),r:'a',t:String(r.respuesta).slice(0,8000),a:limpias(r.acciones),s:(Array.isArray(r.sugerencias)?r.sugerencias:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,3),k:alLlegar?[]:aprender(r.recuerdos,(c.m.filter(m=>m.r==='u').pop()||{}).t)});if(alLlegar)alLlegar()}
+  if(r&&r.respuesta){c.m.push({id:uid(),r:'a',t:String(r.respuesta).slice(0,8000),a:limpias(r.acciones,refs),s:(Array.isArray(r.sugerencias)?r.sugerencias:[]).map(x=>String(x).slice(0,60)).filter(Boolean).slice(0,3),k:alLlegar?[]:aprender(r.recuerdos,(c.m.filter(m=>m.r==='u').pop()||{}).t)});if(alLlegar)alLlegar()}
   else c.m.push({id:uid(),r:'a',err:1,t:err||'No llegó la respuesta. Probá de nuevo.'});
   c.m=c.m.slice(-MAXM);podar();save();
   if(UI.route==='ia'){render();if(UI.iaC===cid)mostrarUltima()}else if(r)toast('Rumbo IA te respondió');
 }
 
 /* ================= Acciones propuestas ================= */
-const TIPO={tarea:'Tarea',habito:'Hábito',proyecto:'Proyecto',contenido:'Contenido',idea:'Idea',pago:'Pago previsto',cobro:'Cobro previsto'};
+const QUE={mover:'Pasar a otro día',achicar:'Achicar',luego:'Dejar para más adelante',pausar:'Pausar'};
+const TIPO={cambio:'Cambio',tarea:'Tarea',habito:'Hábito',proyecto:'Proyecto',contenido:'Contenido',idea:'Idea',pago:'Pago previsto',cobro:'Cobro previsto'};
 const DIA=['dom','lun','mar','mié','jue','vie','sáb'];
 /* lo que llega de la IA no se usa tal cual: se revisa campo por campo */
-function limpias(L){
+/* un cambio solo vale sobre algo que existe y si de verdad cambia algo */
+function cambio(x,refs,f,s,ent){
+  const r=refs&&Object.prototype.hasOwnProperty.call(refs,x.ref)?refs[x.ref]:null,o=r&&byId(S[r[0]]||[],r[1]),h=T();if(!o||o.done||o.status==='done'||!Object.prototype.hasOwnProperty.call(QUE,x.que))return null;
+  const hab=r[0]==='habits',c={id:uid(),tipo:'cambio',que:x.que,k:r[0],rid:r[1],titulo:String(hab?o.name:o.title)};
+  if(x.que==='pausar')return hab&&!o.paused?c:null;
+  if(x.que==='luego')return !hab&&!o.luego?c:null;
+  if(x.que==='mover'){const hr=/^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora)?x.hora:'';if(!f||f<h)f=addD(h,1);if(hab||(f===o.due&&(!hr||hr===(o.timeBlock||o.hora))))return null;c.fecha=f;c.hora=hr;return c}
+  if(hab){const v=ent(x.veces,1,6,0),m=o.freq==='diario'?7:num(o.targetPerWeek);if(o.freq==='dias'||!v||v>=m)return null;c.veces=v;return c}
+  const t=cap1(s(x.titulo,120)),m=ent(x.minutos,2,480,0);if(nz(t)!==nz(o.title)&&t.length>3)c.nuevo=t;if(r[0]==='tasks'&&m&&(!num(o.estMin)||m<num(o.estMin)))c.minutos=m;return c.nuevo||c.minutos?c:null;
+}
+const CAMPOS=['due','luego','timeBlock','hora','estMin','title','rem','freq','targetPerWeek','paused'];
+function aplicar(o){
+  const x=byId(S[o.k]||[],o.rid);if(!x||x.done||x.status==='done'){toast('Eso ya no está pendiente');return}
+  const a=Object.fromEntries(CAMPOS.map(k=>[k,x[k]===undefined?null:x[k]])),hr=()=>x.timeBlock||x.hora||'';
+  if(o.que==='pausar')x.paused=true;
+  if(o.que==='luego'){x.due='';x.luego=true;delete x.rem}
+  if(o.que==='mover'){const antes=(x.due||'')+'T'+hr();x.due=o.fecha;delete x.luego;if(o.hora){if(o.k==='tasks')x.timeBlock=o.hora;else x.hora=o.hora}
+    /* el aviso acompaña al cambio, igual que al corregir a mano */
+    if(x.rem){const r=o.fecha+'T'+(x.rem===antes&&hr()||String(x.rem).slice(11));if(r>(window.recAhora?recAhora():T()))x.rem=r;else delete x.rem}}
+  if(o.que==='achicar'){if(o.veces){x.freq='semanal';x.targetPerWeek=o.veces}if(o.nuevo)x.title=o.nuevo;if(o.minutos)x.estMin=o.minutos}
+  if(o.k==='tasks')x.updatedAt=T();
+  o.antes=Object.fromEntries(CAMPOS.filter(k=>(x[k]===undefined?null:x[k])!==a[k]).map(k=>[k,a[k]]));o.ok=[['cambio',o.rid]];
+}
+function deshacer(o){const x=byId(S[o.k]||[],o.rid);if(x&&o.antes)Object.entries(o.antes).forEach(([k,v])=>{if(v===null)delete x[k];else x[k]=v});delete o.antes;delete o.ok}
+function limpias(L,refs){
   const h=T(),s=(v,n)=>String(v==null?'':v).trim().slice(0,n),ent=(v,a,b,d)=>{v=Math.round(Number(v));return Number.isFinite(v)?Math.min(b,Math.max(a,v)):d};
   const cl=t=>nz(t).replace(/[^a-z0-9 ]+/g,' ').split(' ').filter(w=>w&&!/^(el|la|los|las|un|una|de|del|a|al|mi|mis)$/.test(w)).join(' ');   /* «Pagar la luz» = «Pagar luz» */
-  const ya=new Set([...(S.tasks||[]).filter(t=>t.status!=='done').map(t=>'tarea:'+cl(t.title)),...(S.habits||[]).map(x=>'habito:'+cl(x.name))]);
-  return(Array.isArray(L)?L:[]).filter(x=>x&&Object.prototype.hasOwnProperty.call(TIPO,x.tipo)&&s(x.titulo,1)).slice(0,6).map(x=>{
-    const f=F.test(x.fecha)&&!isNaN(DT(x.fecha))?x.fecha:'',o={id:uid(),tipo:x.tipo,titulo:cap1(s(x.titulo,120)),detalle:s(x.detalle,3000)};
+  const ya=new Set([...pend().map(([,t])=>'tarea:'+cl(t.title)),...(S.habits||[]).map(x=>'habito:'+cl(x.name))]);
+  return(Array.isArray(L)?L:[]).filter(x=>x&&Object.prototype.hasOwnProperty.call(TIPO,x.tipo)&&s(x.titulo,1)).slice(0,8).map(x=>{
+    const f=F.test(x.fecha)&&!isNaN(DT(x.fecha))?x.fecha:'';if(x.tipo==='cambio')return cambio(x,refs,f,s,ent);const o={id:uid(),tipo:x.tipo,titulo:cap1(s(x.titulo,120)),detalle:s(x.detalle,3000)};
     if(x.tipo==='tarea'){o.fecha=f&&f>=h?f:h;o.hora=/^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora)?x.hora:'';o.avisar=x.avisar===true&&!!o.hora;o.minutos=ent(x.minutos,5,480,30);o.prioridad=['high','med','low'].includes(x.prioridad)?x.prioridad:'med'}
     if(x.tipo==='habito'){o.dias=[...new Set((Array.isArray(x.dias)?x.dias:[]).map(Number).filter(n=>Number.isInteger(n)&&n>=0&&n<7))].sort();o.veces=(o.dias||[]).length||ent(x.veces,1,7,3);o.hora=/^([01]\d|2[0-3]):[0-5]\d$/.test(x.hora)?x.hora:''}
     if(x.tipo==='proyecto'){o.pasos=(Array.isArray(x.pasos)?x.pasos:[]).filter(p=>p&&s(p.titulo,1)).slice(0,10).map(p=>({titulo:cap1(s(p.titulo,120)),dia:ent(p.dia,0,365,0),minutos:ent(p.minutos,5,480,30)}));const max=addD(h,Math.max(7,...o.pasos.map(p=>p.dia)));o.fecha=f>max?f:max}
@@ -165,6 +194,7 @@ function limpias(L){
 }
 const tarea=(o,x)=>({id:uid(),title:o.titulo,projectId:'',sprintId:'',areaId:'',clientId:'',status:'todo',priority:o.prioridad||'med',points:o.minutos>=60?3:2,energy:o.minutos>=60?'profundo':'rapido',due:o.fecha,startDate:T(),timeBlock:o.hora||'',estMin:o.minutos,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],notes:o.detalle||'',rewarded:false,updatedAt:T(),...x});
 function agregar(o,c,origen){
+  if(o.tipo==='cambio')return aplicar(o);
   const made=[];
   if(o.tipo==='tarea'){const t=tarea(o);if(o.avisar)t.rem=capRem(o.fecha,o.hora);S.tasks.unshift(t);made.push(['tasks',t.id]);if(o.avisar&&window.recActivar)recActivar(t.id)}
   if(o.tipo==='habito'){const h={id:uid(),name:o.titulo,type:'hacer',freq:(o.dias||[]).length?'dias':o.veces===7?'diario':'semanal',days:(o.dias||[]).length?o.dias:[1,2,3,4,5],targetPerWeek:o.veces,checks:[],vals:{},qty:0,unit:'',time:o.hora,remind:false,diff:'media',routine:'libre',notes:o.detalle,paused:false};S.habits.push(h);made.push(['habits',h.id])}
@@ -178,9 +208,11 @@ function agregar(o,c,origen){
   o.ok=made;
 }
 function quitarDe(o){
+  if(o.tipo==='cambio')return deshacer(o);
   o.ok.forEach(([k,id])=>{if(Array.isArray(S[k]))S[k]=S[k].filter(x=>x.id!==id);const p=IA().prog;if(p&&p.pid===id)delete IA().prog;else if(p&&p.habs)p.habs=p.habs.filter(x=>x!==id)});delete o.ok;
 }
 function cuando(o){
+  if(o.tipo==='cambio')return o.que==='mover'?'Pasa '+(o.fecha===addD(T(),1)?'a mañana':o.fecha===T()?'a hoy':'al '+dl(o.fecha))+(o.hora?' · '+o.hora:''):o.que==='luego'?'Sale del día, sin borrarse':o.que==='pausar'?'Queda en pausa, lo retomás cuando quieras':o.veces?'Baja a '+o.veces+(o.veces===1?' vez':' veces')+' por semana':[o.nuevo?'Queda: '+o.nuevo:'',o.minutos?o.minutos+' min':''].filter(Boolean).join(' · ');
   if(o.tipo==='tarea')return[o.fecha===T()?'Hoy':cap1(dl(o.fecha)),o.hora,o.minutos+' min',o.avisar?'con aviso':''].filter(Boolean).join(' · ');
   if(o.tipo==='habito')return[(o.dias||[]).length?o.dias.map(d=>DIA[d]).join(', '):o.veces===7?'Todos los días':o.veces+(o.veces===1?' vez':' veces')+' por semana',o.hora].filter(Boolean).join(' · ');
   if(o.tipo==='proyecto')return (o.pasos||[]).length+' pasos · cierra '+dl(o.fecha);
@@ -196,16 +228,16 @@ function texto(t){
     else if(n){if(l!=='ol'){cerrar();h+=`<ol start="${Number(n[1])}">`;l='ol'}h+='<li>'+neg(n[2])+'</li>'}
     else if(!x.trim()){if(l!=='ol')cerrar()}else{cerrar();h+=q?'<p><b>'+q[1].replace(/\*\*/g,'')+'</b></p>':'<p>'+neg(x)+'</p>'}});
   cerrar();return h}
-const accion=(o,m)=>`<div class="ia-ac ${o.ok?'ok':''}"><div class="ia-act"><span class="sub">${TIPO[o.tipo]||''}</span><b>${esc(o.titulo)}</b><span class="sub">${esc(cuando(o))}</span></div>
-  <button class="btn sm ${o.ok?'ghost':''}" data-ia="${o.ok?'sacar':'sumar'}" data-m="${esc(m.id)}" data-o="${esc(o.id)}" aria-label="${o.ok?'Sacar':'Agregar'}: ${esc(o.titulo)}">${o.ok?ico(I.ok,15)+' Agregado':'Agregar'}</button>
+const accion=(o,m)=>`<div class="ia-ac ${o.ok?'ok':''}"><div class="ia-act"><span class="sub">${o.tipo==='cambio'?QUE[o.que]:TIPO[o.tipo]||''}</span><b>${esc(o.titulo)}</b><span class="sub">${esc(cuando(o))}</span></div>
+  <button class="btn sm ${o.ok?'ghost':''}" data-ia="${o.ok?'sacar':'sumar'}" data-m="${esc(m.id)}" data-o="${esc(o.id)}" aria-label="${o.tipo==='cambio'?(o.ok?'Deshacer':QUE[o.que]):o.ok?'Sacar':'Agregar'}: ${esc(o.titulo)}">${o.tipo==='cambio'?(o.ok?ico(I.ok,15)+' Listo':'Hacerlo'):o.ok?ico(I.ok,15)+' Agregado':'Agregar'}</button>
   ${o.detalle||(o.pasos||[]).length?`<details><summary>Ver detalle</summary>${o.detalle?`<div class="ia-det">${texto(o.detalle)}</div>`:''}${(o.pasos||[]).length?`<ol>${o.pasos.map(p=>`<li>${esc(p.titulo)} <span class="sub">${p.dia===0?'hoy':esc(dl(addD(T(),p.dia)))} · ${num(p.minutos)} min</span></li>`).join('')}</ol>`:''}</details>`:''}</div>`;
 const globo=(m,ult)=>m.r==='u'?`<div class="ia-m u">${esc(m.t)}</div>`:`<div class="ia-m a ${m.err?'err':''}" ${ult?'data-ult':''}>${texto(m.t)}${m.err?'<button class="btn ghost sm" data-ia="reintentar">Probar de nuevo</button>':''}</div>
-  ${(m.a||[]).length?`<div class="ia-acs">${m.a.map(o=>accion(o,m)).join('')}${m.a.filter(o=>!o.ok).length>1?`<button class="btn alt sm" data-ia="todo" data-m="${esc(m.id)}">Agregar todo</button>`:''}</div>`:''}
+  ${(m.a||[]).length?`<div class="ia-acs">${m.a.map(o=>accion(o,m)).join('')}${m.a.filter(o=>!o.ok).length>1?`<button class="btn alt sm" data-ia="todo" data-m="${esc(m.id)}">${m.a.some(o=>o.tipo!=='cambio')?m.a.some(o=>o.tipo==='cambio')?'Hacer todo':'Agregar todo':'Hacer todos los cambios'}</button>`:''}</div>`:''}
   ${(m.k||[]).map(id=>IA().mem.find(x=>x.id===id)).filter(Boolean).map(x=>`<button class="ia-kn" data-ia="sabe">Lo voy a tener en cuenta: ${esc(x.t)}</button>`).join('')}
   ${ult&&(m.s||[]).length&&!pensando?`<div class="ia-sug">${m.s.map(x=>`<button class="chip" data-ia="decir">${esc(x)}</button>`).join('')}</div>`:''}`;
 /* una frase al abrir, según cómo viene el día. Se arma acá, sin gastar un mensaje */
 function saludo(){
-  if(IA().datos===false||!IA().ok)return null;const h=T(),c=S.coach&&S.coach.log&&S.coach.log[h],n=(S.tasks||[]).filter(t=>t.status!=='done'&&!t.luego&&t.due&&t.due<=h).length,r=ritmo()||{},s=c&&num(c.sleepH);
+  if(IA().datos===false||!IA().ok)return null;const h=T(),c=S.coach&&S.coach.log&&S.coach.log[h],n=pend().filter(([,t])=>!t.luego&&t.due&&t.due<=h).length,r=ritmo()||{},s=c&&num(c.sleepH);
   if(s&&s<6)return[`Dormiste ${String(s).replace('.',',')} horas. Hoy podemos hacerlo más liviano.`,'Armemos un día más liviano'];
   if(n>=Math.max(6,Math.round((r.tareas_que_suele_cerrar_por_dia||4)*1.5)))return[`Hay ${n} cosas esperando hoy. No tienen que ser todas.`,'Ayudame a elegir qué hacer hoy'];
   if(r.cerradas_hoy>=3)return[`Ya cerraste ${r.cerradas_hoy} cosas hoy. Buen ritmo.`,'¿Sigo o corto por hoy?'];
@@ -303,7 +335,7 @@ document.addEventListener('click',e=>{
   if(k==='sumar'||k==='sacar'||k==='todo'){
     const [ch,m,o]=busca(b.dataset.m,b.dataset.o);if(!m)return;const y=caja().scrollTop,antes=!!prog();
     if(k==='todo')m.a.filter(x=>!x.ok).sort((x,z)=>(x.tipo==='proyecto')-(z.tipo==='proyecto')).forEach(x=>agregar(x,ch));else if(o){if(k==='sumar'){if(!o.ok)agregar(o,ch)}else if(o.ok)quitarDe(o)}
-    save();render();caja().scrollTop=y;toast(k==='sacar'?'Lo saqué de Rumbo':!antes&&prog()?'Empezó tu proyecto. Nos vemos en la revisión.':'Agregado a Rumbo');
+    save();render();caja().scrollTop=y;const cb=o?o.tipo==='cambio':m.a.every(x=>x.tipo==='cambio');toast(cb?(k==='sacar'?'Volvió como estaba':'Listo'):k==='sacar'?'Lo saqué de Rumbo':!antes&&prog()?'Empezó tu proyecto. Nos vemos en la revisión.':'Agregado a Rumbo');
   }
 });
 const _bv=bindView;bindView=function(){
