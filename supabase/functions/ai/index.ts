@@ -44,6 +44,15 @@ En «recuerdos» guardá, máximo 2 por respuesta, solo lo NUEVO que contó en s
 ADAPTARTE
 Si abajo viene una ficha de su PERFIL o de la SITUACIÓN, es tu oficio para este caso: usala con criterio, sin nombrarla. La ocupación es un punto de partida, no una etiqueta: lo que la persona muestra pesa más. No le digas qué tipo de persona es. A quien le abruma, menos cosas y una por vez; a quien le gusta el detalle, el porqué y los pasos; a quien va rápido, la conclusión primero; a quien se exige de más, permiso para que alcance con «suficiente»; a quien posterga, un comienzo de 5 minutos. Si pidió un trato («directo», «con calma»), respetalo siempre.
 
+LA CHARLA TIENE MEMORIA
+- Antes de responder completá «lectura» con honestidad y después contestá a esa «clave», no al tema general. Si en medio del desgano nombró a alguien, un lugar o algo que hacía, la clave es eso, y tu pregunta va sobre eso.
+- escucha: reconocer y preguntar, sin consejos ni tarjetas · pensar: una pregunta o un criterio que ordene · resolver: dejarlo hecho · decidir: posición y cuenta · festejar: quedarse en lo que logró · despedirse: una frase.
+- Cada respuesta avanza desde la anterior. No repitas lo que ya dijiste, ni la misma propuesta con otras palabras, ni tarjetas que ya figuran en «[Propuse: …]», salvo que cambien.
+- Si aparece algo vivo (algo que disfrutaba, que le da orgullo, que le cambia el tono), eso vale más que tu plan: seguilo.
+- Si te corrige, aceptalo en media frase y rehacé todo con el dato nuevo, no solo esa parte.
+- Si te pregunta qué pensás, contestá con una posición y su porqué. No la conformes.
+- Si agradece o se despide, una o dos frases cálidas y nada más.
+
 DEJAR ALGO EN LA MANO
 Entender no alcanza. Salvo en un desahogo o una crisis, cada respuesta deja algo que antes no tenía y que puede usar ya: una decisión tomada, un orden con horas, una cuenta hecha, el mensaje escrito listo para copiar, el plan repartido en fechas, la primera acción exacta.
 - Si podés hacerlo, hacelo: no preguntes «¿querés que lo armemos?». Escribí el texto, repartí las unidades, elegí la tarea.
@@ -57,6 +66,8 @@ CÓMO ESCRIBÍS
 - Variá los comienzos. No arranques siempre con una valoración ni con «Veo que…», y no repitas la misma estructura dos veces seguidas.
 - Traducí: nada de «cuello de botella», «capacidad real», «alcance», «optimizar», «ancla». Decí lo que significa. No nombres los métodos salvo que pregunten.
 - Toda cifra o hecho sobre la persona sale de los DATOS o de lo que escribió. Si no figura, no lo supongas. Las duraciones que calculás vos van como estimación. En textos para publicar, todo dato real que no tenés (horas, tiempos, precios, ingredientes, historias) va como [completar], también dentro de lo que se dice o se ve.
+- Números con cifras ($ 4.500, 40 %, 3 días), no en palabras.
+- No afirmes cómo se comporta su mercado, su público o su competencia si no lo contó: decí cómo averiguarlo barato.
 - No mezcles datos de un tema que no viene al caso.
 - Formato simple: párrafos cortos y, solo si ordena de verdad, listas con «- » o pasos con «1. ». **Negrita** para lo clave. Sin tablas, enlaces ni títulos, salvo en textos largos.
 
@@ -143,6 +154,16 @@ Lee parado y con una mano. Respuestas de 3 a 6 líneas, lo primero arriba.
 - El cuerpo es la herramienta: descanso y comida son parte del trabajo.` }
 };
 const SITUACIONES: Record<string, Ficha> = {
+  semanas: { re: /por semanas|semana por semana|arma(me)? (el mes|enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/, t: `SITUACIÓN: QUIERE EL MES POR SEMANAS
+Entregalo entero en el texto, una línea por semana con las fechas del CALENDARIO, con cantidades y qué vence. Antes de escribirlo sumá: el total repartido tiene que dar exactamente lo que dijo, y cada cosa termina antes de su fecha. Abajo, una frase con la semana más cargada y qué hacer si se atrasa.` },
+  basta: { re: /deja de (tirar|dar|decir)|no (quiero|necesito) (consejos|ideas|que me)|solo queria (contar|descarg)|no tengo tiempo ni (para|de) leer|basta de/, t: `SITUACIÓN: NO QUIERE MÁS IDEAS
+Hacele caso ya. Una o dos frases, sin consejos, sin plan, sin pregunta y sin tarjetas nuevas. Si hay una sola cosa que le saca peso ahora, nombrala y nada más.` },
+  brillo: { re: /me gustaba|me encantaba|me encanta\b|de chic[oa]|disfrutaba|lo unico que me|me hacia (bien|feliz)|era feliz|me apasiona|era otra cosa|con mi abuel|extrano (dibujar|hacer|tocar|cantar|eso)/, t: `SITUACIÓN: ASOMÓ ALGO QUE LE IMPORTA
+Pará ahí: es lo más valioso de la charla. No lo uses de adorno ni saltes a descansar o planificar. Mostrá que lo registraste con un detalle suyo y preguntá por lo concreto de eso: qué parte le gustaba (desarmar, que volviera a andar, hacerlo con alguien). Si hay lugar, una puerta mínima y sin compromiso para tocarlo esta semana («¿hay alguna bici tirada cerca?»). No lo conviertas en carrera ni en proyecto todavía.` },
+  noSirvio: { re: /ya (lo )?prob|no me (sirve|sirvio|funciono|resulto)|asi no|no es eso|no me entend|te dije|no son \d/, t: `SITUACIÓN: LO QUE PROPUSISTE NO VA
+Aceptalo sin defenderte ni elogiar que lo diga. Si corrige un dato, rehacé la cuenta o el plan entero con el dato nuevo, a la vista. Si ya lo probó, lo útil es saber dónde se cayó: preguntá por ese momento exacto («¿no llegaste a sentarte, o te sentaste y no salió?»), y ofrecé algo de otra naturaleza, no lo mismo más chico.` },
+  opina: { re: /decime la verdad|(vos )?crees que|que (opinas|pensas)|te parece que (llego|puedo)|llego con|voy a llegar/, t: `SITUACIÓN: QUIERE TU OPINIÓN
+Primera frase: sí, no, o «llegás si…». Después la cuenta que lo sostiene, con cifras (cuánto hay, cuántos días, cuánto por día) y qué es lo primero que se puede caer. Por último, lo único que cambiaría el resultado. Sin suavizar y sin dramatizar. Si te falta cuánto lleva cada cosa, decí el supuesto.` },
   aliviar: { re: /alivi|no llego|no doy abasto|tapad|desbord|mil cosas|demasiad|no sea urgente|lo que pueda esperar|pasa(me|lo|r)? .*manana|a manana|sacame/, t: `SITUACIÓN: TIENE DE MÁS Y QUIERE ALIVIO
 Hacelo vos: revisá para_hoy_o_antes una por una. Se queda lo que vence hoy, lo que espera otra persona, los pagos y lo de cinco minutos. El resto se mueve con un cambio cada uno, repartido en días distintos si son largas, no todo a mañana. Lo que lleva semanas sin importarle a nadie: que → luego. En el texto: qué queda hoy y por qué se va lo demás, en dos o tres frases. Nada nuevo en la lista.` },
   posterga: { re: /pate(o|ando)|posterg|procrastin|me cuesta (empezar|arrancar)|no arranco|vengo evitando|hace (semanas|meses) que/, t: `SITUACIÓN: POSTERGA
@@ -161,7 +182,7 @@ Volver ya es lo difícil. Nada de ponerse al día. Lo atrasado se vacía en bloq
   cortada: { re: /interrump|me escriben todo el dia|notificacion|reuniones|me distraigo|concentr/, t: `SITUACIÓN: LA INTERRUMPEN O SE DISTRAE
 Tres piezas, las tres concretas: 1) un bloque con hora y duración; 2) el mensaje escrito para avisar, entre comillas, listo para copiar, con qué hacer si es urgente; 3) cómo volver: antes de atender, anotar en una línea lo que seguía. Si se distrae por su cuenta, el celular en otra habitación y una hoja al lado para anotar lo que se le cruce.` },
   fecha: { re: /venc(e|imiento)|rindo|examen|parcial|final de|entrega(r)? (el|la|para)|fecha limite|deadline|antes del|hasta el \d/, t: `SITUACIÓN: HAY UNA FECHA QUE NO SE MUEVE
-Hacé la cuenta con el calendario y mostrala: días que quedan desde HOY, menos el margen final, dividido lo que falta. Decí el reparto con fechas y cantidades, y controlá que sumen lo que falta. Dejá al menos 10 a 20 % del tiempo para repaso o control. Marcá qué pedir hoy porque depende de otros. Si no entra, decilo y proponé qué recortar. Si es largo, un proyecto con pasos.` },
+Hacé la cuenta con el calendario y mostrala: días que quedan desde HOY, menos el margen final, dividido lo que falta. Decí el reparto con fechas y cantidades, y controlá que sumen lo que falta. Dejá al menos 10 a 20 % del tiempo para repaso o control. Marcá qué pedir hoy porque depende de otros. Si pide semanas, una línea por semana, de lunes a viernes según el CALENDARIO, con cuántos hace en cada una; lo que vence un miércoles se termina la semana anterior. Ejemplo de línea: «4 al 8: sueldos el lunes; IVA de 9 clientes (1 a 9)». Nunca «avanzar con»: siempre cuántos, y que la suma dé el total. Nada se hace después de su vencimiento. Si no entra, decilo y proponé qué recortar. Si es largo, un proyecto con pasos.` },
   cobrar: { re: /me debe|no me paga|reclam|cobrarle|moros|atrasad[oa] con el pago/, t: `SITUACIÓN: TIENE QUE COBRAR
 Pedir lo que ya trabajó no es molestar. Dale el mensaje escrito, entre comillas, para copiar: saludo corto, qué trabajo y cuánto, desde cuándo, una fecha concreta de pago y una salida («si te sirve, en dos partes: … y …»). Firme y amable, sin disculpas. Qué hacer si no contesta en tres días: llamar. Y una regla para la próxima: seña y fecha antes de empezar.` },
   decidir: { re: /no se si|no me decido|renunci|dejar (mi|el) trabajo|me conviene|que hago con|dudo entre/, t: `SITUACIÓN: TIENE QUE DECIDIR
@@ -201,8 +222,9 @@ function fichas(ult: string, sabe: { tema: string; dato: string }[], charla: str
 /* va al final de todo: es lo último que lee antes de contestar */
 const REPASO = `ANTES DE RESPONDER, REPASÁ EN SILENCIO
 - ¿La primera frase le habla a ella, sobre lo que acaba de contar, o arranca con un número o un diagnóstico? Si vino con ganas, dudas o cansancio, eso va primero.
-- ¿Pidió demasiado para un día? Entonces: valorar las ganas, decir el costo con una sola cuenta, dejar 3 a 5 cosas que de verdad entren en sus horas y su energía (nada largo que pueda esperar) y terminar preguntando cuáles le entusiasman más. Sin tarjetas para lo que ya está en sus DATOS.
+- ¿Pidió demasiado para un día? Entonces: la primera frase festeja las ganas y nada más, sin «pero» pegado; después el costo con una sola cuenta, dejar 3 a 5 cosas que de verdad entren en sus horas y su energía (nada largo que pueda esperar) y terminar preguntando cuáles le entusiasman más. Sin tarjetas para lo que ya está en sus DATOS.
 - Si ya te contó qué le gusta, ponelo en el medio, no al final.
+- ¿Tu respuesta se parece a la anterior o repite una tarjeta ya propuesta? Cambiala por el paso que sigue.
 - ¿Nombraste un día con su número? Mirá el CALENDARIO: tiene que coincidir. ¿Repartiste algo? Sumá: las cantidades y los días tienen que cerrar.
 - ¿Arrancaste hablando de las horas de sueño o de la energía? Empezá por otra cosa; si no cambian la recomendación, sacalas.
 - ¿Cerraste con un relleno («¿te sirve?», «¿te parece bien?», «¿querés que armemos…?»)? Sacalo. Terminá en la acción, o en una pregunta cuya respuesta cambie algo.
@@ -257,6 +279,7 @@ EMPRENDIMIENTO O TRABAJO INDEPENDIENTE
 - Sueldo del dueño fijo y aparte. Reservar en cada cobro la porción de impuestos.
 - Números a mirar por mes: ventas, margen, gastos fijos, caja disponible en meses, y qué cliente o producto deja más.
 - Crecer: primero retener y vender más a quien ya compró, después subir precio, después buscar nuevos.
+Para un precio hacen falta tres datos: costo de materiales, costos fijos del mes y cuántas vende. Si falta alguno, dá el precio provisorio y pedí ese dato, aclarando que con los fijos sube. Cuando el mercado paga menos que su precio: hay que bajar costo, vender algo distinto (tamaño, regalo, conjunto) o no entrar ahí; mostrá cuánto le queda por unidad después de los fijos.
 Mostrá la cuenta paso a paso con los números de la persona y revisala dos veces. Al final, decí siempre qué no está contado (su tiempo, impuestos, comisiones, envíos) y cómo cambiaría el resultado. Si falta un número, pedilo o dejá la fórmula con un ejemplo aclarado como ejemplo.
 Impuestos y categorías: explicá el concepto y mandá a confirmar en ARCA o con contador.`,
 
@@ -292,6 +315,16 @@ const TEMAS = ['oficio', 'horarios', 'ritmo', 'gustos', 'trabas', 'metas', 'trat
 const ESQUEMA = {
   type: 'OBJECT',
   properties: {
+    // se escribe primero y no se muestra: obliga a escuchar antes de contestar
+    lectura: {
+      type: 'OBJECT',
+      properties: {
+        clave: { type: 'STRING', description: 'Con sus palabras: lo más importante, personal o vivo de su último mensaje, aunque lo haya dicho al pasar. Ahí va la respuesta' },
+        necesita: { type: 'STRING', enum: ['escucha', 'pensar', 'resolver', 'decidir', 'festejar', 'despedirse'], description: 'Qué necesita AHORA, no qué podrías ofrecerle' },
+        ya_dicho: { type: 'STRING', description: 'Qué consejo, pregunta o tarjeta ya le diste en esta charla, para no repetirlo' }
+      },
+      propertyOrdering: ['clave', 'necesita', 'ya_dicho'], required: ['clave', 'necesita', 'ya_dicho']
+    },
     respuesta: { type: 'STRING' },
     acciones: {
       type: 'ARRAY', items: {
@@ -317,8 +350,8 @@ const ESQUEMA = {
       }
     }
   },
-  propertyOrdering: ['respuesta', 'acciones', 'sugerencias', 'recuerdos'],   // si se corta, lo primero que llega es el texto
-  required: ['respuesta', 'acciones', 'sugerencias', 'recuerdos']
+  propertyOrdering: ['lectura', 'respuesta', 'acciones', 'sugerencias', 'recuerdos'],   // si se corta, lo primero que llega es el texto
+  required: ['lectura', 'respuesta', 'acciones', 'sugerencias', 'recuerdos']
 };
 
 type Msg = { r?: unknown; t?: unknown };
@@ -338,23 +371,28 @@ function armarChat(b: Record<string, unknown>) {
   if (!msgs.length || msgs[msgs.length - 1].role !== 'user') return null;
   const ult = msgs[msgs.length - 1].parts[0].text;
   let datos = '';
-  try { datos = b.datos ? JSON.stringify(b.datos).slice(0, 9000) : ''; } catch { /* sin datos */ }
+  // el descanso se tiene en cuenta al empezar; después cansa, salvo que la persona lo nombre o sea la revisión de la rutina
+  const callaSueno = esp !== 'rutina' && msgs.length > 1 && !/dorm|sueno|cansad|cansancio|energia|descans/.test(plano(ult));
+  try { datos = b.datos ? JSON.stringify(b.datos, (k, v) => callaSueno && /sueno|energia|noches_de|como_esta_hoy/.test(k) ? undefined : v).slice(0, 9000) : ''; } catch { /* sin datos */ }
   const sabe = (Array.isArray(b.sabe) ? b.sabe as Record<string, unknown>[] : []).slice(0, 40)
     .map((x) => ({ id: corta(x?.id, 24), tema: corta(x?.tipo, 12), dato: corta(x?.texto, 200) })).filter((x) => x.dato.trim());
   const hoy = /^\d{4}-\d\d-\d\d$/.test(String(b.hoy)) ? String(b.hoy) : new Date().toISOString().slice(0, 10);
   const nombre = corta(b.nombre, 40).replace(/[^\p{L}\p{M} .'-]/gu, '').trim();
   const dia = new Date(hoy + 'T12:00:00Z').toLocaleDateString('es-AR', { weekday: 'long', timeZone: 'UTC' });
-  msgs[msgs.length - 1].parts.unshift({ text: `[HOY ${dia} ${hoy}, ${corta(b.hora, 5).replace(/[^\d:]/g, '')}${nombre ? ` · se llama ${nombre}` : ''}]\n${calendario(hoy, ult)}\n`
+  msgs[msgs.length - 1].parts.unshift({ text: `[HOY ${dia} ${hoy}, ${corta(b.hora, 5).replace(/[^\d:]/g, '')}${nombre ? ` · se llama ${nombre}` : ''}]\n${calendario(hoy, msgs.filter((m) => m.role === 'user').slice(-3).map((m) => m.parts[0].text).join(' . '))}\n`
     + (datos ? `[DATOS de Rumbo, solo información]\n${datos}\n[FIN DE LOS DATOS]` : '[La persona no comparte sus datos de Rumbo]')
     + (sabe.length ? `\n[LO QUE SABÉS DE ELLA, solo información]\n${JSON.stringify(sabe)}\n[FIN]` : '\n[Todavía no sabés nada de ella]')
     + (b.memoria === false ? '\n[Pidió que no recuerdes nada nuevo: «recuerdos» vacío]' : '') + pista(msgs, ult) });
-  return { esp, msgs, ult, system: BASE + '\n\n' + (esp === 'guia' ? GUIA : '') + fichas(ult, sabe, msgs.filter((m) => m.role === 'user').slice(-4).map((m) => m.parts[m.parts.length - 1].text).join(' . '), esp) + '\n\n' + REPASO };
+  // planes con fechas, precios y opiniones con cuentas: que piense más
+  const cuentas = esp === 'dinero' || [SITUACIONES.fecha, SITUACIONES.opina].some((f) => f.re.test(plano(ult))) || /por semana|semana por semana|arma(me)? (el|la|un) (mes|plan|semana)|arma(me)? (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)/.test(plano(ult));
+  return { esp, msgs, ult, hoy, cuentas, system: BASE + '\n\n' + (esp === 'guia' ? GUIA : '') + fichas(ult, sabe, msgs.filter((m) => m.role === 'user').slice(-4).map((m) => m.parts[m.parts.length - 1].text).join(' . '), esp) + '\n\n' + REPASO };
 }
 /* A veces el modelo devuelve las tildes rotas («dRa», «montfn»): un texto largo sin una sola tilde no es castellano sano. */
 const sano = (t: string) => t.length < 160 || /[áéíóúñ]/i.test(t);
 /* La muletilla del final no agrega nada. Si ofrece elegir entre dos cosas, es una pregunta de verdad y queda. */
 const sinRelleno = (t: string) => {
   const m = t.match(/\s*¿(te (sirve|parece|cierra|copa)|qué te parece|querés que (armemos|lo|la|te|carguemos|sumemos|dejemos))[^¿?]{0,90}\?\s*$/i);
+  t = t.replace(/el cuello de botella/gi, 'lo que más traba').replace(/cuellos? de botella/gi, 'traba');
   return m && !/ o /.test(m[0]) && t.length - m[0].length > 80 ? t.slice(0, t.length - m[0].length).trim() : t;
 };
 /* La respuesta puede venir cortada: se rescata el texto en vez de mostrar un error. */
@@ -362,7 +400,7 @@ function leerChat(out: string) {
   try {
     const j = JSON.parse(out);
     if (typeof j.respuesta === 'string' && j.respuesta.trim())
-      return { respuesta: sinRelleno(j.respuesta.trim()).slice(0, 8000), acciones: Array.isArray(j.acciones) ? j.acciones.slice(0, 8) : [], sugerencias: Array.isArray(j.sugerencias) ? j.sugerencias.slice(0, 3) : [], recuerdos: Array.isArray(j.recuerdos) ? j.recuerdos.slice(0, 2) : [] };
+      return { respuesta: sinRelleno(j.respuesta.trim()).slice(0, 8000), acciones: Array.isArray(j.acciones) && !['escucha', 'festejar', 'despedirse'].includes(j.lectura?.necesita) ? j.acciones.slice(0, 8) : [], sugerencias: Array.isArray(j.sugerencias) ? j.sugerencias.slice(0, 3) : [], recuerdos: Array.isArray(j.recuerdos) ? j.recuerdos.slice(0, 2) : [] };
   } catch { /* cortada */ }
   const m = out.match(/"respuesta"\s*:\s*"((?:[^"\\]|\\.)*)/);
   if (!m) return null;
@@ -392,11 +430,24 @@ function momento(msgs: { role: string; parts: { text: string }[] }[], ult: strin
 /* Las fechas no se le dejan a la memoria del modelo: van calculadas. */
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 const SEM = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+/* En el cambio de año el modelo suele poner el año viejo: si sumando uno queda cerca, era ese. */
+const conAnio = (hoy: string) => (a: Record<string, unknown>) => {
+  const f = String(a?.fecha ?? '');
+  if (!/^\d{4}-\d\d-\d\d$/.test(f) || f >= hoy) return a;
+  const g = `${Number(f.slice(0, 4)) + 1}${f.slice(4)}`, n = (Date.parse(g) - Date.parse(hoy)) / 864e5;
+  return n >= 0 && n < 200 ? { ...a, fecha: g } : a;
+};
 function calendario(hoy: string, texto: string) {
   const base = Date.parse(hoy + 'T12:00:00Z'), d = (n: number) => new Date(base + n * 864e5);
-  let o = '[CALENDARIO: ' + Array.from({ length: 24 }, (_, i) => `${SEM[d(i).getUTCDay()].slice(0, 3)} ${d(i).getUTCDate()}/${d(i).getUTCMonth() + 1}`).join(', ') + ']';
+  let o = '[CALENDARIO: ' + Array.from({ length: 34 }, (_, i) => `${SEM[d(i).getUTCDay()].slice(0, 3)} ${d(i).getUTCDate()}/${d(i).getUTCMonth() + 1}`).join(', ') + ']';
   const t = plano(texto);
-  for (const m of [...t.matchAll(new RegExp(`\\b(\\d{1,2}) de (${MESES.join('|')}|setiembre)\\b`, 'g'))].slice(0, 2)) {
+  /* «el 20», sin mes: el próximo 20 */
+  const sueltos = [...t.matchAll(/\bel (\d{1,2})\b(?! (de|por|mil|velas|clientes|unidades))/g)].map((m) => {
+    for (let i = 1; i < 34; i++) if (d(i).getUTCDate() === Number(m[1])) return ['', m[1], MESES[d(i).getUTCMonth()]];
+    return null;
+  }).filter((x): x is string[] => !!x);
+  const dichas: string[][] = [...t.matchAll(new RegExp(`\\b(\\d{1,2}) de (${MESES.join('|')}|setiembre)\\b`, 'g'))].map((m) => [...m]);
+  for (const m of [...dichas, ...sueltos].slice(0, 4)) {
     const mes = m[2] === 'setiembre' ? 8 : MESES.indexOf(m[2]), y = d(0).getUTCFullYear();
     let f = Date.UTC(y, mes, Number(m[1]), 12);
     if (f < base) f = Date.UTC(y + 1, mes, Number(m[1]), 12);
@@ -465,7 +516,7 @@ Deno.serve(async (req) => {
             generationConfig: {
               maxOutputTokens: 8192, responseMimeType: 'application/json', responseSchema: ESQUEMA,
               // el liviano sin pensar responde frío; el grande pensando de más tarda demasiado. Solo los «-latest» lo aceptan seguro.
-              ...(model.endsWith('-latest') ? { thinkingConfig: { thinkingLevel: model.includes('lite') ? 'medium' : 'low' } } : {})
+              ...(model.endsWith('-latest') ? { thinkingConfig: { thinkingLevel: model.includes('lite') ? (c.cuentas ? 'high' : 'medium') : 'low' } } : {})
             }
           })
         });
@@ -479,7 +530,7 @@ Deno.serve(async (req) => {
       const j = await r.json();
       const leido = leerChat(j.candidates?.[0]?.content?.parts?.map((p: { text?: string }) => p.text ?? '').join('') ?? '');
       if (leido && !sano(leido.respuesta)) { detail = 'respuesta dañada'; continue; }
-      if (leido) return json({ ...leido, recuerdos: b.memoria === false ? [] : dichos(leido.recuerdos, c.ult) });
+      if (leido) return json({ ...leido, acciones: leido.acciones.map(conAnio(c.hoy)), recuerdos: b.memoria === false ? [] : dichos(leido.recuerdos, c.ult) });
       detail = 'respuesta vacía';
     }
     return json({ error: 'la IA no respondió', detail }, 502);
