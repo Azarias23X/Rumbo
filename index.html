@@ -446,6 +446,7 @@ body.modo-simple .aj-det[data-aj="camino"],body.modo-simple .aj-det[data-aj="par
 .modo-op[aria-pressed="true"]{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 7%,var(--card))}
 .smp{display:grid;gap:10px}.sm-tit{display:flex;justify-content:space-between;font-weight:800;margin:10px 4px 0}.sm-tit span{color:var(--mut);font-size:13px}.sm-vacio{padding:0 4px}
 .sm-fila{display:flex;align-items:center;gap:12px;padding:10px 12px}.sm-fila>span{flex:1;min-width:0;overflow-wrap:anywhere;font-weight:600}
+.sm-tx{display:block;width:100%;min-height:36px;background:none;border:0;padding:0;margin:0;font:inherit;color:inherit;text-align:left;overflow-wrap:anywhere;cursor:pointer}.sm-hechas summary{cursor:pointer;font-weight:800}
 .sm-ok{flex:none;width:32px;height:32px;border-radius:50%;border:2px solid var(--line);background:none;color:transparent;display:grid;place-items:center;cursor:pointer}.sm-ok:hover,.sm-ok:active{border-color:var(--ok);color:var(--ok)}
 .sm-st{flex:none;background:none;border:0;color:var(--mut);cursor:pointer;padding:4px;display:grid}.sm-st.on{color:#f4a300}.sm-st.on svg{fill:currentColor}
 .sm-aldo{border-color:var(--acc)}.sm-cual{font-size:19px;font-weight:800;text-align:center;overflow-wrap:anywhere}.sm-4{display:grid;grid-template-columns:1fr 1fr;gap:8px}
@@ -532,7 +533,7 @@ main#view::after{content:'Rumbo v1.2';display:block;text-align:center;font-size:
 #finBar .fbt{display:flex;justify-content:space-between;gap:10px;overflow-wrap:anywhere}#finBar .fbb{display:flex;gap:8px;align-items:center;justify-content:flex-end}
 #finBar button{min-height:40px;min-width:40px;border:1px solid color-mix(in srgb,var(--bg) 35%,transparent);background:none;color:inherit;border-radius:99px;padding:0 14px;font:inherit;font-weight:700;cursor:pointer}#finBar button:disabled{opacity:.35}
 #finBar .fbq{display:flex;align-items:center;gap:10px;margin-right:auto}#finBar .fbq button{padding:0;font-size:18px}
-@media (min-width:900px){#finBar{bottom:28px}}
+@media (min-width:900px){#finBar{bottom:28px}}#finBar.una{grid-template-columns:minmax(0,1fr) auto;align-items:center;padding:8px 8px 8px 16px}
 .kpis{display:flex;gap:8px;flex-wrap:wrap}.kpi3{display:grid;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:6px 10px;min-width:84px}.kpi3 b{font-size:15px}.kpi3 i{font-style:normal;font-size:10px;opacity:.7}
 .pubx{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:10px}.hb2{display:grid;gap:3px;margin-bottom:6px}
 .pos{color:#17a34a}.neg{color:#d9371b}.alertc{border-color:#d9371b;background:color-mix(in srgb,#d9371b 7%,var(--card));display:grid;gap:6px}
@@ -950,31 +951,35 @@ function getTodayLog(){
 /* ============================================================================
    3. PUENTE RPG & MOTOR DE AUTOMATIZACIONES
    ============================================================================ */
+/* días seguidos hasta hoy; si se cortó, es 0 desde que se cortó y no recién al volver a cumplir */
+function racha(){return S.rpg&&S.rpg.lastDay>=day(-1)?S.rpg.streak||0:0}
 function awardXP(pts,reason){
   const before=lvl();
   S.rpg.xp=(S.rpg.xp||0)+pts;
   S.rpg.coins=(S.rpg.coins||0)+Math.ceil(pts/2);
   const td=day(), yd=day(-1);
-  if(S.rpg.lastDay!==td){S.rpg.streak=S.rpg.lastDay===yd?(S.rpg.streak||0)+1:1;S.rpg.lastDay=td;}
+  let vuelta='';S.rpg.mejor=Math.max(S.rpg.mejor||0,S.rpg.streak||0);
+  if(S.rpg.lastDay!==td){const nueva=S.rpg.lastDay!==yd;S.rpg.streak=nueva?1:(S.rpg.streak||0)+1;S.rpg.lastDay=td;if(nueva&&S.rpg.mejor>1)vuelta=` · Nueva racha. Tu mejor fue de ${S.rpg.mejor} días`;S.rpg.mejor=Math.max(S.rpg.mejor,S.rpg.streak)}
   S.rpg.events=S.rpg.events||[];
   S.rpg.events.unshift({ts:td,text:`+${pts} XP · ${reason}`});
   S.rpg.xpDia=S.rpg.xpDia||{};S.rpg.xpDia[td]=(S.rpg.xpDia[td]||0)+pts;Object.keys(S.rpg.xpDia).sort().slice(0,-60).forEach(k=>delete S.rpg.xpDia[k]);   /* para el resumen semanal */
   S.rpg.events=S.rpg.events.slice(0,25);
-  toast(`+${pts} XP`+(lvl()>before?` · ¡Nivel ${lvl()}!`:''));
+  toast(`+${pts} XP`+(lvl()>before?` · ¡Nivel ${lvl()}!`:'')+vuelta);
 }
 
 function setTaskStatus(id,st){
-  const t=byId(S.tasks,id); if(!t||t.status===st) return;
+  const t=byId(S.tasks,id); if(!t||t.status===st) return;let nueva='';
   const was=t.status; t.status=st; t.updatedAt=day(); if(st==='done'){if(was!=='done')t.doneAt=day()}else delete t.doneAt;
   if(st==='done'&&was!=='done'){
     if(!t.rewarded){t.rewarded=true;if(!t.recurrence||t.recurrence==='none'||rumboOnce('rec:'+t.projectId+':'+t.title+':'+day()))awardXP(XP_MAP[t.priority]||15,t.title);}
     if(t.recurrence&&t.recurrence!=='none'){
       const add=t.recurrence==='daily'?1:t.recurrence==='weekly'?7:t.recurrence==='monthly'?30:Number(t.recurrenceDays||7);
-      S.tasks.unshift({...t,id:uid(),status:'todo',due:day(add),...(t.rem?{rem:day(add)+t.rem.slice(10)}:{}),rewarded:false,updatedAt:day(),subtasks:t.subtasks.map(x=>({...x,done:false}))});
+      nueva=uid();S.tasks.unshift({...t,id:nueva,status:'todo',doneAt:undefined,due:day(add),...(t.rem?{rem:day(add)+t.rem.slice(10)}:{}),rewarded:false,updatedAt:day(),subtasks:t.subtasks.map(x=>({...x,done:false}))});
       toast(`🔁 Recurrencia creada para ${day(add)}`);
     }
   }
   save(); render();
+  if(st==='done'&&window.rumboHecha)rumboHecha(t.title,()=>{if(nueva)S.tasks=S.tasks.filter(x=>x.id!==nueva);setTaskStatus(id,was)});
 }
 
 function runRules(trigger,payload={}){
@@ -1009,7 +1014,7 @@ function runRules(trigger,payload={}){
    ============================================================================ */
 let UI={route:'today',pView:'kanban',pFilter:'all',pGroup:'none',pQuery:'',kId:S.knowledge[0]?.id||null,kTab:'editor',kFmt:'',crmView:'funnel',opsTab:'sop',pomoId:S.tasks.find(t=>t.status!=='done')?.id||'',pomoMin:25,pomoLeft:25*60,pomoRun:false,pomoInt:null};
 
-function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;document.body.appendChild(el);setTimeout(()=>el.remove(),2300);}
+function toast(m){const el=document.createElement('div');el.className='toast';el.textContent=m;const antes=[...document.querySelectorAll('.toast')].pop();document.body.appendChild(el);if(antes)el.style.top=Math.round(antes.getBoundingClientRect().bottom+8)+'px';setTimeout(()=>el.remove(),Math.max(2300,String(m).length*65));}
 let modalOnClose=null;
 function openModal(html,wide=false,onClose=null){
   modalOnClose=onClose;
@@ -1062,7 +1067,7 @@ function renderNav(){
   // Chip RPG en Topbar
   const l=lvl(), a=lvlBase(l), b=lvlBase(l+1), pct=Math.round(((S.rpg.xp||0)-a)/Math.max(1,b-a)*100);
   $('#xpChip').style.display=m.rpg?'inline-flex':'none';
-  $('#xpChip').innerHTML=`<span>Nv ${l}</span><div class="bar" style="width:44px"><i style="width:${pct}%"></i></div><span>🔥${S.rpg.streak||0}</span>`;
+  $('#xpChip').innerHTML=`<span>Nv ${l}</span><div class="bar" style="width:44px"><i style="width:${pct}%"></i></div><span>🔥${racha()}</span>`;
 }
 
 /* ============================================================================
@@ -1163,9 +1168,10 @@ function vToday(solo){
   /* lo de hoy sin hora, y lo que viene: antes solo se contaba arriba y no figuraba en ningún lado */
   const enOtra=t=>top3.includes(t)&&tb.top3||tb.timeblock&&conHora.includes(t), deHoy=open.filter(t=>(t.due===td||(!t.due&&!t.projectId))&&!enOtra(t));
   const viene=open.filter(t=>t.due>td).sort((a,b)=>(a.due+(a.timeBlock||'')).localeCompare(b.due+(b.timeBlock||'')));
-  const lista=deHoy.length||viene.length?`<div class="card grid" id="hoyLista"><div class="row sp"><b>Tus tareas de hoy</b>${deHoy.length?`<span class="sub">${deHoy.length}</span>`:''}</div>
+  const hechas=S.tasks.filter(t=>t.status==='done'&&t.doneAt===td);
+  const lista=deHoy.length||viene.length||hechas.length?`<div class="card grid" id="hoyLista"><div class="row sp"><b>Tus tareas de hoy</b>${deHoy.length?`<span class="sub">${deHoy.length}</span>`:''}</div>
     <div class="grid" style="gap:7px">${deHoy.map(taskRow).join('')||'<div class="sub">Nada más para hoy.</div>'}</div>
-    ${viene.length?`<details class="pg-v" ${UI.pgV?'open':''}><summary>Lo que viene <span class="sub">${viene.length}</span></summary><div class="grid" style="gap:7px;margin-top:8px">${viene.slice(0,10).map(taskRow).join('')}${viene.length>10?'<button class="btn ghost sm" data-go="projects">Ver todas en Proyectos</button>':''}</div></details>`:''}</div>`:'';
+    ${viene.length?`<details class="pg-v" ${UI.pgV?'open':''}><summary>Lo que viene <span class="sub">${viene.length}</span></summary><div class="grid" style="gap:7px;margin-top:8px">${viene.slice(0,10).map(taskRow).join('')}${viene.length>10?'<button class="btn ghost sm" data-go="projects">Ver todas en Proyectos</button>':''}</div></details>`:''}${hechas.length?`<details class="pg-v" data-hechas ${UI.hechasV?'open':''}><summary>Hechas hoy <span class="sub">${hechas.length}</span></summary><div class="grid" style="gap:7px;margin-top:8px">${hechas.map(taskRow).join('')}</div></details>`:''}</div>`:'';
   return `
   <div class="card grid hero">
     <div class="row sp wrap">
@@ -1178,6 +1184,7 @@ function vToday(solo){
     <div class="bar"><i style="width:${tot?Math.round(done/tot*100):0}%"></i></div>
   </div>
 
+  ${crmHoy()}
   ${lista}
 
   <div class="g2">
@@ -1475,15 +1482,27 @@ function knEnlaces(antes,ahora){
 }
 
 /* --- H. BUSINESS OS: CRM, FINANZAS, OPERACIONES, MARKETING, KPIs --- */
+/* número para wa.me: sin código de país se toma como argentino; de otro país va con + */
+function telWa(t){t=String(t||'').trim();const mas=/^(\+|00)/.test(t);let d=t.replace(/\D/g,'').replace(/^0+/,'');
+  if(!mas&&d.length<=11&&!(d.length===11&&d[0]==='9')){if(d.length!==10)return '';return '549'+d}
+  if(!mas&&d.length===11)return '54'+d;
+  if(/^54[^9]/.test(d)&&d.length===12)d='549'+d.slice(2);
+  return d.length>=9&&d.length<=15?d:''}
+const crmNom=c=>String(c.name||'').split(/\s+[—–-]\s+/)[0].trim();
+const crmToca=()=>(S.crm||[]).filter(c=>c.nextFollowUp&&c.nextFollowUp<=day()&&c.stage!=='ganado'&&c.stage!=='perdido').sort((a,b)=>a.nextFollowUp.localeCompare(b.nextFollowUp));
+/* en Hoy: a quién toca escribirle */
+function crmHoy(){
+  if(S.settings.modo==='simple'||!S.settings.modules.crm)return '';const L=crmToca();if(!L.length)return '';
+  return `<div class="card grid" id="crmHoy" style="border-color:#1fa855"><b>${L.length===1?'Hoy escribile a '+esc(crmNom(L[0])):'Hoy escribiles a '+L.length+' personas'}</b><div class="grid" style="gap:10px">${L.slice(0,3).map(c=>{const w=telWa(c.tel);return `<div class="card-in grid" style="gap:8px">${L.length>1?`<b style="overflow-wrap:anywhere">${esc(crmNom(c))}</b>`:''}${c.notes||c.nextFollowUp<day()?`<div class="sub" style="overflow-wrap:anywhere">${esc(c.notes||'')}${c.nextFollowUp<day()?`${c.notes?' · ':''}Quedó del ${window.recDia?recDia(c.nextFollowUp).toLowerCase():c.nextFollowUp}`:''}</div>`:''}<div class="row wrap" style="gap:8px">${w?`<a class="btn sm" style="background:#128a43;color:#fff;text-decoration:none" target="_blank" rel="noopener noreferrer" href="https://wa.me/${w}?text=${encodeURIComponent('Hola '+crmNom(c).split(' ')[0]+', ¿cómo estás?')}">Escribirle por WhatsApp</a>`:`<button class="btn ghost sm" data-act="crm.edit" data-id="${esc(c.id)}">Agregar su WhatsApp</button>`}<button class="btn ghost sm" data-act="crm.ya" data-id="${esc(c.id)}">Ya le escribí</button></div></div>`}).join('')}</div>${L.length>3?`<button class="btn ghost sm" data-go="crm">Ver ${L.length-3} más</button>`:''}</div>`}
 function vCRM(){
   const stages=['lead','propuesta','negociacion','ganado','perdido'];
-  const alerts=S.crm.filter(c=>c.nextFollowUp&&c.nextFollowUp<=day()&&c.stage!=='ganado'&&c.stage!=='perdido');
+  const alerts=crmToca();
   return `
   <div class="row sp wrap">
     <div><b>🤝 Embudo Comercial</b> <span class="sub">· Pipeline: ${money(S.crm.filter(c=>c.stage!=='perdido').reduce((a,b)=>a+Number(b.ticket||0),0))}</span></div>
     <button class="btn sm" id="addCrmBtn">+ Contacto</button>
   </div>
-  ${alerts.length?`<div class="card" style="background:var(--p-med-bg);color:var(--p-med-ink);font-weight:700">🔔 Seguimiento vencido: ${alerts.map(a=>esc(a.name)).join(', ')}</div>`:''}
+  ${alerts.length?`<div class="card" style="background:var(--p-med-bg);color:var(--p-med-ink);font-weight:700">🔔 Toca escribirle a: ${alerts.map(a=>esc(crmNom(a))).join(', ')}</div>`:''}
   <div class="cols">${stages.map(st=>{
     const list=S.crm.filter(c=>c.stage===st);
     return `<div class="col"><div class="row sp"><b style="text-transform:capitalize">${st}</b><span class="pill">${list.length}</span></div>
@@ -1592,7 +1611,7 @@ function vRPG(){
   const l=lvl(), a=lvlBase(l), b=lvlBase(l+1), pct=Math.round(((S.rpg.xp||0)-a)/Math.max(1,b-a)*100);
   return `
   <div class="card grid">
-    <div class="row sp wrap"><div><h2>🗺️ Puente RPG conectado</h2><div class="sub">Nivel ${l} · ${S.rpg.xp||0} XP · 🪙 ${S.rpg.coins||0} · 🔥 ${S.rpg.streak||0} días</div></div>
+    <div class="row sp wrap"><div><h2>🗺️ Puente RPG conectado</h2><div class="sub">Nivel ${l} · ${S.rpg.xp||0} XP · 🪙 ${S.rpg.coins||0} · 🔥 ${racha()} días</div></div>
     <span class="pill p-acc">Listo para conectar mapa Canvas</span></div>
     <div class="bar"><i style="width:${pct}%"></i></div>
     <div class="sub">Cada tarea completada o sesión de foco en cualquier vista de Rumbo OS alimenta automáticamente este estado.</div>
@@ -1966,8 +1985,8 @@ function reach(){const x=mapXP(),g=G();let i=0;while(i<17&&x>=THR[i+1])i++;for(c
 const stY=s=>{const k=Math.floor(s/3),m=s%3;return H-(k+1)*RH+60+(2-m)*100};
 const stP=s=>[XS[s],stY(s)];
 function pos(){const i=reach(),x=mapXP();if(i>=17||x>=THR[i+1])return stP(i);const t=(x-THR[i])/(THR[i+1]-THR[i]),a=stP(i),b=stP(i+1);return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]}
-function vit(){const od=S.tasks.filter(t=>t.status!=='done'&&t.due&&t.due<day()).length,g=G(),hp=Math.max(5,Math.min(100,100-od*12+Math.min(20,(S.rpg.streak||0)*4)+(g.hb&&g.hb.k===day()?g.hb.v:0)));
-return{od,hp,mood:od>=3||hp<40?'cansado':od>=1?'ironico':(S.rpg.streak||0)>=5?'radiante':(S.rpg.streak||0)>=1?'animado':'neutral'}}
+function vit(){const od=S.tasks.filter(t=>t.status!=='done'&&t.due&&t.due<day()).length,g=G(),hp=Math.max(5,Math.min(100,100-od*12+Math.min(20,(racha())*4)+(g.hb&&g.hb.k===day()?g.hb.v:0)));
+return{od,hp,mood:od>=3||hp<40?'cansado':od>=1?'ironico':(racha())>=5?'radiante':(racha())>=1?'animado':'neutral'}}
 function sfx(a,b){if(!snd)return;try{AC_=AC_||new(window.AudioContext||window.webkitAudioContext)();const o=AC_.createOscillator(),g=AC_.createGain();o.type='triangle';o.frequency.setValueAtTime(a,AC_.currentTime);o.frequency.exponentialRampToValueAtTime(b,AC_.currentTime+.18);g.gain.setValueAtTime(.12,AC_.currentTime);g.gain.exponentialRampToValueAtTime(.001,AC_.currentTime+.25);o.connect(g).connect(AC_.destination);o.start();o.stop(AC_.currentTime+.26)}catch(e){}}
 function burst(){const c=['#ffd45e','#ff6a3d','#4ade80','#60a5fa','#f472b6'];for(let i=0;i<34;i++){const e=document.createElement('i');e.className='cfx';e.style.cssText=`left:50%;top:40%;background:${c[i%5]};--x:${(Math.random()-.5)*520}px;--y:${Math.random()*420-120}px`;document.body.appendChild(e);setTimeout(()=>e.remove(),1500)}}
 /* ---- Personaje ---- */
@@ -2123,7 +2142,7 @@ if(!MC){for(let k=0;k<6;k++){const y0=H-(k+1)*RH,r=rng(k*1013+5),cx=200,cy=y0+20
  BR='';PN=''}MC={RD,SI,D,BR,IS,PN,OBJ}}
 const ST=[...Array(18)].map((_,n)=>0);
 OBJ.sort((a,b)=>a.k-b.k||a.y-b.y);
-const e=od>=3?1:od>=1?.65:.25,ws=Math.max(2.5,9-(S.rpg.streak||0)),isd=(c)=>c.col&&(!g.col||g.col[c.key]!==day());
+const e=od>=3?1:od>=1?.65:.25,ws=Math.max(2.5,9-(racha())),isd=(c)=>c.col&&(!g.col||g.col[c.key]!==day());
 let lk=-1;OBJ.forEach(c=>{const sc=c.sc||({castle:1.1,volcano:1.2,mtn:1,pyramid:1.1}[c.s]||1.05),cl=c.s==='flower'?`color:${FC[Math.floor(c.x)%5]}`:c.s==='mush'?`color:${c.k===2?'#e8472a':['#e8472a','#b58aff','#ffd45e'][Math.floor(c.x)%3]}`:'',st=(c.s==='volcano'?`--e:${e};`:'')+(c.s==='windmill'?`--ws:${ws}s;`:'')+(c.rf?`--rf:${c.rf};`:'');
  if(c.s==='house'||c.s==='lamp'||c.s==='castle')HOUSES.push([c.x,c.y-8]);
  if(c.k!==lk){if(lk>=0)W+='</g>';W+=`<g class="isl" data-k="${c.k}">`;lk=c.k}
@@ -2166,7 +2185,7 @@ if(s==='castle'){const a=(S.projects||[]).slice(0,5);return show('Castillo de Pr
 if(s==='pyramid'){let a=[];try{a=(S.okrs||[]).slice(0,5).map(o=>bar_(nm_(o),okrPct(o)))}catch(e){}return show('Pirámide de Objetivos','target',a.join('')||'<p>No hay OKRs aún. Las metas grandes se miden acá.</p>',['Ver estrategia',()=>go('strategy')])}
 if(s==='igloo'){const a=(S.habits||[]).slice(0,6);return show('Iglú de Hábitos','plant',a.length?a.map(h=>`<div class="card2"><b>${nm_(h)}</b></div>`).join(''):'<p>Sin hábitos registrados. El frío se vence con rutina.</p>',['Ver hábitos',()=>go('habits')])}
 if(s==='volcano')return show('Volcán de las Vencidas','fire',od?`<p>Hay <b>${od}</b> tarea(s) vencida(s). El volcán ruge más cuanto más se acumulan.</p>`:'<p>Dormido. No hay tareas vencidas. Qué paz.</p>',od?['Ir a Hoy',()=>go('today')]:null);
-if(s==='windmill')return show('Molino de la Constancia','lightning',`<p>Racha actual: <b>${S.rpg.streak||0}</b> días. Las aspas giran más rápido con cada día seguido.</p>`);
+if(s==='windmill')return show('Molino de la Constancia','lightning',`<p>Racha actual: <b>${racha()}</b> días. Las aspas giran más rápido con cada día seguido.</p>${(S.rpg.mejor||0)>racha()?`<p>Tu mejor racha: <b>${S.rpg.mejor}</b> días.</p>`:''}`);
 if(s==='lighthouse')return show('Faro del Rumbo','compass',`<p>Nivel ${lvl()} · ${S.rpg.xp||0} XP. Te faltan ${Math.max(0,lvlBase(lvl()+1)-(S.rpg.xp||0))} XP para el siguiente.</p>`);
 if(s==='ship'){const a=pendAldo().slice(0,3);return show('Mensaje en una botella','scroll',a.length?'<p>Lo próximo que viene en la corriente:</p>'+a.map(t=>`<div class="card2"><b>${esc(t.title)}</b><span class="mt">${t.due||'sin fecha'}</span></div>`).join(''):'<p>El mar está tranquilo. Nada pendiente.</p>')}
 if(s==='tent'){const hb=g.hb;if(hb&&hb.k===day()&&hb.v>=25)return say('Ya descansaste hoy.');g.hb={k:day(),v:25};save();sfx(520,660);say('Descansás un rato: +25 de salud hoy.');return render()}
@@ -2191,7 +2210,7 @@ ${T.length?`<div class="nx-t"><em>Avanzá ahora</em>${T.map(t=>`<button data-rt=
 function vRPGnew(){seasonCheckSoon();const l=lvl(),a=lvlBase(l),b=lvlBase(l+1),pct=Math.round(((S.rpg.xp||0)-a)/Math.max(1,b-a)*100),v=vit(),g=G(),i=reach();checkAch(true);
 return `${defs()}<div class="rpg"><div class="rtop"><div class="hud"><div class="row"><button class="crest hb" data-h="ach" aria-label="Logros">${l}</button><div style="flex:1;min-width:160px;display:grid;gap:5px"><div class="cz" style="font-size:15px">Aldo · ${RANK[Math.min(5,Math.floor(l/3))]}</div>
 <div class="hs">${ic('heart')}<div class="gb"><i style="width:${v.hp}%"></i></div><span>${v.hp}</span></div><div class="hs">${ic('sparkle')}<div class="gb xp"><i style="width:${pct}%"></i></div><span>${S.rpg.xp||0}/${b}</span></div></div>
-<div style="display:grid;gap:6px"><button class="hs hb" data-h="shop">${ic('coins')} ${S.rpg.coins||0}</button><button class="hs hb" data-h="quest">${ic('fire')} ${S.rpg.streak||0} días</button><button class="hs hb" data-h="ach">${ic('trophy')} ${g.cleared.length}/3 jefes</button></div></div>
+<div style="display:grid;gap:6px"><button class="hs hb" data-h="shop">${ic('coins')} ${S.rpg.coins||0}</button><button class="hs hb" data-h="quest">${ic('fire')} ${racha()} días</button><button class="hs hb" data-h="ach">${ic('trophy')} ${g.cleared.length}/3 jefes</button></div></div>
 <div class="hchips"><span>${ic(PHS[phase()][0])}${PHS[phase()][1]}</span><span>${ic(WXN[wx()][0])}${WXN[wx()][1]}</span><span>${MOODN[v.mood]}</span></div></div>${nextCard(i)}</div>
 <div class="mapwrap">${wxLayer()}<button class="aldogo" id="rGo">${ic('target')}Ver a Aldo</button><div class="sky ph-${phase()}">${orbSVG(phase())}</div><svg class="compass" viewBox="-50 -50 100 100" aria-hidden="true"><circle r="46" fill="#ecdcae" stroke="#6b4115" stroke-width="4"/><path d="M0-40l8 40-8 40-8-40z" fill="#b3261e"/><path d="M-40 0l40-8 40 8-40 8z" fill="#6b4115" opacity=".8"/><text y="-30" text-anchor="middle" font-size="13" font-family="Cinzel" font-weight="900" fill="#3b2410">N</text></svg><div class="mapscroll" id="mscr"><div class="sea">${mapSVG()}</div></div></div>
 <div class="dock"><button class="rb ${g.dd?'':'pulse'}" id="rTalk">${ic('chat-circle-dots')}Hablar con Aldo</button><button class="rb dk" id="rQ">${ic('scroll')}Misiones</button><button class="rb dk" id="rShop">${ic('storefront')}Tienda</button><button class="rb dk" id="rAch">${ic('trophy')}Logros</button><button class="rb dk" id="rCoach">${ic('heartbeat')}Coach del día</button><button class="rb dk" id="rEv">${ic('dice-five')}Encuentro</button><button class="rb dk" id="rSet">${ic('gear')}Ajustes</button></div></div>`}
@@ -2253,7 +2272,7 @@ if(r=t.match(/^(?:pasa|pasar|mueve|mover|cambia|cambiar|pon|poner)\w*\s+(?:la\s+
 if(r=t.match(/^(?:renombra|renombrar|edita|editar|modifica|modificar)\w*\s+(?:la\s+|el\s+)?(?:tarea\s+)?(.+?)\s+(?:a|por|como)\s+(.+)$/)){const k=findT(r[1]);if(!k)return `No encontré «${r[1]}».`;k.title=cap(tail(r[2]));save();render();return `Ahora se llama «${k.title}».`}
 if(/(que tengo|pendientes|mis tareas|que hay)/.test(t)){const p=pendAldo(),a=p.slice(0,4).map(z=>z.title);return a.length?`Te quedan: ${a.join(', ')}${p.length>4?` y ${p.length-4} más`:''}.`:'No tenés nada pendiente. Qué envidia.'}return null}
 const say0=()=>withName(say00());const say00=()=>{const v=vit(),a=LN[v.mood];let s=a[Math.floor(Math.random()*a.length)];if(Math.random()<.4)s+=' '+PH[Math.floor(Math.random()*PH.length)];const nx=pendAldo().find(t=>t.due&&t.due<=day());return nx&&Math.random()<.5?`Lo más urgente es «${nx.title}». ${s}`:s};
-async function ai(u){if(!window.RumboAI)return null;const v=vit();return RumboAI.ask('Sos Aldo, explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, máximo 2 frases.',u,{nivel:lvl(),xp:S.rpg.xp,racha:S.rpg.streak,vencidas:v.od,salud:v.hp,estado:v.mood})}
+async function ai(u){if(!window.RumboAI)return null;const v=vit();return RumboAI.ask('Sos Aldo, explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, máximo 2 frases.',u,{nivel:lvl(),xp:S.rpg.xp,racha:racha(),vencidas:v.od,salud:v.hp,estado:v.mood})}
 function talk(){const g=G(),v=vit(),k=BIO[Math.floor(reach()/3)];const ph=phase();g.talk++;g.d.talk++;g.dd=1;checkAch(true);save();let ty_=null;
 const L=document.createElement('div');L.className='talk';L.setAttribute('role','dialog');L.setAttribute('aria-label','Conversación con Aldo');
 L.innerHTML=`<div class="bgs"><svg viewBox="0 0 400 800" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">${SKY[ph].map((c,n)=>`<stop offset="${[0,.55,1][n]}" stop-color="${c}"/>`).join('')}</linearGradient></defs><rect width="400" height="800" fill="url(#sky)"/><circle cx="300" cy="250" r="46" fill="${ph==='night'?'#e8eeff':'#fff3c0'}" opacity=".85"/>${ph==='night'?[40,120,200,260,350,90,170].map((x,n)=>`<circle class="spk" style="animation-delay:-${n}s" cx="${x}" cy="${40+n*30}" r="1.6" fill="#fff"/>`).join(''):''}<ellipse cx="200" cy="930" rx="470" ry="400" fill="${LAND[Math.floor(reach()/3)][0]}"/><ellipse cx="200" cy="930" rx="470" ry="400" fill="none" stroke="${LAND[Math.floor(reach()/3)][3]}" stroke-width="10" opacity=".4"/><use href="#s-${['tree1','cactus','mesa','tree2','mtn','spine'][Math.floor(reach()/3)]}" transform="translate(40 720) scale(4)"/><use href="#s-${['tree1','cactus','mesa','tree2','mtn','spine'][Math.floor(reach()/3)]}" transform="translate(360 700) scale(3.4)"/><rect width="400" height="800" fill="url(#vg)"/>${ph==='night'?'<rect width="400" height="800" fill="#0b1850" opacity=".45" style="mix-blend-mode:multiply"/>':ph==='dusk'?'<rect width="400" height="800" fill="#ff7a3a" opacity=".2" style="mix-blend-mode:multiply"/>':''}</svg></div>
@@ -2284,7 +2303,7 @@ const n=reach();if(BOSS[n]&&!g.cleared.includes(n)&&(bo===n||n===bo)){g.bhp[n]=(
 if(lvl()>b){burst();sfx(500,1300);aldoSays('nivel',{nivel:lvl()})}checkAch();save()};
 const _bv=bindView;bindView=function(){_bv();hud();if(UI.route==='rpg')bindRPG()};
 const LLAMA='<svg viewBox="0 0 24 24" aria-hidden="true"><path class="f1" d="M13 1c.5 4-1.5 5.500-3.500 8C7.500 11.500 4 13 4 16.500 4 20.500 7.500 23 12 23s8-2.500 8-7c0-3.500-2-6-3.500-7.500 0 2-.8 3-2 3.500C16 8 15.500 3.500 13 1z"/><path class="f2" d="M12.500 11c.2 2.500-3.500 3.800-3.500 7.200C9 20.500 10.300 22 12 22s3.500-1.400 3.500-3.800c0-1.700-.8-2.800-1.700-3.700-.1 1-.6 1.600-1.200 1.8.6-1.800.6-3.800-.1-5.300z"/></svg>';
-function hud(){const l=lvl(),a=lvlBase(l),b=lvlBase(l+1),p=Math.round(((S.rpg.xp||0)-a)/Math.max(1,b-a)*100);$('#xpChip').innerHTML=`<span class="cz" style="display:inline-flex;gap:5px;align-items:center">${ic('shield-star')}Nv ${l}</span><div class="bar" style="width:44px"><i style="width:${p}%"></i></div><span class="racha">${LLAMA}${S.rpg.streak||0}</span>`}
+function hud(){const l=lvl(),a=lvlBase(l),b=lvlBase(l+1),p=Math.round(((S.rpg.xp||0)-a)/Math.max(1,b-a)*100);$('#xpChip').innerHTML=`<span class="cz" style="display:inline-flex;gap:5px;align-items:center">${ic('shield-star')}Nv ${l}</span><div class="bar" style="width:44px"><i style="width:${p}%"></i></div><span class="racha">${LLAMA}${racha()}</span>`}
 /* ---- Cielo realista: sol y luna con fases ---- */
 const moonAge=()=>((Date.now()/864e5+2440587.5-2451550.1)%29.530588+29.530588)%29.530588;
 function orbInner(ph){
@@ -2339,7 +2358,7 @@ async function abNext(){
  AB.q=AB.q.filter(x=>Date.now()-x[2]<120000);if(!AB.q.length){AB.busy=false;return}AB.busy=true;if(abTapado())return setTimeout(abNext,1000);
  /* si pasaron varias cosas juntas, dice solo la más importante: el resto ya salió como aviso */
  const it=AB.q.sort((a,b)=>abPeso[b[0]]-abPeso[a[0]])[0];AB.q=[];const[ev,d]=it,v=vit(),mood=ev==='abandono'||ev==='estacion'?'animado':'radiante';
- let t=null;if(window.RumboAI&&RumboAI.on()){const p=(EVT[ev]||'').replace(/\{(\w+)\}/g,(_,k)=>d[k]);t=await RumboAI.ask('Sos Aldo, un explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, voseo. Respondé UNA sola frase de 10 palabras como máximo, sin comillas ni emojis.',p,{nivel:lvl(),racha:S.rpg.streak,vencidas:v.od,estado:v.mood,pendientes:S.tasks.filter(x=>x.status!=='done').slice(0,3).map(x=>x.title)})}
+ let t=null;if(window.RumboAI&&RumboAI.on()){const p=(EVT[ev]||'').replace(/\{(\w+)\}/g,(_,k)=>d[k]);t=await RumboAI.ask('Sos Aldo, un explorador extrovertido, motivador, filosófico y a veces irónico. Español rioplatense, voseo. Respondé UNA sola frase de 10 palabras como máximo, sin comillas ni emojis.',p,{nivel:lvl(),racha:racha(),vencidas:v.od,estado:v.mood,pendientes:S.tasks.filter(x=>x.status!=='done').slice(0,3).map(x=>x.title)})}
  if(t&&t.length>75){const f=(t.match(/^.*?[.!?…](?=\s|$)/)||[''])[0];t=f&&f.length<=75?f:null}
  if(!t){const a=EVL[ev](d);t=a[Math.floor(Math.random()*a.length)]}
  if(abTapado()){AB.q.push(it);return setTimeout(abNext,1000)}
@@ -2845,7 +2864,7 @@ function finOpen(id,pre){const e=id?byId(S.finance,id):null,sc=(pre&&pre.scope)|
 /* Un toque: anota de nuevo y deja corregir la cantidad o deshacer */
 function finRapido(f,q){const c=finCopia(f),e=finSave({...c,type:f.type,scope:f.scope,negId:f.scope==='biz'?negId(f):'',qty:q,ded:r2(c._dedR*c.amount*q),date:T(),status:'pagado',rec:'',notes:'',files:{files:[],links:[]}});
  if(!inRange(e.date))UI.finM='this';save();render();finBarra(e.id,c._dedR)}
-function finBarra(id,dr){let b=$('#finBar');clearTimeout(finBarra.t);if(!b){b=document.createElement('div');b.id='finBar';b.setAttribute('role','status');document.body.appendChild(b)}
+function finBarra(id,dr){let b=$('#finBar');clearTimeout(finBarra.t);if(!b){b=document.createElement('div');b.id='finBar';b.setAttribute('role','status');document.body.appendChild(b)}b.className='';
  const off=()=>{clearTimeout(finBarra.t);b.remove()},tic=()=>{clearTimeout(finBarra.t);finBarra.t=setTimeout(off,9000)},f=byId(S.finance,id);if(!f)return off();
  const pon=q=>{f.qty=q;f.amount=r2(N(f.unit)*q);f.ded=r2(dr*f.amount);syncTr();save();render();finBarra(id,dr)};
  b.innerHTML=`<div class="fbt"><b>Anotado: ${E(f.title)}</b><span class="mono">${f.type==='ingreso'?'+':'−'}${money(f.amount)}</span></div><div class="fbb">${f.scope==='biz'?`<span class="fbq"><button type="button" data-q="-1" aria-label="Uno menos" ${fQty(f)<=1?'disabled':''}>−</button><b class="mono">${qTxt(fQty(f))}</b><button type="button" data-q="1" aria-label="Uno más">+</button></span>`:''}<button type="button" data-b="ed">Editar</button><button type="button" data-b="un">Deshacer</button></div>`;
@@ -3156,9 +3175,9 @@ function hRuns(h){const first=h.checks.length?h.checks.slice().sort()[0]:T();let
 function hRate(h,n){let due=0,ok=0;if(h.freq==='semanal'){const k=Math.max(1,n/7);return h.targetPerWeek?Math.min(100,Math.round(h.checks.filter(x=>x>addD(T(),-n)).length/(h.targetPerWeek*k)*100)):0}for(let i=0;i<n;i++){const d=addD(T(),-i);if(hDue(h,d)){due++;if(hDone(h,d))ok++}}return due?Math.round(ok/due*100):0}
 const wkDone=h=>h.checks.filter(x=>x>=wkS(T())&&x<=addD(wkS(T()),6)).length;
 function hToggle(h,d){h.checks=hDone(h,d)?h.checks.filter(x=>x!==d):[...h.checks,d];if(hDone(h,d)&&h.type==='hacer'&&rumboOnce('hab:'+h.id+':'+d)){try{awardXP(4,'Hábito: '+h.name)}catch(e){}}save()}
-function hOpen(id){const e=id?byId(S.habits,id):null,d=Object.assign({name:'',type:'hacer',areaId:'',freq:'semanal',targetPerWeek:4,qty:'',unit:'',time:'',remind:false,diff:'media',color:PAL[S.habits.length%PAL.length],routine:'libre',notes:'',paused:false},e?JSON.parse(JSON.stringify(e)):{});DAYN.forEach((_,i)=>d['d'+i]=(d.days||[1,2,3,4,5]).includes(i));
- FMopen({title:e?'Editar hábito':'Nuevo hábito',data:d,fields:[{k:'name',l:'¿Qué hábito es?',ph:'Ej: Estudiar 2 h, Leer, No tomar gaseosa'},{k:'type',l:'Tipo',t:'select',h:1,opts:[['hacer','Hacer / sumar'],['evitar','Evitar / dejar']]},{k:'areaId',l:'Área',t:'select',h:1,opts:()=>[['','—'],...S.areas.map(a=>[a.id,a.name])]},{k:'freq',l:'Frecuencia',t:'select',h:1,rx:1,opts:[['diario','Todos los días'],['dias','Días específicos'],['semanal','X veces por semana']]},{k:'targetPerWeek',l:'Veces por semana',t:'number',h:1,show:x=>x.freq==='semanal'},...DAYN.map((n,i)=>({k:'d'+i,l:n,t:'check',show:x=>x.freq==='dias'})),{k:'qty',l:'Meta por día (opcional)',t:'number',h:1,ph:'Ej: 2'},{k:'unit',l:'Unidad',h:1,ph:'horas, vasos, páginas…'},{k:'time',l:'Horario habitual',t:'time',h:1},{k:'remind',l:'Recordármelo con una notificación a esa hora',t:'check'},{k:'diff',l:'Dificultad',t:'select',h:1,opts:HB_D},{k:'routine',l:'Momento del día',t:'select',h:1,opts:[['apertura','Apertura (mañana)'],['libre','Libre'],['cierre','Cierre (noche)']]},{k:'color',l:'Color',t:'color',h:1},{k:'notes',l:'Notas / por qué lo hago',t:'area',rows:2},{k:'paused',l:'Pausado (no cuenta en estadísticas)',t:'check'}],valid:x=>!x.name.trim()?'Poné un nombre':null,
-  save:x=>{let r=e;if(!r){r={id:uid(),checks:[],vals:{}};S.habits.push(r)}const days=DAYN.map((_,i)=>i).filter(i=>x['d'+i]);Object.assign(r,x,{name:x.name.trim(),days:days.length?days:[1,2,3,4,5],qty:N(x.qty),targetPerWeek:N(x.targetPerWeek)||3});DAYN.forEach((_,i)=>delete r['d'+i]);hn(r)},del:e?x=>{S.habits=S.habits.filter(z=>z.id!==x.id)}:null,delMsg:'¿Eliminar este hábito y todo su historial?'})}
+function hOpen(id){const e=id?byId(S.habits,id):null,d=Object.assign({name:'',type:'hacer',areaId:'',freq:'diario',targetPerWeek:4,qty:'',unit:'',time:'',remind:false,diff:'media',color:PAL[S.habits.length%PAL.length],routine:'libre',notes:'',paused:false},e?JSON.parse(JSON.stringify(e)):{});DAYN.forEach((_,i)=>d['d'+i]=(d.days||[1,2,3,4,5]).includes(i));
+ FMopen({title:e?'Editar hábito':'Nuevo hábito',data:d,fields:[{k:'name',l:'¿Qué hábito es?',ph:'Ej: Estudiar 2 h, Leer, No tomar gaseosa'},{k:'freq',l:'¿Cuándo?',t:'select',rx:1,opts:[['diario','Todos los días'],['dias','Algunos días de la semana'],['semanal','Unas veces por semana, sin día fijo']]},{k:'targetPerWeek',l:'¿Cuántas veces por semana?',t:'number',show:x=>x.freq==='semanal'},...DAYN.map((n,i)=>({k:'d'+i,l:n,t:'check',show:x=>x.freq==='dias'})),{k:'_mas',t:'mas',l:'Horario y aviso, cantidad, área, color…'},...[{k:'type',l:'Tipo',t:'select',h:1,opts:[['hacer','Hacer / sumar'],['evitar','Evitar / dejar']]},{k:'areaId',l:'Área',t:'select',h:1,opts:()=>[['','—'],...S.areas.map(a=>[a.id,a.name])]},{k:'qty',l:'Meta por día (opcional)',t:'number',h:1,ph:'Ej: 2'},{k:'unit',l:'Unidad',h:1,ph:'horas, vasos, páginas…'},{k:'time',l:'Horario habitual',t:'time',h:1},{k:'remind',l:'Recordármelo con una notificación a esa hora',t:'check'},{k:'diff',l:'Dificultad',t:'select',h:1,opts:HB_D},{k:'routine',l:'Momento del día',t:'select',h:1,opts:[['apertura','Apertura (mañana)'],['libre','Libre'],['cierre','Cierre (noche)']]},{k:'color',l:'Color',t:'color',h:1},{k:'notes',l:'Notas / por qué lo hago',t:'area',rows:2},{k:'paused',l:'Pausado (no cuenta en estadísticas)',t:'check'}].map(f=>({...f,show:x=>x._mas}))],valid:x=>!x.name.trim()?'Poné un nombre':x.freq==='dias'&&!DAYN.some((_,i)=>x['d'+i])?'Elegí al menos un día':null,
+  save:x=>{let r=e;if(!r){r={id:uid(),checks:[],vals:{}};S.habits.push(r)}const days=DAYN.map((_,i)=>i).filter(i=>x['d'+i]);Object.assign(r,x,{name:x.name.trim(),days:days.length?days:[1,2,3,4,5],qty:N(x.qty),targetPerWeek:x.freq==='diario'?7:x.freq==='dias'?days.length||5:N(x.targetPerWeek)||3});delete r._mas;DAYN.forEach((_,i)=>delete r['d'+i]);hn(r)},del:e?x=>{S.habits=S.habits.filter(z=>z.id!==x.id)}:null,delMsg:'¿Eliminar este hábito y todo su historial?'})}
 function hLog(id,d0){const h=byId(S.habits,id),d=d0||T();FMopen({title:h.name+' · '+dl(d),data:{v:h.vals[d]==null?'':h.vals[d]},fields:[{k:'v',l:'Cantidad realizada'+(h.unit?' ('+h.unit+')':'')+(h.qty?' · meta '+h.qty:''),t:'number'}],save:x=>{if(x.v===''){delete h.vals[d];h.checks=h.checks.filter(z=>z!==d)}else{h.vals[d]=N(x.v);const ok=!h.qty||N(x.v)>=h.qty;h.checks=ok?[...new Set([...h.checks,d])]:h.checks.filter(z=>z!==d)}},msg:'Registrado'})}
 /* ---- Registro diario ampliado ---- */
 const logs=()=>S.dailyLogs.filter(logLleno);
@@ -3214,9 +3233,11 @@ function vHabitsNew(){S.habits.forEach(hn);S.metrics=S.metrics||[];const tab=UI.
  if(tab==='dia'){b=`<div class="row sp" style="gap:8px;flex-wrap:wrap"><button class="btn sm" data-act="dl.new">+ Registro</button><div class="leg"><span class="sg">Muy bien</span><span class="sy">Regular</span><span class="so">Flojo</span><span class="sr">Mal</span></div></div>${logs().slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,60).map(l=>{const ld=loadOf(l.date);return `<div class="card grid"><div class="row sp" style="gap:8px;flex-wrap:wrap"><b>${dl(l.date)}</b><div class="row" style="gap:5px">${ld&&ld.load>=35?pill('Carga '+ld.load,'p-med'):''}<button class="btn ghost xs" data-act="dl.edit" data-id="${l.date}">Editar</button></div></div>${dlTiles(l,['mood','energy','sleep','stress','studyH','deepH','exMin','water','meals'])}${l.notes?`<div class="sub" style="overflow-wrap:break-word">${E(l.notes)}</div>`:''}</div>`}).join('')||'<div class="card sub">Sin registros.</div>'}`}
  return head+b}
 /* ---- Contactos: alta, edición y baja ---- */
-function crmOpen(id){const e=id?byId(S.crm,id):null,d=Object.assign({name:'',role:'prospecto',channel:'Directo',ticket:1500,stage:'lead',nextFollowUp:day(3),email:'',notes:''},e?JSON.parse(JSON.stringify(e)):{});
- FMopen({title:e?'Editar contacto':'Nuevo contacto',data:d,fields:[{k:'name',l:'Nombre — Empresa'},{k:'ticket',l:'Monto estimado',t:'number',h:1},{k:'stage',l:'Etapa',t:'select',h:1,opts:['lead','propuesta','negociacion','ganado','perdido'].map(x=>[x,x])},{k:'role',l:'Tipo',h:1},{k:'channel',l:'Canal',h:1},{k:'nextFollowUp',l:'Próximo seguimiento',t:'date',h:1},{k:'email',l:'Email',h:1},{k:'notes',l:'Notas',t:'area',rows:2}],valid:x=>!x.name.trim()?'Poné un nombre':null,save:x=>{let r=e;const prev=e&&e.stage;if(!r){r={id:uid(),interactions:[]};S.crm.unshift(r)}Object.assign(r,x,{name:x.name.trim(),ticket:Number(x.ticket)||0,lastContact:day()});if(r.stage==='ganado'&&prev!=='ganado')runRules('crm_won',{client:r})},del:e?()=>{S.crm=S.crm.filter(z=>z.id!==e.id)}:null,delMsg:'¿Eliminar este contacto?'})}
-window.crmOpen=crmOpen;ACT['crm.edit']=id=>crmOpen(id);
+function crmOpen(id){const e=id?byId(S.crm,id):null,d=Object.assign({name:'',role:'prospecto',channel:'Directo',ticket:'',stage:'lead',nextFollowUp:day(3),tel:'',email:'',notes:''},e?JSON.parse(JSON.stringify(e)):{});
+ FMopen({title:e?'Editar contacto':'Nuevo contacto',data:d,fields:[{k:'name',l:'Nombre',ph:'Ej: Paula, o Paula — Empresa'},{k:'tel',l:'WhatsApp (opcional)',t:'tel',h:1,ph:'Ej: 11 2345 6789'},{k:'nextFollowUp',l:'¿Cuándo le volvés a escribir?',t:'date',h:1},{k:'notes',l:'¿Qué quiere? ¿En qué quedaron?',t:'area',rows:2},{k:'_mas',t:'mas',l:'Monto, etapa, canal, email…'},...[{k:'ticket',l:'Monto estimado',t:'number',h:1},{k:'stage',l:'Etapa',t:'select',h:1,opts:['lead','propuesta','negociacion','ganado','perdido'].map(x=>[x,x])},{k:'role',l:'Tipo',h:1},{k:'channel',l:'Canal',h:1},{k:'email',l:'Email',h:1}].map(f=>({...f,show:x=>x._mas}))],valid:x=>!x.name.trim()?'Poné un nombre':x.tel&&!telWa(x.tel)?'Revisá el número de WhatsApp: con código de área, sin 0 ni 15':null,save:x=>{let r=e;const prev=e&&e.stage;if(!r){r={id:uid(),interactions:[]};S.crm.unshift(r)}Object.assign(r,x,{name:x.name.trim(),ticket:Number(x.ticket)||0,lastContact:e&&e.lastContact||day()});delete r._mas;if(r.stage==='ganado'&&prev!=='ganado')runRules('crm_won',{client:r})},del:e?()=>{S.crm=S.crm.filter(z=>z.id!==e.id)}:null,delMsg:'¿Eliminar este contacto?'})}
+window.crmOpen=crmOpen;
+ACT['crm.ya']=id=>{const c=byId(S.crm,id);openModal(`<div class="grid" style="gap:12px"><div class="row sp"><h3>Le escribiste a ${E(crmNom(c))}</h3><button class="ibtn" onclick="closeModal()" aria-label="Cerrar">✕</button></div><div class="sub">¿Cuándo querés que te lo recuerde de nuevo?</div><div class="g2" style="grid-template-columns:1fr 1fr;gap:8px">${[[1,'Mañana'],[3,'En 3 días'],[7,'En 1 semana'],[30,'En 1 mes']].map(([n,l])=>`<button class="btn ghost" data-act="crm.prox" data-id="${E(id)}|${n}">${l}</button>`).join('')}</div><button class="btn ghost sm" data-act="crm.prox" data-id="${E(id)}|0">No hace falta</button></div>`)};
+ACT['crm.prox']=v=>{const[id,n]=v.split('|'),c=byId(S.crm,id);if(!c)return;c.lastContact=day();c.nextFollowUp=+n?day(+n):'';(c.interactions=c.interactions||[]).push({date:day(),text:'Le escribí'});save();closeModal();render();toast(+n?'Listo. Te lo recuerdo '+(window.recDia?recDia(c.nextFollowUp).toLowerCase():dl(c.nextFollowUp)):'Listo')};ACT['crm.edit']=id=>crmOpen(id);
 ACT['crm.del']=id=>{const c=byId(S.crm,id);ask('¿Eliminar el contacto «'+c.name+'»?',()=>{S.crm=S.crm.filter(x=>x.id!==id);save();closeModal();render();toast('Contacto eliminado')})};
 ACT['hb.tab']=v=>{UI.hbTab=v;render()};ACT['hb.new']=()=>hOpen();ACT['hb.edit']=id=>hOpen(id);ACT['dl.new']=()=>dlOpen();ACT['dl.edit']=d=>dlOpen(d);
 ACT['hb.tog']=v=>{const[id,d]=v.split('|');hToggle(byId(S.habits,id),d);render()};ACT['hb.log']=v=>{const[id,d]=v.split('|');hLog(id,d)};
@@ -3305,7 +3326,7 @@ function mnPostpone(id){const m=byId(mnL(),id);FMopen({title:'Postergar «'+m.ti
 function mnRow(m){return `<div class="mnr"><button class="chk ${m.done?'on':''}" data-act="mn.ok" data-id="${m.id}" aria-label="Completar">${m.done?'✓':''}</button><div style="min-width:0;flex:1"><b style="overflow-wrap:break-word;${m.done?'text-decoration:line-through;opacity:.6':''}">${E(m.title)}</b><div class="sub">${m.min?m.min+' min':''}${m.due?' · '+dl(m.due):''}${m.hora?' · '+E(m.hora):''}${m.post?' · postergada '+m.post+'x':''}</div></div>${window.recBoton&&!m.done?recBoton('m:'+m.id,m):''}<button class="btn ghost xs" data-act="mn.edit" data-id="${m.id}">Editar</button><button class="btn ghost xs" data-act="mn.post" data-id="${m.id}">Postergar</button><button class="btn ghost xs" data-act="mn.del" data-id="${m.id}" aria-label="Eliminar">✕</button></div>`}
 function mnPopup(manual){const L=manual?mnL().filter(m=>!m.done||m.due===T()).sort((a,b)=>(a.done-b.done)):mnPend();UI._mnPop=1;openModal(`<div class="row sp"><h3>Tareas menores</h3><button class="ibtn" onclick="closeModal();UI._mnPop=0" aria-label="Cerrar">✕</button></div><p class="sub">Cosas chicas que no pertenecen a ningún proyecto. ${S.settings.userName?E(S.settings.userName)+', ':''}sacá unas cuantas rápido y despejá la cabeza.</p><div class="row" style="gap:6px"><input id="mnIn" placeholder="Agregar tarea menor y Enter" style="flex:1"><button class="btn sm" id="mnAdd">Agregar</button></div><div class="grid">${L.map(mnRow).join('')||'<div class="sub">No hay tareas menores pendientes.</div>'}</div><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn ghost sm" data-act="mn.all">${manual?'Ver también las futuras':'Ver todas'}</button><button class="btn sm" onclick="closeModal();UI._mnPop=0">Listo por ahora</button></div>`,true);
  const add=()=>{const v=$('#mnIn').value.trim();if(!v)return;mnL().unshift({id:uid(),title:v,done:false,due:'',min:5});save();mnPopup(manual)};$('#mnAdd').onclick=add;$('#mnIn').onkeydown=e=>{if(e.key==='Enter')add()}}
-ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(S.settings.modo==='simple'?XP_MAP.med:3,S.settings.modo==='simple'?m.title:'Tarea menor')}catch(e){}}}save();if(UI._mnPop)mnPopup(UI._mnAll);render()};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
+ACT['mn.ok']=id=>{const m=byId(mnL(),id);m.done=!m.done;if(m.done){m.doneAt=T();if(rumboOnce('min:'+m.id)){try{awardXP(S.settings.modo==='simple'?XP_MAP.med:3,S.settings.modo==='simple'?m.title:'Tarea menor')}catch(e){}}}else delete m.doneAt;save();if(UI._mnPop)mnPopup(UI._mnAll);render();if(m.done&&!UI._mnPop&&window.rumboHecha)rumboHecha(m.title,()=>{const o=byId(mnL(),id);if(o&&o.done){o.done=false;delete o.doneAt;save();render()}})};ACT['mn.edit']=id=>mnOpen(id);ACT['mn.post']=id=>mnPostpone(id);
 ACT['mn.del']=id=>{const m=byId(mnL(),id);ask('¿Eliminar «'+m.title+'»?',()=>{S.minor=S.minor.filter(x=>x.id!==id);save();mnPopup(UI._mnAll)})};ACT['mn.all']=()=>{UI._mnAll=true;mnPopup(true)};ACT['mn.open']=()=>{UI._mnAll=false;mnPopup(false)};
 const _vtM=vToday;vToday=function(){const n=mnPend().length;return `<div class="mnw" id="mnWrap"><div class="mn-under" aria-hidden="true"><span class="ok"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><small>Hecha</small></span><span class="no"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg><small>Aún no</small></span></div><div class="card row sp mn-card"><div class="mn-normal"><b>Tareas menores</b><div class="sub">${n?n+' pendiente'+(n>1?'s':'')+' · sin proyecto, de pocos minutos':'Nada pendiente. Podés sumar cosas chicas acá.'}</div></div><button class="btn sm" data-act="mn.open">${n?'Resolver':'Agregar'}</button></div></div>`+_vtM()};
 addEventListener('load',()=>setTimeout(function w(k){k=k||0;if(document.querySelector('body.en-ia'))return setTimeout(()=>w(k),6000);if((window.rumboVuelta||document.querySelector('.coach,.namegate,.wrp,.sheet,.cap'))&&k<8)return setTimeout(()=>w(k+1),3000);if(window.rumboProg&&rumboProg.espera())return;if(S.settings.mnPop!==T()&&mnPend().length&&S.settings.minorPopup!==false&&S.settings.modo!=='simple'){S.settings.mnPop=T();save();mnPopup(false)}},7000));
@@ -3447,7 +3468,7 @@ function slides(ym){const m=mstats(ym),pm=mstats(ymAdd(ym,-1)),p=proj(ym),sc=sco
  L.push(`<div class="wk">Plata</div><h2>${cu(Math.round(s.netBiz),'m')}</h2><p>Margen neto del emprendimiento (${cu(s.incBiz,'m')} de ingresos). ${dv(s.incBiz,ps.incBiz)}</p><p>Personal: balance ${cu(Math.round(s.netPer),'m')} · ahorro ${m.sav}%${m.pe?` · mayor gasto: <b>${E(m.pe.title)}</b> (${money(m.pe.amount)})`:''}${s.debtPaid?` · pagaste ${money(s.debtPaid)} de deudas`:''}.</p>`);
  L.push(`<div class="wk">${s.sleep?'Tu relación con la almohada':'Tu relación con la plata'}</div>${s.sleep?memeHTML('sueno',lvlOf(s.sleep,6,7.2)):memeHTML('plata',s.netBiz>0?2:s.netBiz<0?0:1)}`);
  L.push(`<div class="wk">Contenido y estrategia</div><h2>${cu(m.pubs.length)} publicaciones</h2><p>${m.rev?`Generaron ${money(m.rev)} (neto ${money(m.revNet)}). `:''}${m.topPub?`Tu estrella: <b>${E(m.topPub.title)}</b>. `:''}OKRs activos al ${m.okr}% · ${m.dec} decisión(es) · ${m.rvn} revisión(es).</p>`);
- L.push(`<div class="wk">Tu aventura</div><h2>Nivel ${cu(lvl())}</h2><p>${S.rpg.xp||0} XP en total · racha de ${S.rpg.streak||0} días · ${S.rpg.g&&S.rpg.g.cleared?S.rpg.g.cleared.length:0}/3 jefes vencidos. Aldo dice: «${E(sc>=70?'Esto se llama constancia.':sc>=45?'Buen paso, explorador.':'Un mal mes no borra el mapa.')}»</p>`);
+ L.push(`<div class="wk">Tu aventura</div><h2>Nivel ${cu(lvl())}</h2><p>${S.rpg.xp||0} XP en total · racha de ${racha()} días · ${S.rpg.g&&S.rpg.g.cleared?S.rpg.g.cleared.length:0}/3 jefes vencidos. Aldo dice: «${E(sc>=70?'Esto se llama constancia.':sc>=45?'Buen paso, explorador.':'Un mal mes no borra el mapa.')}»</p>`);
  L.push(`<div class="wk">Si seguís así… (proyección)</div><h2>${money(p.lo)} – ${money(p.hi)}</h2><p>de ingresos posibles el mes que viene${p.goal?(p.inc>=p.goal?' · llegás a tu meta de '+money(p.goal):' · te faltaría para tu meta de '+money(p.goal)):''}.</p><div class="kpis"><span class="kpi3"><b>~${p.tasks}</b><i>tareas</i></span>${p.months?`<span class="kpi3"><b>${p.months} m</b><i>para saldar deudas</i></span>`:''}${p.weeks?`<span class="kpi3"><b>${p.weeks} sem</b><i>al próximo nivel</i></span>`:''}</div><small>Estimación basada en tus últimos meses; no es una promesa.</small>`);
  L.push(feelHTML());
  L.push(`<div class="wk">Consejos para vos</div><div class="wtips">${advice(m,p).map(x=>`<div class="wtip">${E(x)}</div>`).join('')}</div><div id="wAi"></div>`);

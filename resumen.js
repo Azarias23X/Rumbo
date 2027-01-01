@@ -27,7 +27,7 @@ function datos(lun){
   const [titulo,frase]=puntos>=40?['Semana imparable','No te paró nadie.']:puntos>=22?['Semana firme','Paso a paso, con todo.']:puntos>=8?['En marcha','Ya arrancaste. Seguí así.']:['Semana tranquila','La próxima es tuya.'];
   const fin=mas(lun,6),rango=lun.getMonth()===fin.getMonth()?`${lun.getDate()} al ${fin.getDate()} ${MESES[fin.getMonth()]}`:`${lun.getDate()} ${MESES[lun.getMonth()]} al ${fin.getDate()} ${MESES[fin.getMonth()]}`;
   return {id:iso(lun),nombre:((S.settings.userName||'').trim().split(' ')[0])||'Aventurero',rango,tareas,habitos,checkins,xp,por,max,activos,puntos,titulo,frase,
-    racha:g.streak||0,nivel:typeof lvl==='function'?lvl():1,mejor:max?LARGOS[por.indexOf(max)]:'—',vacio:!puntos&&!xp};
+    racha:racha(),nivel:typeof lvl==='function'?lvl():1,mejor:max?LARGOS[por.indexOf(max)]:'—',vacio:!puntos&&!xp};
 }
 
 /* ---------- herramientas de dibujo ---------- */
