@@ -795,13 +795,13 @@ function demoState(){
         changelog:[{date:day(),text:'v1.0 — Sistema modular completo'}]}
     ],
     sprints:[
-      {id:'sp1',name:'Sprint 12 — Cierre de Año',start:day(-5),end:day(8),capacityPts:22,status:'activo',retro:{keep:'Bloque de trabajo profundo de 09:00 a 11:00.',improve:'Limitar WIP a 3 tareas simultáneas.',stop:'Abrir mensajes antes de completar el Top 3.'}}
+      {id:'sp1',name:'Sprint 12 — Cierre de Año',start:day(-5),end:day(8),capacityPts:22,status:'activo',retro:{keep:'Bloque de trabajo profundo de 09:00 a 11:00.',improve:'Hacer hasta 3 tareas a la vez.',stop:'Abrir mensajes antes de completar el Top 3.'}}
     ],
     tasks:[
       {id:'t1',title:'Diseñar checkout móvil en 1 paso',projectId:'p1',sprintId:'sp1',areaId:'a1',clientId:'c1',status:'doing',priority:'high',points:8,energy:'profundo',due:day(),startDate:day(-3),timeBlock:'09:00',estMin:120,actualMin:80,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:true,subtasks:[{id:'s1',text:'Flujo de pago rápido',done:true},{id:'s2',text:'Validar con cliente',done:false}],rewarded:false,updatedAt:day(-4)},
-      {id:'t2',title:'Documentar SOP de onboarding',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'todo',priority:'med',points:5,energy:'profundo',due:day(2),startDate:day(),timeBlock:'11:00',estMin:60,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:['t1'],top3:true,subtasks:[],rewarded:false,updatedAt:day(-1)},
+      {id:'t2',title:'Escribir el manual de bienvenida',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'todo',priority:'med',points:5,energy:'profundo',due:day(2),startDate:day(),timeBlock:'11:00',estMin:60,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:['t1'],top3:true,subtasks:[],rewarded:false,updatedAt:day(-1)},
       {id:'t3',title:'Enviar factura anticipo Norte',projectId:'p1',sprintId:'sp1',areaId:'a1',clientId:'c1',status:'todo',priority:'high',points:2,energy:'rapido',due:day(-1),startDate:day(-2),timeBlock:'14:00',estMin:20,actualMin:0,recurrence:'monthly',recurrenceDays:30,blockedBy:[],top3:true,subtasks:[],rewarded:false,updatedAt:day(-2)},
-      {id:'t4',title:'Configurar rollups automáticos',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'done',priority:'med',points:5,energy:'profundo',due:day(-2),startDate:day(-5),timeBlock:'10:00',estMin:90,actualMin:95,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:true,updatedAt:day(-2)},
+      {id:'t4',title:'Ordenar los avances de cada proyecto',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'done',priority:'med',points:5,energy:'profundo',due:day(-2),startDate:day(-5),timeBlock:'10:00',estMin:90,actualMin:95,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:true,updatedAt:day(-2)},
       {id:'t5',title:'Revisar propuesta Estudio Sur',projectId:'',sprintId:'sp1',areaId:'a1',clientId:'c2',status:'blocked',priority:'low',points:3,energy:'baja',due:day(5),startDate:day(1),timeBlock:'16:00',estMin:45,actualMin:15,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:false,updatedAt:day(-1)}
     ],
     crm:[
@@ -816,7 +816,7 @@ function demoState(){
       {id:'f4',title:'Hosting, dominios y software',type:'egreso',kind:'fijo',category:'Infraestructura',amount:180,status:'pagado',date:day(-4),projectId:'p2',clientId:'',areaId:'a2'}
     ],
     knowledge:[
-      {id:'k1',title:'SOP: Onboarding de Clientes',parentId:null,format:'sop',status:'destilado',areaId:'a1',projectId:'p1',tags:['SOP','Negocio'],updatedAt:day(-1),
+      {id:'k1',title:'Recibir a un cliente nuevo',parentId:null,format:'sop',status:'destilado',areaId:'a1',projectId:'p1',tags:['Manual','Negocio'],updatedAt:day(-1),
         blocks:[
           {id:'b1',type:'callout',content:'Flujo estándar para iniciar cada proyecto sin fricción. Relacionado con [[Arquitectura Rumbo OS]].'},
           {id:'b2',type:'h',content:'Checklist de arranque'},
@@ -827,7 +827,7 @@ function demoState(){
         ],versions:[]},
       {id:'k2',title:'Arquitectura Rumbo OS',parentId:'k1',format:'nota',status:'en_curso',areaId:'a2',projectId:'p2',tags:['Producto','PKM'],updatedAt:day(),
         blocks:[
-          {id:'b7',type:'text',content:'Base de datos relacional única. Conectada con [[SOP: Onboarding de Clientes]] y @Rediseño E-commerce Norte.'},
+          {id:'b7',type:'text',content:'Base de datos relacional única. Conectada con [[Recibir a un cliente nuevo]] y @Rediseño E-commerce Norte.'},
           {id:'b8',type:'code',content:'const progreso = done / total * 100;'}
         ],versions:[]},
       {id:'k3',title:'Notas: Building a Second Brain',parentId:null,format:'libro',status:'destilado',areaId:'a4',projectId:'',tags:['PKM','Lectura'],updatedAt:day(-5),
@@ -862,14 +862,14 @@ function demoState(){
       {id:'au3',name:'Tarea >3 días En curso → Avisar',enabled:true,trigger:'stale_task',action:'alert_stale',runs:0}
     ],
     debts:[],plan:[],
-    autoLog:[{ts:day(-2),msg:'CRM Ganado ejecutado para Martín Gómez — Tienda Norte.'}],
+    autoLog:[{ts:day(-2),msg:'Cliente ganado: proyecto creado para Martín Gómez — Tienda Norte.'}],
     settings:{
       theme:'',wipLimit:3,monthlyGoal:0,aiProxyUrl:'',webhookUrl:'',focusMode:false,
       vision:'Construir un estudio independiente rentable con 30h semanales enfocadas y salud sostenible.',
       todayBlocks:{inbox:true,top3:true,timeblock:true,habits:true},
       modules:{...PRESETS.business.m}
     },
-    rpg:{xp:140,coins:85,streak:3,lastDay:day(-1),events:[{ts:day(-1),text:'+20 XP · Configurar rollups automáticos'}]}
+    rpg:{xp:140,coins:85,streak:3,lastDay:day(-1),events:[{ts:day(-1),text:'+20 XP · Ordenar los avances de cada proyecto'}]}
   };
 }
 
@@ -1438,7 +1438,7 @@ function vKnowledge(){
   ${UI.kTab==='graph'?graphHTML():UI.kTab==='lib'?`
     <div class="g3">${S.knowledge.map(k=>`<div class="card grid" style="gap:8px;align-content:space-between">
       <button data-kop="${k.id}" class="grid" style="text-align:left;gap:6px">
-        <span class="row sp"><span class="pill p-acc">${k.format}</span><span class="pill">${k.status}</span></span>
+        <span class="row sp"><span class="pill p-acc">${k.format==='sop'?'manual':k.format}</span><span class="pill">${k.status}</span></span>
         <b>${esc(k.title)}</b><span class="sub">${k.blocks.length} bloques · ${k.updatedAt}</span></button>
       <div class="row" style="gap:6px"><button class="btn ghost xs" data-act="kn.edit" data-id="${k.id}">Editar</button><button class="btn ghost xs" data-act="kn.del" data-id="${k.id}" style="color:#d9371b">Eliminar</button></div>
     </div>`).join('')||'<div class="card empty">Creá tu primera nota.</div>'}</div>`
@@ -1451,7 +1451,7 @@ function vKnowledge(){
       <div class="row sp wrap">
         <input id="kTitle" value="${esc(pg.title)}" style="font-size:19px;font-weight:800;border:0;padding:0;background:transparent;flex:1">
         <div class="row wrap">
-          <select id="kFmt" style="width:auto;padding:5px 9px;font-size:12px">${['nota','libro','curso','sop','idea','recurso'].map(f=>`<option ${pg.format===f?'selected':''}>${f}</option>`).join('')}</select>
+          <select id="kFmt" style="width:auto;padding:5px 9px;font-size:12px">${['nota','libro','curso','sop','idea','recurso'].map(f=>`<option value="${f}" ${pg.format===f?'selected':''}>${f==='sop'?'manual':f}</option>`).join('')}</select>
           <button class="btn ghost xs" id="kSnap">Guardar versión (${pg.versions?.length||0})</button>
           ${pg.versions?.length?`<button class="btn ghost xs" data-act="kn.ver" data-id="${pg.id}">Ver versiones</button>`:''}
           <button class="btn ghost xs" id="kMd">Exportar .md</button>
@@ -2660,7 +2660,7 @@ ACT['kn.edit']=id=>{const k=byId(S.knowledge,id);
   const hijos=x=>S.knowledge.filter(z=>z.parentId===x).flatMap(z=>[z.id,...hijos(z.id)]),no=[id,...hijos(id)];   /* no puede colgar de sí misma */
   const lista=(l,v)=>l.includes(v)?l:[v,...l];
   FMopen({title:'Editar página',data:{title:k.title,format:k.format,status:k.status,parentId:k.parentId||'',tags:(k.tags||[]).join(', ')},
-    fields:[{k:'title',l:'Título'},{k:'format',l:'Tipo',t:'select',h:1,opts:lista(['nota','libro','curso','sop','idea','recurso'],k.format)},
+    fields:[{k:'title',l:'Título'},{k:'format',l:'Tipo',t:'select',h:1,opts:lista(['nota','libro','curso','sop','idea','recurso'],k.format).map(f=>[f,f==='sop'?'manual':f])},
       {k:'status',l:'Estado',t:'select',h:1,opts:lista(['en_curso','destilado','borrador'],k.status)},
       {k:'parentId',l:'Dentro de',t:'select',opts:[['','Ninguna (página principal)'],...S.knowledge.filter(z=>!no.includes(z.id)).map(z=>[z.id,z.title])]},
       {k:'tags',l:'Etiquetas (separadas por coma)'}],
@@ -2993,7 +2993,7 @@ function sopOpen(id){const k=id?byId(S.knowledge,id):null,m=k?sm(k):{},d={title:
  FMopen({title:k?'Editar manual':'Nuevo manual',data:d,fields:[{k:'title',l:'Nombre del procedimiento',ph:'Ej: Onboarding de clientes'},{k:'status',l:'Estado',t:'select',h:1,opts:SOP_ST},{k:'version',l:'Versión',h:1},{k:'areaId',l:'Área',t:'select',h:1,opts:()=>[['','—'],...S.areas.map(a=>[a.id,a.name])]},{k:'projectId',l:'Proyecto',t:'select',h:1,opts:()=>[['','—'],...S.projects.map(p=>[p.id,p.name])]},{k:'owner',l:'Responsable',h:1,ph:'Quién lo ejecuta'},{k:'tools',l:'Herramientas necesarias',h:1},{k:'purpose',l:'Objetivo',t:'area',rows:2},{k:'trigger',l:'¿Cuándo se usa?',t:'area',rows:2},{k:'reviewEvery',l:'Revisar cada (días)',t:'number',h:1},{k:'lastReview',l:'Última revisión',t:'date',h:1},
   {k:'steps',l:'Pasos (en orden)',t:'list',add:'Agregar paso',blank:{t:'',min:10,note:''},item:[{k:'t',ph:'Paso',w:3},{k:'min',t:'number',ph:'min',w:1},{k:'note',ph:'Nota',w:2}]}],
   valid:x=>!x.title.trim()?'Poné un nombre':null,
-  save:x=>{let r=k;if(!r){r={id:uid(),title:'',parentId:null,format:'sop',status:'destilado',areaId:'',projectId:'',tags:['SOP'],updatedAt:T(),blocks:[],versions:[]};S.knowledge.unshift(r)}r.title=x.title.trim();r.areaId=x.areaId;r.projectId=x.projectId;r.updatedAt=T();const steps=x.steps.filter(s=>(s.t||'').trim());r.meta=Object.assign(sm(r),{status:x.status,owner:x.owner,purpose:x.purpose,trigger:x.trigger,tools:x.tools,version:x.version,reviewEvery:N(x.reviewEvery),lastReview:x.lastReview,steps,uses:x.uses});r.blocks=r.blocks.filter(b=>b.type!=='check').concat(steps.map(s=>({id:uid(),type:'check',content:s.t,checked:false})))},
+  save:x=>{let r=k;if(!r){r={id:uid(),title:'',parentId:null,format:'sop',status:'destilado',areaId:'',projectId:'',tags:['Manual'],updatedAt:T(),blocks:[],versions:[]};S.knowledge.unshift(r)}r.title=x.title.trim();r.areaId=x.areaId;r.projectId=x.projectId;r.updatedAt=T();const steps=x.steps.filter(s=>(s.t||'').trim());r.meta=Object.assign(sm(r),{status:x.status,owner:x.owner,purpose:x.purpose,trigger:x.trigger,tools:x.tools,version:x.version,reviewEvery:N(x.reviewEvery),lastReview:x.lastReview,steps,uses:x.uses});r.blocks=r.blocks.filter(b=>b.type!=='check').concat(steps.map(s=>({id:uid(),type:'check',content:s.t,checked:false})))},
   del:k?x=>{S.knowledge=S.knowledge.filter(z=>z.id!==x.id||0);S.knowledge.forEach(z=>{if(z.parentId===k.id)z.parentId=null});if(UI.kId===k.id)UI.kId=S.knowledge[0]?S.knowledge[0].id:null}:null,delMsg:'¿Eliminar este manual? Se quita también de Segundo Cerebro.'})}
 function sopRun(id){const k=byId(S.knowledge,id),m=sm(k);if(!m.steps.length)return toast('Este manual no tiene pasos');m.steps.forEach(s=>S.tasks.unshift({id:uid(),title:s.t,projectId:k.projectId||'',sprintId:'',areaId:k.areaId||'',clientId:'',status:'todo',priority:'med',points:2,energy:'rapido',due:T(),startDate:T(),timeBlock:'',estMin:N(s.min)||15,actualMin:0,recurrence:'none',subtasks:[],notes:'Manual: '+k.title+(s.note?' · '+s.note:''),rewarded:false}));m.uses=N(m.uses)+1;m.lastUsed=T();save();render();toast(m.steps.length+' tareas creadas desde «'+k.title+'»')}
 function sopCard(k){const m=sm(k),late=sopLate(k),tot=m.steps.reduce((a,s)=>a+N(s.min),0),open=(UI.sopOpen||{})[k.id];
