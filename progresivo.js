@@ -47,7 +47,7 @@ function contar(){
 /* ---------- pantalla Hoy ---------- */
 const chk=(on,at,t)=>`<button class="chk ${on?'on':''}" ${at} aria-label="${on?'Marcar como pendiente':'Completar'}: ${esc(t)}">${on?'✓':''}</button>`;
 function fila(x,k){
-  const h=day(),on=k==='t'?x.status==='done':x.done,f=x.due&&x.due!==h?(x.due<h?'Quedó de antes':window.recDia?recDia(x.due):x.due):'',s=[f,k==='t'&&x.timeBlock?x.timeBlock:''].filter(Boolean).join(' · ');
+  const h=day(),on=k==='t'?x.status==='done':x.done,f=x.due&&x.due!==h?(x.due<h?'Quedó de antes':window.recDia?recDia(x.due):x.due):'',s=[f,(k==='t'?x.timeBlock:x.hora)||''].filter(Boolean).join(' · ');
   return `<div class="card-in row sp" data-pg-id="${esc(x.id)}"><div class="row" style="min-width:0;flex:1">${chk(on,k==='t'?`data-tdone="${esc(x.id)}"`:`data-act="mn.ok" data-id="${esc(x.id)}"`,x.title)}
     <button style="text-align:left;min-width:0;flex:1;min-height:36px" ${k==='t'?`data-tedit="${esc(x.id)}"`:`data-act="mn.edit" data-id="${esc(x.id)}"`}><div class="${on?'done-t':''}" style="font-weight:700">${esc(x.title)}</div>${s?`<div class="sub">${esc(s)}</div>`:''}</button></div>
     <div class="row">${k==='t'&&!on&&abre(3)&&window.recBoton?recBoton('t:'+x.id,x):''}${k==='t'&&!on&&abre(2)?`<button class="star ${x.top3?'on':''}" data-tstar="${esc(x.id)}" title="Top 3 de Hoy" aria-label="Top 3 de Hoy">★</button>`:''}${k==='t'&&!on&&abre(1)?`<span class="pill p-${esc(x.priority)}">${PR_LBL[x.priority]||''}</span>`:''}</div></div>`;
