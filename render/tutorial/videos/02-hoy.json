@@ -1,22 +1,18 @@
 {
- "titulo": "Hoy y Captura rápida",
+ "titulo": "Hoy y Anotar rápido",
  "sub": "Tu punto de partida cada día",
  "glosario": [
   [
-   "Inbox",
-   "La bandeja donde anotás todo rápido para ordenarlo después."
-  ],
-  [
-   "GTD",
-   "Getting Things Done: método para organizar pendientes sacándolos de la cabeza."
+   "Ideas sueltas",
+   "El lugar donde anotás todo rápido para ordenarlo después."
   ],
   [
    "Top 3",
    "Las tres prioridades del día."
   ],
   [
-   "Time blocking",
-   "Reservar bloques de horario para una sola tarea."
+   "Foco",
+   "Un rato con reloj para hacer una sola tarea."
   ]
  ],
  "escenas": [
@@ -42,10 +38,11 @@
      }
     },
     {
-     "d": "En el Inbox dejás todo lo que se te cruce, sin ordenar nada.",
+     "d": "En «Ideas sueltas» dejás todo lo que se te cruce, sin ordenar nada.",
+     "tts": "En Ideas sueltas dejás todo lo que se te cruce, sin ordenar nada.",
      "v": {
       "ir": "today",
-      "marca": "card:Inbox"
+      "marca": "card:Ideas sueltas"
      }
     },
     {
@@ -72,10 +69,10 @@
   },
   {
    "tipo": "tarjeta",
-   "titulo": "Inbox GTD",
+   "titulo": "¿Por qué anotar todo?",
    "frases": [
     {
-     "d": "«GTD» viene de un método en inglés para hacer las cosas."
+     "d": "¿Y por qué anotar todo? Porque la cabeza se olvida."
     },
     {
      "d": "La idea es simple: sacalo de tu cabeza y anotalo."

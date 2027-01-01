@@ -59,7 +59,7 @@ const caja=(i,it,j)=>{const t0=itemT(i,it,j),lado=[-500,500][j%2];
   return it.letra?`<div class="box letra" style="${pop(t0,lado,0)}"><span>${it.letra}</span><div>${it.d}<br><small>${it.s||''}</small></div></div>`
    :`<div class="box" style="${pop(t0,lado,0)}">${it.t?`<b>${it.t}</b>`:''}${it.d}${it.s?`<div style="font-size:21px;font-weight:600;opacity:.65;margin-top:6px">${it.s}</div>`:''}${it.bar!=null?barra(t0+.3,it.bar):''}</div>`};
 function tarjeta(i){const e=G.escenas[i],t0=E(i).t0;
-  if(e.tipo==='portada')return `<div class="mid" style="${pop(.1)}">Módulo</div><div class="big" style="font-size:${G.titulo.length>24?60:74}px">${words(G.titulo,.3,.14)}</div><div class="mid" style="${pop(at(i,Math.min(1,E(i).frases.length-1),.1))}">${G.sub||''}</div>`;
+  if(e.tipo==='portada')return `<div class="mid" style="${pop(.1)}">Sección</div><div class="big" style="font-size:${G.titulo.length>24?60:74}px">${words(G.titulo,.3,.14)}</div><div class="mid" style="${pop(at(i,Math.min(1,E(i).frases.length-1),.1))}">${G.sub||''}</div>`;
   return `<div class="big" style="font-size:${(e.titulo||'').length>26?44:54}px">${words(e.titulo,t0+.15)}</div>${(e.items||[]).map((it,j)=>caja(i,it,j)).join('')}${e.pie?`<div class="mid" style="${pop(at(i,E(i).frases.length-1,.1))}">${e.pie}</div>`:''}`}
 const grande=i=>i>=0&&i<G.escenas.length&&esCardT(i)&&(G.escenas[i].items||[]).length<=2?1:0;
 /* ---- pantallas ---- */

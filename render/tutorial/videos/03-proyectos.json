@@ -7,8 +7,8 @@
    "Tablero de columnas donde cada tarjeta avanza según su estado."
   ],
   [
-   "WIP",
-   "Work In Progress: trabajo en curso al mismo tiempo. Conviene limitarlo."
+   "En curso",
+   "Lo que empezaste y todavía no terminaste. Conviene que sean pocas cosas a la vez."
   ],
   [
    "Gantt",
@@ -64,13 +64,13 @@
   },
   {
    "tipo": "tarjeta",
-   "titulo": "Dos palabras raras",
+   "titulo": "Dos ideas clave",
    "frases": [
     {
      "d": "Kanban es este tablero de columnas, nacido en las fábricas japonesas."
     },
     {
-     "d": "Y WIP es el trabajo que tenés abierto a la vez."
+     "d": "Y «en curso» es lo que empezaste y todavía no terminaste."
     },
     {
      "d": "Rumbo te avisa si abrís demasiado: terminar vale más que empezar."
@@ -84,8 +84,8 @@
     },
     {
      "en": 1,
-     "d": "Lo que está «en curso» al mismo tiempo",
-     "t": "WIP"
+     "d": "Lo que ya empezaste y no terminaste",
+     "t": "En curso"
     },
     {
      "en": 2,

@@ -22,26 +22,26 @@ video('01-bienvenida', 'Bienvenida a Rumbo', 'Tu vida y tus proyectos, en un sol
   tarjeta('¿Qué es Rumbo?', ['Es tu sistema para organizar la vida y el trabajo.', 'Tareas, hábitos, plata, clientes y metas: todo conectado.', 'Y cada cosa que hacés hace avanzar tu aventura.'],
           [I(1, '✅ Tareas · 🌿 Hábitos · 💰 Plata · 🎯 Metas', t='Todo conectado'), I(2, '🗺️ Ganás experiencia y avanzás por el mapa', t='Como un juego')]),
   app(A('Abajo tenés el menú, con lo que más vas a usar.', '#mobNavInner', ir='today', fijos=True),
-      A('En «Más» están todos los módulos.', '.sheet, #modalRoot .grid', clic=['#mobMoreBtn'], fijos=True),
+      A('En «Más» están todas las secciones.', '.sheet, #modalRoot .grid', clic=['#mobMoreBtn'], fijos=True),
       A('Con el botón «más» de arriba creás una tarea en segundos.', '#quickBtn', tts='Con el botón más de arriba creás una tarea en segundos.', ir='today'),
       A('Y con el micrófono anotás lo que sea, hablando.', '#capFab', ir='today', fijos=True),
-      A('Además, deslizando el dedo a los costados pasás de un módulo a otro.', '.hero', ir='today')),
+      A('Además, deslizando el dedo a los costados pasás de una sección a otra.', '.hero', ir='today')),
   cierre('No hace falta usar todo', '🌱 Empezá por Hoy, tus tareas y un par de hábitos.', 'No hace falta que uses todo de golpe.', 'Empezá de a poco, y el rumbo aparece solo.')],
-  [['Módulo', 'Cada sección de la app: Tareas, Hábitos, Finanzas, etc.'], ['XP', 'Puntos de experiencia que ganás al hacer cosas. Suben tu nivel en el Reino.']])
+  [['Sección', 'Cada parte de la app: Tareas, Hábitos, Finanzas, etc.'], ['XP', 'Puntos de experiencia que ganás al hacer cosas. Suben tu nivel en el Reino.']])
 
-video('02-hoy', 'Hoy y Captura rápida', 'Tu punto de partida cada día', [
+video('02-hoy', 'Hoy y Anotar rápido', 'Tu punto de partida cada día', [
   portada('El día se gana o se pierde en cómo lo empezás.', 'Por eso Rumbo abre en la pantalla Hoy.'),
   app(A('Arrancá con tu check-in: un minuto para contar cómo estás.', 'card:Empezá el día', ir='today'),
-      A('En el Inbox dejás todo lo que se te cruce, sin ordenar nada.', 'card:Inbox', ir='today'),
+      A('En «Ideas sueltas» dejás todo lo que se te cruce, sin ordenar nada.', 'card:Ideas sueltas', tts='En Ideas sueltas dejás todo lo que se te cruce, sin ordenar nada.', ir='today'),
       A('Después lo convertís en tarea o en nota, con un toque.', 't:→ Tarea', toca=True),
       A('El Top 3 son las tres cosas que sí o sí querés terminar hoy.', 'card:Top 3 Prioridades'),
       A('Y con «Foco» trabajás por bloques, con un reloj y sin distracciones.', 'card:Foco', tts='Y con Foco trabajás por bloques, con un reloj y sin distracciones.')),
-  tarjeta('Inbox GTD', ['«GTD» viene de un método en inglés para hacer las cosas.', 'La idea es simple: sacalo de tu cabeza y anotalo.', 'Después, con calma, decidís qué hacer.'],
+  tarjeta('¿Por qué anotar todo?', ['¿Y por qué anotar todo? Porque la cabeza se olvida.', 'La idea es simple: sacalo de tu cabeza y anotalo.', 'Después, con calma, decidís qué hacer.'],
           [I(1, '📥 Anotá primero', t='Paso 1'), I(2, '🧭 Ordená después', t='Paso 2')]),
   app(A('Y lo más rápido: tocá el micrófono y hablá.', '#capFab', toca=True, ir='today', fijos=True),
       A('Decí «gasté 15 mil en el súper», y Rumbo lo anota donde corresponde.', '.capmic', tts='Decí gasté quince mil en el súper, y Rumbo lo anota donde corresponde.', js='openCapture({listen:false})')),
   cierre('Vaciá la cabeza', '🎤 Anotá todo apenas se te ocurra.', 'Tu cabeza está para pensar, no para acordarse de todo.', '¡A empezar el día!')],
-  [['Inbox', 'La bandeja donde anotás todo rápido para ordenarlo después.'], ['GTD', 'Getting Things Done: método para organizar pendientes sacándolos de la cabeza.'], ['Top 3', 'Las tres prioridades del día.'], ['Time blocking', 'Reservar bloques de horario para una sola tarea.']])
+  [['Ideas sueltas', 'El lugar donde anotás todo rápido para ordenarlo después.'], ['Top 3', 'Las tres prioridades del día.'], ['Foco', 'Un rato con reloj para hacer una sola tarea.']])
 
 video('03-proyectos', 'Proyectos y Tareas', 'Ver todo el trabajo de un vistazo', [
   portada('Un proyecto grande asusta. Partido en tareas, se camina.', 'Vení, te muestro cómo.'),
@@ -49,11 +49,11 @@ video('03-proyectos', 'Proyectos y Tareas', 'Ver todo el trabajo de un vistazo',
       A('Cambiá el estado y la tarjeta avanza: por hacer, en curso, hecho.', '.tcard select', ir='projects'),
       A('Con «más Tarea» sumás una nueva.', 't:+ Tarea', tts='Con más tarea sumás una nueva.', toca=True, ir='projects'),
       A('Y la misma información la podés ver como tabla, lista, calendario o línea de tiempo.', 't:Kanban', ir='projects')),
-  tarjeta('Dos palabras raras', ['Kanban es este tablero de columnas, nacido en las fábricas japonesas.', 'Y WIP es el trabajo que tenés abierto a la vez.', 'Rumbo te avisa si abrís demasiado: terminar vale más que empezar.'],
-          [I(0, 'Tablero de columnas por estado', t='Kanban'), I(1, 'Lo que está «en curso» al mismo tiempo', t='WIP'), I(2, '⚠️ Máximo sugerido: 3', t='Límite')]),
+  tarjeta('Dos ideas clave', ['Kanban es este tablero de columnas, nacido en las fábricas japonesas.', 'Y «en curso» es lo que empezaste y todavía no terminaste.', 'Rumbo te avisa si abrís demasiado: terminar vale más que empezar.'],
+          [I(0, 'Tablero de columnas por estado', t='Kanban'), I(1, 'Lo que ya empezaste y no terminaste', t='En curso'), I(2, '⚠️ Máximo sugerido: 3', t='Límite')]),
   app(A('En Proyectos agrupás tareas con una misma meta y una fecha.', 't:+ Proyecto', ir='projects')),
   cierre('Terminá antes de empezar', '✅ Pocas cosas en curso, y bien terminadas.', 'No premies lo que empezás. Premiá lo que terminás.', '¡Seguimos!')],
-  [['Kanban', 'Tablero de columnas donde cada tarjeta avanza según su estado.'], ['WIP', 'Work In Progress: trabajo en curso al mismo tiempo. Conviene limitarlo.'], ['Gantt', 'Línea de tiempo que muestra cuándo empieza y termina cada tarea.']])
+  [['Kanban', 'Tablero de columnas donde cada tarjeta avanza según su estado.'], ['En curso', 'Lo que empezaste y todavía no terminaste. Conviene que sean pocas cosas a la vez.'], ['Gantt', 'Línea de tiempo que muestra cuándo empieza y termina cada tarea.']])
 
 video('04-habitos', 'Hábitos y Métricas', 'La constancia, a la vista', [
   portada('No te cambia la vida lo que hacés una vez. Te cambia lo que repetís.', 'De eso se tratan los hábitos.'),
@@ -77,17 +77,17 @@ video('05-reino', 'El Reino de Aldo', 'Tus tareas hacen avanzar la aventura', [
   cierre('Jugá con tu vida real', '⚔️ Para vencer a un jefe: hacé tus tareas.', 'No hay atajos: acá se gana haciendo.', 'Te espero en el camino.')],
   [['XP', 'Experiencia: puntos por tareas, hábitos y foco.'], ['Jefe', 'Enemigo que bloquea el mapa; pierde vida con la XP que ganás.'], ['Temporada', 'Período de 90 días de aventura.'], ['RPG', 'Juego de rol: tu personaje crece a medida que avanzás.']])
 
-video('06-sprints', 'Sprints y Scrum', 'Trabajar en tramos cortos', [
+video('06-sprints', 'Sprints', 'Trabajar en tramos cortos', [
   portada('¿Y si en vez de pensar en todo el año, pensás en dos semanas?', 'A eso se le llama sprint.'),
-  tarjeta('¿Qué es Scrum?', ['Scrum es una forma de trabajar en tramos cortos.', 'Cada tramo es un sprint: elegís qué entra y lo terminás.', 'Los puntos miden cuánto cuesta cada tarea, no cuántas horas.'],
-          [I(0, 'Método de trabajo por tramos', t='Scrum'), I(1, 'Un tramo corto con tareas elegidas', t='Sprint'), I(2, 'Chica: 2 · Mediana: 5 · Grande: 8', t='Puntos')]),
+  tarjeta('¿Qué es un sprint?', ['La idea es trabajar en tramos cortos.', 'Cada tramo es un sprint: elegís qué entra y lo terminás.', 'Los puntos miden cuánto cuesta cada tarea, no cuántas horas.'],
+          [I(0, 'Pensar en semanas, no en el año', t='La idea'), I(1, 'Un tramo corto con tareas elegidas', t='Sprint'), I(2, 'Chica: 2 · Mediana: 5 · Grande: 8', t='Puntos')]),
   app(A('Arriba ves tu sprint, sus fechas y los puntos que cargaste.', 'card:Sprint 12', ir='sprints'),
       A('Si te pasás de tu capacidad, aparece «Sobrecarga».', 'x:Sobrecarga', tts='Si te pasás de tu capacidad, aparece el aviso de sobrecarga.', ir='sprints'),
       A('El «burndown» muestra cuánto trabajo te queda día a día.', 'card:Burndown', tts='El gráfico burndown muestra cuánto trabajo te queda día a día.'),
       A('Y al final, la retrospectiva: qué salió bien y qué vas a mejorar.', 'card:Retrospectiva'),
       A('Las tareas terminadas quedan acá un tiempo, y vos elegís cuánto.', 'card:Backlog')),
   cierre('Prometé menos, cumplí más', '🏁 Cargá solo lo que de verdad podés terminar.', 'Un sprint liviano que se termina vale oro.', '¡Al próximo tramo!')],
-  [['Scrum', 'Forma de organizar el trabajo en tramos cortos con revisión al final.'], ['Sprint', 'Tramo de una o dos semanas con un objetivo.'], ['Puntos', 'Medida del esfuerzo de una tarea.'], ['Burndown', 'Gráfico del trabajo que falta.'], ['Retrospectiva', 'Repaso de qué salió bien y qué mejorar.'], ['Backlog', 'Lista de tareas pendientes del tramo.']])
+  [['Sprint', 'Tramo de una o dos semanas con un objetivo.'], ['Puntos', 'Medida del esfuerzo de una tarea.'], ['Burndown', 'Gráfico del trabajo que falta.'], ['Retrospectiva', 'Repaso de qué salió bien y qué mejorar.'], ['Backlog', 'Lista de tareas del tramo.']])
 
 video('08-revisiones', 'Revisiones y Decisiones', 'Frenar un rato para ajustar el rumbo', [
   portada('El que nunca frena a mirar el mapa, camina en círculos.', 'Para eso están las revisiones.'),
@@ -108,7 +108,7 @@ video('09-cerebro', 'Segundo Cerebro', 'Lo que aprendés, guardado y conectado',
       A('En «Biblioteca» buscás todo lo que guardaste.', 't:Biblioteca', tts='En Biblioteca buscás todo lo que guardaste.', ir='knowledge', clic=['t:Biblioteca']),
       A('Y el «Grafo» te muestra cómo se conectan tus ideas.', 't:Grafo', tts='Y el Grafo te muestra cómo se conectan tus ideas.', ir='knowledge', clic=['t:Grafo'])),
   cierre('Escribilo hoy', '💡 Si te sirvió, anotalo con tus palabras.', 'Lo que anotás con tus palabras, lo aprendés dos veces.', '¡Seguimos!')],
-  [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se enlazan las páginas.'], ['Backlinks', 'Páginas que enlazan hacia la que estás leyendo.']])
+  [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se enlazan las páginas.'], ['Notas que apuntan acá', 'Páginas que enlazan hacia la que estás leyendo.']])
 
 CEREBRO = """S.knowledge.unshift({id:'pg_h',title:'Notas: Hábitos Atómicos',parentId:null,format:'libro',status:'en_curso',areaId:'',projectId:'',tags:['Libro','Hábitos'],updatedAt:day(),blocks:[{id:'b1',type:'callout',content:'Idea central: mejorar 1% por día.'},{id:'b2',type:'h',content:'Lo que me llevo'},{id:'b3',type:'text',content:'Si es fácil, lo repito. Ver [[Arquitectura Rumbo OS]].'},{id:'b4',type:'check',content:'Probar la regla de los dos minutos',checked:false}],versions:[{ts:'20/12/2026',blocks:[{id:'v1',type:'text',content:'Primer borrador del resumen.'}]}]});UI.kId='pg_h';UI.kTab='editor';"""
 
@@ -132,7 +132,7 @@ video('09b-cerebro-detalle', 'Entender Segundo Cerebro', 'La guía completa, pas
       A('Si ya no la querés, «Eliminar página». Siempre te pregunta antes.', 't:Eliminar página', tts='Si ya no la querés, tocá Eliminar página. Siempre te pregunta antes.', clic=EDITOR, **K)),
   tarjeta('Conectar ideas', ['Acá está la magia.', 'Escribí el nombre de otra página entre dobles corchetes, y quedan enlazadas.', 'Si le cambiás el nombre, el enlace la sigue.'],
           [I(1, '[[Nombre de la página]]', t='Así se enlaza'), I(2, '🔗 No se rompe al renombrar', t='Tranquilo')]),
-  app(A('Abajo, en «Backlinks», ves qué otras páginas apuntan a esta.', 'x:Backlinks entrantes', tts='Abajo, en backlinks, ves qué otras páginas apuntan a esta.', clic=['t:Editor', 't:Arquitectura Rumbo'], **K),
+  app(A('Abajo ves las notas que apuntan acá: son las páginas que llevan a esta.', 'x:Notas que apuntan acá', clic=['t:Editor', 't:Arquitectura Rumbo'], **K),
       A('En «Biblioteca» ves todo junto, y desde ahí también editás o eliminás.', 't:Biblioteca', tts='En Biblioteca ves todo junto, y desde ahí también editás o eliminás.', clic=['t:Biblioteca'], **K),
       A('Y el «Grafo» dibuja tus ideas y las líneas que las unen.', 't:Grafo', tts='Y el Grafo dibuja tus ideas y las líneas que las unen.', clic=['t:Grafo'], **K),
       A('Antes de un cambio grande, tocá «Guardar versión».', '#kSnap', tts='Antes de un cambio grande, tocá Guardar versión.', clic=EDITOR, **K),
@@ -141,18 +141,19 @@ video('09b-cerebro-detalle', 'Entender Segundo Cerebro', 'La guía completa, pas
   tarjeta('Un ejemplo', ['Terminás un capítulo de un libro.', 'Anotás tres ideas, con tus palabras.', 'Las enlazás con un proyecto, y creás una tarea para probar una.'],
           [I(0, '📚 Leés', t='Paso 1'), I(1, '✍️ Anotás con tus palabras', t='Paso 2'), I(2, '🔗 Enlazás y ponés en práctica', t='Paso 3')]),
   cierre('Empezá con una sola', '💡 Escribí hoy una página sobre lo último que aprendiste.', 'No busques que quede perfecto. Buscá que te sirva.', 'Lo que anotás y conectás, se queda con vos.')],
-  [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Destilado', 'Página que ya resumiste en lo esencial.'], ['Enlace', 'El nombre de otra página entre dobles corchetes: [[así]].'], ['Backlinks', 'Páginas que enlazan hacia la que estás leyendo.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se conectan.']], datos=CEREBRO)
+  [['Segundo Cerebro', 'Sistema de notas fuera de tu cabeza para guardar y conectar lo que aprendés.'], ['Bloque', 'Cada pieza de una página: un texto, un título, una lista.'], ['Destilado', 'Página que ya resumiste en lo esencial.'], ['Enlace', 'El nombre de otra página entre dobles corchetes: [[así]].'], ['Notas que apuntan acá', 'Páginas que enlazan hacia la que estás leyendo.'], ['Grafo', 'Dibujo de puntos y líneas que muestra cómo se conectan.']], datos=CEREBRO)
 
-video('10-crm', 'CRM Comercial', 'Que ningún cliente se te pierda', [
-  portada('Un cliente que no llamás es plata que se enfría.', 'Para eso está el CRM.'),
-  tarjeta('¿Qué es un CRM?', ['CRM significa gestión de la relación con clientes.', 'En simple: tu agenda de clientes, con memoria.', 'Cada uno está en una etapa, de interesado a ganado.'],
-          [I(0, 'Gestión de clientes', letra='CRM', s='Customer Relationship Management'), I(2, 'Lead → Propuesta → Negociación → Ganado', t='El embudo')]),
-  app(A('Arriba ves cuánta plata hay en juego: eso es el «pipeline».', 'x:Pipeline', tts='Arriba ves cuánta plata hay en juego: eso es el pipeline.', ir='crm'),
-      A('Si se te pasó un seguimiento, Rumbo te avisa.', 'card:Seguimiento vencido', ir='crm'),
+CLI = """S.crm.forEach(c=>{c.nextFollowUp=day(4)});const dp=S.crm.find(c=>/Diego/.test(c.name))||S.crm[0];dp.nextFollowUp=day();dp.tel='11 2345 6789';dp.notes='Quedó en confirmar la fecha.';"""
+video('10-crm', 'Clientes', 'Que ningún cliente se te pierda', [
+  portada('Un cliente que no llamás es plata que se enfría.', 'Para eso está la sección Clientes.'),
+  tarjeta('¿Para qué sirve?', ['Es tu agenda de clientes, pero con memoria.', 'Anotás qué quiere cada uno, y en qué quedaron.', 'Cada uno está en una etapa, de interesado a ganado.'],
+          [I(0, '📒 Tu agenda, con memoria', t='Clientes'), I(1, '💬 Qué quiere y en qué quedaron', t='De cada uno'), I(2, 'Interesado → Propuesta → Negociando → Ganado', t='Las etapas')]),
+  app(A('Arriba ves cuánta plata hay en juego, sumando todas tus ventas abiertas.', 'x:En juego', ir='crm'),
+      A('El día que toca escribirle a alguien, te aparece en Hoy, con su WhatsApp.', '#crmHoy', ir='today'),
       A('Con «más Contacto» sumás a alguien.', 't:+ Contacto', tts='Con más contacto sumás a alguien.', ir='crm', toca=True),
       A('Y movés su tarjeta a medida que la venta avanza.', 'x:Diego Paredes', ir='crm')),
   cierre('Seguí a tiempo', '📞 Cada contacto con su próxima fecha.', 'La venta casi nunca está en el primer mensaje. Está en el seguimiento.', '¡A vender!')],
-  [['CRM', 'Registro de clientes e interesados, con su historial y próximos pasos.'], ['Lead', 'Persona interesada que todavía no compró.'], ['Pipeline', 'La plata que suman las ventas en curso.'], ['Embudo', 'Las etapas por las que pasa un cliente.']])
+  [['Interesado', 'Persona que preguntó o mostró interés, pero todavía no compró.'], ['En juego', 'La plata que suman las ventas que todavía no se cerraron.'], ['Etapas', 'Los pasos por los que pasa un cliente, de interesado a ganado.'], ['Seguimiento', 'Volver a escribirle a alguien para que la venta no se enfríe.']], datos=CLI)
 
 video('11-finanzas', 'Finanzas', 'Saber a dónde se va tu plata', [
   portada('¿Fin de mes y no sabés en qué se fue la plata?', 'Vamos a ponerle luz.'),
@@ -167,16 +168,16 @@ video('11-finanzas', 'Finanzas', 'Saber a dónde se va tu plata', [
   cierre('Anotá en el momento', '🎤 Decí «gasté 5 mil en café» y listo.', 'Lo que no se anota, se olvida. Y lo que se olvida, se repite.', '¡Cuidá tu bolsa, viajero!')],
   [['Ingreso / egreso', 'Plata que entra / plata que sale.'], ['Balance', 'Lo que queda al restar egresos de ingresos.'], ['Margen neto', 'Qué parte de lo que facturás te queda después de gastos.'], ['Gasto hormiga', 'Gastos chicos y frecuentes que suman mucho.'], ['Mora', 'Recargo por pagar fuera de término.']], datos=FIN)
 
-video('12-operaciones', 'Operaciones y SOP', 'Que el trabajo salga igual de bien siempre', [
-  portada('Si cada vez lo hacés distinto, cada vez te cuesta de nuevo.', 'La solución se llama SOP.'),
-  tarjeta('¿Qué es un SOP?', ['SOP significa procedimiento operativo estándar.', 'En criollo: la receta de cómo se hace algo.', 'La escribís una vez, y cualquiera puede seguirla.'],
-          [I(0, 'Procedimiento operativo estándar', letra='SOP', s='Standard Operating Procedure'), I(1, '🍳 Como una receta de cocina', t='En criollo'), I(2, 'Paso 1, paso 2, paso 3…', t='Siempre igual')]),
-  app(A('En «SOP» guardás tus procedimientos, con sus pasos.', 'card:SOP: Onboarding', tts='En la pestaña SOP guardás tus procedimientos, con sus pasos.', ir='ops', clic=['t:SOP (']),
-      A('Con «Instanciar tareas», cada paso se convierte en una tarea.', 't:Instanciar tareas', tts='Con el botón instanciar tareas, cada paso se convierte en una tarea.', ir='ops', clic=['t:SOP ('], toca=True),
+video('12-operaciones', 'Manuales y Stock', 'Que el trabajo salga igual de bien siempre', [
+  portada('Si cada vez lo hacés distinto, cada vez te cuesta de nuevo.', 'La solución es escribirlo una vez, en un manual.'),
+  tarjeta('¿Qué es un manual?', ['Un manual es la receta de cómo se hace algo.', 'Con sus pasos, en orden, y sin vueltas.', 'La escribís una vez, y cualquiera puede seguirla.'],
+          [I(0, '🍳 Como una receta de cocina', t='Qué es'), I(1, 'Paso 1, paso 2, paso 3…', t='En orden'), I(2, '🤝 Vos, o quien te ayude', t='Lo sigue cualquiera')]),
+  app(A('En «Manuales» guardás cada uno, con sus pasos.', 'card:Recibir a un cliente', tts='En la pestaña Manuales guardás cada uno, con sus pasos.', ir='ops', clic=['t:Manuales (']),
+      A('Con «Instanciar tareas», cada paso se convierte en una tarea.', 't:Instanciar tareas', tts='Con el botón instanciar tareas, cada paso se convierte en una tarea.', ir='ops', clic=['t:Manuales ('], toca=True),
       A('En «Stock» llevás tu mercadería, y te avisa si queda poca.', 'card:Bajo mínimo', tts='En Stock llevás tu mercadería, y te avisa si queda poca.', ir='ops', clic=['t:Stock']),
       A('Y en el «Panel» ves el valor del inventario y qué reponer.', 'card:Reposición', tts='Y en el Panel ves el valor del inventario y qué reponer.', ir='ops', clic=['t:Panel'])),
   cierre('Escribí tu primera receta', '📋 Elegí algo que repetís y anotá sus pasos.', 'Empezá por eso que siempre tenés que explicar de nuevo.', '¡Manos a la obra!')],
-  [['SOP', 'Procedimiento operativo estándar: los pasos para hacer algo siempre igual.'], ['Onboarding', 'El recibimiento de un cliente o persona nueva.'], ['Stock', 'La mercadería o insumos que tenés.'], ['Stock mínimo', 'Cantidad a partir de la cual conviene reponer.'], ['Proveedor', 'Quien te vende lo que necesitás.']])
+  [['Manual', 'Los pasos para hacer algo siempre igual.'], ['Instanciar', 'Convertir cada paso del manual en una tarea tuya.'], ['Stock', 'La mercadería o insumos que tenés.'], ['Stock mínimo', 'Cantidad a partir de la cual conviene reponer.'], ['Proveedor', 'Quien te vende lo que necesitás.']])
 
 video('13-marketing', 'Marketing y Contenido', 'De la idea a la publicación', [
   portada('Las ideas para publicar siempre aparecen cuando no podés anotarlas.', 'Acá tienen su lugar.'),
@@ -191,8 +192,8 @@ video('15-automatizaciones', 'Automatizaciones e IA', 'Que la app trabaje por vo
   portada('Hay cosas que no deberías tener que hacer a mano.', 'Para eso están las automatizaciones.'),
   tarjeta('¿Qué es una automatización?', ['Es una regla: si pasa esto, hacé aquello.', 'La activás una vez y se cumple sola.'],
           [I(0, 'Si → Entonces', t='La regla'), I(1, '🤖 Sin que te acuerdes', t='Automático')]),
-  app(A('Por ejemplo: ganás un cliente y se crea el proyecto con sus tareas y el cobro.', 'in:CRM Ganado', ir='automations'),
-      A('O una tarea lleva días trabada, y te avisa.', 'in:Alerta WIP', tts='O una tarea lleva días trabada, y te avisa.', ir='automations'),
+  app(A('Por ejemplo: ganás un cliente y se crea el proyecto con sus tareas y el cobro.', 'in:Cliente ganado', ir='automations'),
+      A('O una tarea lleva días trabada, y te avisa.', 'in:días', tts='O una tarea lleva días trabada, y te avisa.', ir='automations'),
       A('Abajo está el asistente: te ayuda a partir un objetivo en pasos.', 't:Desglosar Objetivo', ir='automations'),
       A('O revisa si tenés demasiada carga encima.', 't:Auditoría de Carga', ir='automations')),
   cierre('La IA propone, vos decidís', '🧭 Revisá siempre lo que te sugiere.', 'La inteligencia artificial te da una mano, pero el rumbo lo ponés vos.', '¡Seguimos!')],
@@ -200,7 +201,7 @@ video('15-automatizaciones', 'Automatizaciones e IA', 'Que la app trabaje por vo
 
 video('16-cuenta', 'Tu cuenta, avisos y plan', 'Lo último antes de salir a caminar', [
   portada('Último tramo: cuidar lo tuyo.', 'Tu cuenta, tus avisos y tus datos.'),
-  tarjeta('Tu cuenta', ['Entrá con tu correo o con Google para guardar tu progreso.', 'Así podés seguir desde otro dispositivo.', 'Si ves un candado, ese módulo es parte de Rumbo completo.'],
+  tarjeta('Tu cuenta', ['Entrá con tu correo o con Google para guardar tu progreso.', 'Así podés seguir desde otro dispositivo.', 'Si ves un candado, esa sección es parte de Rumbo completo.'],
           [I(0, '✉️ Correo o Google', t='Ingreso'), I(1, '📱 💻 Tu progreso te sigue', t='En todos lados'), I(2, '🔒 Rumbo completo', t='El candado')]),
   app(A('En «Datos y Ajustes» podés instalar Rumbo como una app.', 'card:Instalar', tts='En Datos y Ajustes podés instalar Rumbo como una app.', ir='settings', js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='instalar')"),
       A('Activá las notificaciones para que te recuerde lo importante.', 't:Activar notificaciones', ir='settings', toca=True, js="document.querySelectorAll('#view details').forEach(d=>d.open=d.dataset.aj==='notif')"),
@@ -215,7 +216,7 @@ os.makedirs('videos', exist_ok=True)
 for n, v in V.items():
     json.dump(v, open(f'videos/{n}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 # glosario de los dos videos escritos aparte
-for n, g in {'14-kpis': [['KPI', 'Indicador clave de desempeño: un número que muestra si vas bien.'], ['Margen neto', 'Qué parte de tus ingresos queda después de gastos.'], ['Rentabilidad por hora', 'Cuánto ganás por cada hora trabajada.']]}.items():
+for n, g in {'14-kpis': [['Número clave', 'Un número que te muestra, de un vistazo, si vas bien.'], ['Margen neto', 'Qué parte de tus ingresos queda después de gastos.'], ['Rentabilidad por hora', 'Cuánto ganás por cada hora trabajada.']]}.items():
     j = json.load(open(f'videos/{n}.json', encoding='utf-8')); j['glosario'] = g
     json.dump(j, open(f'videos/{n}.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 print(len(V), 'guiones')

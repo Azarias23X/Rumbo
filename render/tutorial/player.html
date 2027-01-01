@@ -55,11 +55,11 @@ const pop=(t0,dx=0,dy=50)=>{const p=back((now-t0)/.45),o=clamp((now-t0)/.18);ret
 const words=(txt,t0,paso=.09)=>txt.split(' ').map((w,i)=>`<span style="display:inline-block;${pop(t0+i*paso)}">${w}</span>`).join(' ');
 const barra=(t0,to)=>`<div class="barra"><i style="width:${to*ease((now-t0)/.9)}%"></i></div>`;
 const CARD={
- intro:()=>`<div class="mid" style="${pop(.1)}">Módulo</div><div class="big" style="font-size:78px">${words('Estrategia y OKRs',.3,.14)}</div>
+ intro:()=>`<div class="mid" style="${pop(.1)}">Sección</div><div class="big" style="font-size:78px">${words('Metas y Estrategia',.3,.14)}</div>
    <div class="mid" style="${pop(at('intro',1,.2))}">Cómo pasar de «quiero» a «lo estoy logrando»</div>`,
- sigla:()=>`<div class="big">${words('¿Qué es un OKR?',at('sigla',0))}</div>
-   <div class="box letra" style="${pop(at('sigla',1),-500,0)}"><span>O</span><div>Objetivo<br><small>El destino</small></div></div>
-   <div class="box letra" style="${pop(at('sigla',2),500,0)}"><span>KR</span><div>Resultados clave<br><small>Las marcas que muestran cuánto falta</small></div></div>`,
+ sigla:()=>`<div class="big">${words('¿Cómo se arma una meta?',at('sigla',0))}</div>
+   <div class="box letra" style="${pop(at('sigla',1),-500,0)}"><span>1</span><div>Objetivo<br><small>El destino</small></div></div>
+   <div class="box letra" style="${pop(at('sigla',2),500,0)}"><span>2</span><div>Resultados clave<br><small>Las marcas que muestran cuánto falta</small></div></div>`,
  ejemplo:()=>`<div class="big">${words('Un ejemplo',at('ejemplo',0))}</div>
    <div class="box" style="${pop(at('ejemplo',0,.25))}"><b>Objetivo</b>Ponerme en forma</div>
    <div class="box" style="${pop(at('ejemplo',1),500,0)}"><b>Resultado clave 1</b>Correr 5 km sin parar${barra(at('ejemplo',1,.3),60)}</div>
@@ -71,15 +71,15 @@ const CARD={
 };
 /* ---- pantallas: una toma por frase (imagen, qué resaltar, dónde tocar) ---- */
 function toma(id,i,q){
-  if(id==='indice')return [{img:'pan',box:[14,161,362,357]},{img:'pan',box:[14,532,362,308]},{img:'pan',box:[14,963,362,405]}][i];
-  if(id==='lista')return i===0?{img:'okr',box:[107,71,80,30],tap:[147,86],tq:.3}:{img:'okr',box:[14,217,362,494]};
+  if(id==='indice')return [{img:'pan',box:[14,161,362,357]},{img:'pan',box:[14,532,362,308]},{img:'pan',box:[14,963,362,290]}][i];
+  if(id==='lista')return i===0?{img:'okr',box:[107,71,83,30],tap:[149,86],tq:.3}:{img:'okr',box:[14,217,362,464]};
   if(id==='crear'){
-    if(i===0)return {img:'okr',box:[292,114,62,30],tap:[323,129],tq:.55};
+    if(i===0)return {img:'okr',box:[296,114,66,30],tap:[329,129],tq:.55};
     if(i===1){const n=Math.round(clamp((q-.08)/.75)*20);return {img:'ty'+n,box:n<=10?[20,194,350,37]:[20,263,350,55],type:n}}
-    const n=Math.round(clamp((q-.05)/.6)*10);return q<.74?{img:'kr'+n,box:[20,495,350,176],type:n}:{img:'kr10',box:[280,724,100,36],tap:[330,742],tq:.84}}
+    const n=Math.round(clamp((q-.05)/.6)*10);return q<.74?{img:'kr'+n,box:[20,495,350,176],type:n}:{img:'kr10',box:[294,727,76,32],tap:[332,743],tq:.84}}
   if(id==='checkin'){
-    if(i===0)return q<.42?{img:'okr',box:[31,470,328,30],tap:[195,485],tq:.28}:{img:'check',box:[20,570,350,44]};
-    return {img:'okr',box:[31,880,328,126]}}
+    if(i===0)return q<.42?{img:'okr',box:[44,442,302,28],tap:[195,456],tq:.28}:{img:'check',box:[20,582,350,40]};
+    return {img:'okr',box:[31,819,328,128]}}
 }
 const camara=(k)=>{const H=imgs[k.img].height/3,[x,y,w,h]=k.box,z=clamp(Math.min(372/(w+14),560/(h+40)),1,1.55);
   const vw=390/z,vh=715/z;return{z,x:clamp(x+w/2-vw/2,0,390-vw),y:clamp(y+h/2-vh*.45,0,Math.max(0,H-vh))}};

@@ -7,7 +7,8 @@ const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split
 (async () => {
   await new Promise(r => srv.listen(PORT, r));
   const b = await chromium.launch(), c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 3, serviceWorkers: 'block', isMobile: true, hasTouch: true });
-  const p = await c.newPage(); p.on('pageerror', e => console.log('error de la app:', e.message));
+  const p = await c.newPage(); await p.clock.install({ time: new Date('2027-01-20T10:00:00') });   // a mitad de mes: los ejemplos de plata caen dentro del mes
+  p.on('pageerror', e => console.log('error de la app:', e.message));
   await p.goto(`http://localhost:${PORT}/`); await p.waitForTimeout(800);
   await p.evaluate((extra) => { S = demoState(); __fin(); S.settings.userName = 'Ana'; S.settings.theme = 'light'; S.settings.preSeen = day(); S.settings.wrapSeen = day().slice(0, 7);
     S.settings.modules = Object.fromEntries(MOD_LIST.map(m => [m.id, true])); S.settings.nameAsked = true; S.settings.caminos = ['todo']; S.settings.tutBoton = false; S.settings.tutAuto = {}; (window.RUMBO_TUTORIAL || []).forEach(v => S.settings.tutAuto[v.id] = 1); window.RUMBO_TUTORIAL && ['04-habitos','05-reino','06-sprints','08-revisiones','09-cerebro','10-crm','11-finanzas','12-operaciones','13-marketing','15-automatizaciones','16-cuenta'].forEach(i => S.settings.tutAuto[i] = 1);

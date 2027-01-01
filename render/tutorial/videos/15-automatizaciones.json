@@ -54,7 +54,7 @@
      "d": "Por ejemplo: ganás un cliente y se crea el proyecto con sus tareas y el cobro.",
      "v": {
       "ir": "automations",
-      "marca": "in:CRM Ganado"
+      "marca": "in:Cliente ganado"
      }
     },
     {
@@ -62,7 +62,7 @@
      "tts": "O una tarea lleva días trabada, y te avisa.",
      "v": {
       "ir": "automations",
-      "marca": "in:Alerta WIP"
+      "marca": "in:días"
      }
     },
     {

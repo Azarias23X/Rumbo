@@ -3,8 +3,8 @@
  "sub": "Tu vida y tus proyectos, en un solo lugar",
  "glosario": [
   [
-   "Módulo",
-   "Cada sección de la app: Tareas, Hábitos, Finanzas, etc."
+   "Sección",
+   "Cada parte de la app: Tareas, Hábitos, Finanzas, etc."
   ],
   [
    "XP",
@@ -62,7 +62,7 @@
      }
     },
     {
-     "d": "En «Más» están todos los módulos.",
+     "d": "En «Más» están todas las secciones.",
      "v": {
       "clic": [
        "#mobMoreBtn"
@@ -88,7 +88,7 @@
      }
     },
     {
-     "d": "Además, deslizando el dedo a los costados pasás de un módulo a otro.",
+     "d": "Además, deslizando el dedo a los costados pasás de una sección a otra.",
      "v": {
       "ir": "today",
       "marca": ".hero"

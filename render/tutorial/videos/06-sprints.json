@@ -1,11 +1,7 @@
 {
- "titulo": "Sprints y Scrum",
+ "titulo": "Sprints",
  "sub": "Trabajar en tramos cortos",
  "glosario": [
-  [
-   "Scrum",
-   "Forma de organizar el trabajo en tramos cortos con revisión al final."
-  ],
   [
    "Sprint",
    "Tramo de una o dos semanas con un objetivo."
@@ -24,7 +20,7 @@
   ],
   [
    "Backlog",
-   "Lista de tareas pendientes del tramo."
+   "Lista de tareas del tramo."
   ]
  ],
  "escenas": [
@@ -41,10 +37,10 @@
   },
   {
    "tipo": "tarjeta",
-   "titulo": "¿Qué es Scrum?",
+   "titulo": "¿Qué es un sprint?",
    "frases": [
     {
-     "d": "Scrum es una forma de trabajar en tramos cortos."
+     "d": "La idea es trabajar en tramos cortos."
     },
     {
      "d": "Cada tramo es un sprint: elegís qué entra y lo terminás."
@@ -56,8 +52,8 @@
    "items": [
     {
      "en": 0,
-     "d": "Método de trabajo por tramos",
-     "t": "Scrum"
+     "d": "Pensar en semanas, no en el año",
+     "t": "La idea"
     },
     {
      "en": 1,

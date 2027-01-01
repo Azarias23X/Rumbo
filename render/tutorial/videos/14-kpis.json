@@ -1,5 +1,5 @@
 {
- "titulo": "Tablero de KPIs",
+ "titulo": "Números clave",
  "sub": "Los números que te dicen cómo venís",
  "escenas": [
   {
@@ -9,20 +9,19 @@
      "d": "¿Cómo sabés si te está yendo bien, sin adivinar?"
     },
     {
-     "d": "Y para eso están los KPIs."
+     "d": "Para eso están los números clave."
     }
    ]
   },
   {
    "tipo": "tarjeta",
-   "titulo": "¿Qué es un KPI?",
+   "titulo": "¿Qué es un número clave?",
    "frases": [
     {
-     "d": "KPI significa indicador clave de desempeño.",
-     "tts": "KPI significa indicador clave de desempeño."
+     "d": "Son pocos números, los que de verdad importan."
     },
     {
-     "d": "Es un número que te muestra, de un vistazo, si vas bien."
+     "d": "Cada uno te muestra, de un vistazo, si vas bien."
     },
     {
      "d": "Como el tablero de un auto: velocidad, nafta, temperatura."
@@ -31,9 +30,8 @@
    "items": [
     {
      "en": 0,
-     "letra": "KPI",
-     "d": "Indicador clave",
-     "s": "de desempeño"
+     "t": "La idea",
+     "d": "🎯 Pocos, pero los que importan"
     },
     {
      "en": 2,
@@ -95,8 +93,8 @@
  ],
  "glosario": [
   [
-   "KPI",
-   "Indicador clave de desempeño: un número que muestra si vas bien."
+   "Número clave",
+   "Un número que te muestra, de un vistazo, si vas bien."
   ],
   [
    "Margen neto",
@@ -106,5 +104,6 @@
    "Rentabilidad por hora",
    "Cuánto ganás por cada hora trabajada."
   ]
- ]
+ ],
+ "datos": "S.settings.monthlyGoal=4000"
 }

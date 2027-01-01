@@ -795,13 +795,13 @@ function demoState(){
         changelog:[{date:day(),text:'v1.0 — Sistema modular completo'}]}
     ],
     sprints:[
-      {id:'sp1',name:'Sprint 12 — Cierre de Año',start:day(-5),end:day(8),capacityPts:22,status:'activo',retro:{keep:'Bloque de trabajo profundo de 09:00 a 11:00.',improve:'Limitar WIP a 3 tareas simultáneas.',stop:'Abrir mensajes antes de completar el Top 3.'}}
+      {id:'sp1',name:'Sprint 12 — Cierre de Año',start:day(-5),end:day(8),capacityPts:22,status:'activo',retro:{keep:'Bloque de trabajo profundo de 09:00 a 11:00.',improve:'Hacer hasta 3 tareas a la vez.',stop:'Abrir mensajes antes de completar el Top 3.'}}
     ],
     tasks:[
       {id:'t1',title:'Diseñar checkout móvil en 1 paso',projectId:'p1',sprintId:'sp1',areaId:'a1',clientId:'c1',status:'doing',priority:'high',points:8,energy:'profundo',due:day(),startDate:day(-3),timeBlock:'09:00',estMin:120,actualMin:80,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:true,subtasks:[{id:'s1',text:'Flujo de pago rápido',done:true},{id:'s2',text:'Validar con cliente',done:false}],rewarded:false,updatedAt:day(-4)},
-      {id:'t2',title:'Documentar SOP de onboarding',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'todo',priority:'med',points:5,energy:'profundo',due:day(2),startDate:day(),timeBlock:'11:00',estMin:60,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:['t1'],top3:true,subtasks:[],rewarded:false,updatedAt:day(-1)},
+      {id:'t2',title:'Escribir el manual de bienvenida',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'todo',priority:'med',points:5,energy:'profundo',due:day(2),startDate:day(),timeBlock:'11:00',estMin:60,actualMin:0,recurrence:'none',recurrenceDays:0,blockedBy:['t1'],top3:true,subtasks:[],rewarded:false,updatedAt:day(-1)},
       {id:'t3',title:'Enviar factura anticipo Norte',projectId:'p1',sprintId:'sp1',areaId:'a1',clientId:'c1',status:'todo',priority:'high',points:2,energy:'rapido',due:day(-1),startDate:day(-2),timeBlock:'14:00',estMin:20,actualMin:0,recurrence:'monthly',recurrenceDays:30,blockedBy:[],top3:true,subtasks:[],rewarded:false,updatedAt:day(-2)},
-      {id:'t4',title:'Configurar rollups automáticos',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'done',priority:'med',points:5,energy:'profundo',due:day(-2),startDate:day(-5),timeBlock:'10:00',estMin:90,actualMin:95,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:true,updatedAt:day(-2)},
+      {id:'t4',title:'Ordenar los avances de cada proyecto',projectId:'p2',sprintId:'sp1',areaId:'a2',clientId:'',status:'done',priority:'med',points:5,energy:'profundo',due:day(-2),startDate:day(-5),timeBlock:'10:00',estMin:90,actualMin:95,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:true,updatedAt:day(-2)},
       {id:'t5',title:'Revisar propuesta Estudio Sur',projectId:'',sprintId:'sp1',areaId:'a1',clientId:'c2',status:'blocked',priority:'low',points:3,energy:'baja',due:day(5),startDate:day(1),timeBlock:'16:00',estMin:45,actualMin:15,recurrence:'none',recurrenceDays:0,blockedBy:[],top3:false,subtasks:[],rewarded:false,updatedAt:day(-1)}
     ],
     crm:[
@@ -816,7 +816,7 @@ function demoState(){
       {id:'f4',title:'Hosting, dominios y software',type:'egreso',kind:'fijo',category:'Infraestructura',amount:180,status:'pagado',date:day(-4),projectId:'p2',clientId:'',areaId:'a2'}
     ],
     knowledge:[
-      {id:'k1',title:'SOP: Onboarding de Clientes',parentId:null,format:'sop',status:'destilado',areaId:'a1',projectId:'p1',tags:['SOP','Negocio'],updatedAt:day(-1),
+      {id:'k1',title:'Recibir a un cliente nuevo',parentId:null,format:'sop',status:'destilado',areaId:'a1',projectId:'p1',tags:['Manual','Negocio'],updatedAt:day(-1),
         blocks:[
           {id:'b1',type:'callout',content:'Flujo estándar para iniciar cada proyecto sin fricción. Relacionado con [[Arquitectura Rumbo OS]].'},
           {id:'b2',type:'h',content:'Checklist de arranque'},
@@ -827,7 +827,7 @@ function demoState(){
         ],versions:[]},
       {id:'k2',title:'Arquitectura Rumbo OS',parentId:'k1',format:'nota',status:'en_curso',areaId:'a2',projectId:'p2',tags:['Producto','PKM'],updatedAt:day(),
         blocks:[
-          {id:'b7',type:'text',content:'Base de datos relacional única. Conectada con [[SOP: Onboarding de Clientes]] y @Rediseño E-commerce Norte.'},
+          {id:'b7',type:'text',content:'Base de datos relacional única. Conectada con [[Recibir a un cliente nuevo]] y @Rediseño E-commerce Norte.'},
           {id:'b8',type:'code',content:'const progreso = done / total * 100;'}
         ],versions:[]},
       {id:'k3',title:'Notas: Building a Second Brain',parentId:null,format:'libro',status:'destilado',areaId:'a4',projectId:'',tags:['PKM','Lectura'],updatedAt:day(-5),
@@ -862,14 +862,14 @@ function demoState(){
       {id:'au3',name:'Tarea >3 días En curso → Avisar',enabled:true,trigger:'stale_task',action:'alert_stale',runs:0}
     ],
     debts:[],plan:[],
-    autoLog:[{ts:day(-2),msg:'CRM Ganado ejecutado para Martín Gómez — Tienda Norte.'}],
+    autoLog:[{ts:day(-2),msg:'Cliente ganado: proyecto creado para Martín Gómez — Tienda Norte.'}],
     settings:{
       theme:'',wipLimit:3,monthlyGoal:0,aiProxyUrl:'',webhookUrl:'',focusMode:false,
       vision:'Construir un estudio independiente rentable con 30h semanales enfocadas y salud sostenible.',
       todayBlocks:{inbox:true,top3:true,timeblock:true,habits:true},
       modules:{...PRESETS.business.m}
     },
-    rpg:{xp:140,coins:85,streak:3,lastDay:day(-1),events:[{ts:day(-1),text:'+20 XP · Configurar rollups automáticos'}]}
+    rpg:{xp:140,coins:85,streak:3,lastDay:day(-1),events:[{ts:day(-1),text:'+20 XP · Ordenar los avances de cada proyecto'}]}
   };
 }
 

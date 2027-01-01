@@ -1,14 +1,14 @@
 {
- "titulo": "Estrategia y OKRs",
+ "titulo": "Metas y Estrategia",
  "estilo": "A man from Buenos Aires, a seasoned adventurer and mentor who loves what he teaches. Enthusiastic, energetic and upbeat, with a smile in the voice, lively brisk pace, strong emphasis on key words, but still confident and authoritative, never salesy. Argentine Rioplatense Spanish. Pronounce OKR with Spanish letter names: o, ka, erre.",
  "escenas": [
   {"id": "intro", "frases": [
     ["Muchos tienen metas. Pocos saben si se están acercando."],
     ["Y hoy te enseño a medirlo."]]},
   {"id": "sigla", "frases": [
-    ["Se llama OKR: Objetivos y Resultados Clave.", "Se llama OKR: Objetivos y Resultados Clave."],
-    ["El objetivo es el destino."],
-    ["Los resultados clave son las marcas que te muestran cuánto te falta."]]},
+    ["Las buenas metas tienen dos partes."],
+    ["La primera es el objetivo: el destino."],
+    ["Y la segunda, los resultados clave: las marcas que te muestran cuánto te falta."]]},
   {"id": "ejemplo", "frases": [
     ["Mirá. «Ponerme en forma» es un lindo deseo."],
     ["Pero «correr 5 km sin parar»... eso se puede medir.", "Pero correr cinco kilómetros sin parar... eso se puede medir."],
@@ -19,10 +19,10 @@
     ["El tablero no miente: ahí ves qué está firme y qué flaquea."],
     ["Y más abajo, la app te dice dónde poner el ojo."]]},
   {"id": "lista", "frases": [
-    ["En OKRs tenés tus objetivos."],
-    ["Cada uno con su avance. Si te estás atrasando, te avisa a tiempo."]]},
+    ["En «Metas» tenés todas las tuyas.", "En la pestaña Metas tenés todas las tuyas."],
+    ["Cada una con su avance. Si te estás atrasando, te avisa a tiempo."]]},
   {"id": "crear", "frases": [
-    ["Vamos a crear uno. Tocá «+ OKR».", "Vamos a crear uno. Tocá el botón más OKR."],
+    ["Vamos a crear una. Tocá «+ Meta».", "Vamos a crear una. Tocá el botón de arriba, el de más meta."],
     ["Escribí el objetivo, y por qué te importa. No te saltees el porqué."],
     ["Después, un resultado clave, con su meta y su unidad. Y guardá."]]},
   {"id": "checkin", "frases": [

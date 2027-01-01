@@ -19,7 +19,7 @@
    "El nombre de otra página entre dobles corchetes: [[así]]."
   ],
   [
-   "Backlinks",
+   "Notas que apuntan acá",
    "Páginas que enlazan hacia la que estás leyendo."
   ],
   [
@@ -261,15 +261,14 @@
    "tipo": "app",
    "frases": [
     {
-     "d": "Abajo, en «Backlinks», ves qué otras páginas apuntan a esta.",
-     "tts": "Abajo, en backlinks, ves qué otras páginas apuntan a esta.",
+     "d": "Abajo ves las notas que apuntan acá: son las páginas que llevan a esta.",
      "v": {
       "clic": [
        "t:Editor",
        "t:Arquitectura Rumbo"
       ],
       "ir": "knowledge",
-      "marca": "x:Backlinks entrantes"
+      "marca": "x:Notas que apuntan acá"
      }
     },
     {
