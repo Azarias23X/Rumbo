@@ -52,16 +52,19 @@ window.recCaptura=made=>{
 };
 
 /* ---------- elegir cuándo ---------- */
+const horaDe=o=>[o.hora,o.timeBlock].find(x=>/^\d\d:\d\d$/.test(x||''))||'';
 function opciones(o){
   const h=new Date(),L=[],en=new Date(Date.now()+36e5);
   L.push(['En 1 hora',iso(en)]);
   if(h.getHours()<18)L.push(['Hoy 18:00',day()+'T18:00']);else if(h.getHours()<21)L.push(['Hoy 21:00',day()+'T21:00']);
   L.push(['Mañana 9:00',day(1)+'T09:00']);
-  if(o.due>day(1))L.push([dia(o.due)+' 9:00',o.due+'T09:00']);else L.push(['Mañana 18:00',day(1)+'T18:00']);
+  const hr=horaDe(o),el=(o.due||day())+'T'+hr;
+  if(hr&&el>ya())L.unshift([(o.due>day()?dia(o.due):'Hoy')+' '+hr,el]);
+  if(o.due>day(1)&&hr!=='09:00')L.push([dia(o.due)+' 9:00',o.due+'T09:00']);else L.push(['Mañana 18:00',day(1)+'T18:00']);
   return L.slice(0,4);
 }
 const campos=v=>`<div class="g2" style="grid-template-columns:1fr 1fr"><label class="grid" style="gap:4px"><span class="sub">Día</span><input type="date" id="recD" min="${day()}" value="${v.slice(0,10)}"></label><label class="grid" style="gap:4px"><span class="sub">Hora</span><input type="time" id="recH" value="${v.slice(11)}"></label></div>`;
-const inicial=o=>o.rem&&o.rem>ya()?o.rem:o.due>day()?o.due+'T09:00':iso(new Date(Date.now()+36e5));
+const inicial=o=>o.rem&&o.rem>ya()?o.rem:horaDe(o)&&(o.due||day())+'T'+horaDe(o)>ya()?(o.due||day())+'T'+horaDe(o):o.due>day()?o.due+'T09:00':iso(new Date(Date.now()+36e5));
 function poner(o,rem){
   if(!rem){delete o.rem;return}
   o.rem=rem;const f=rem.slice(0,10);if(!o.due||o.due<f)o.due=f;

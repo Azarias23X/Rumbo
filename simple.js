@@ -81,7 +81,8 @@ const toca=h=>!h.paused&&(h.freq!=='dias'||(h.days||[]).includes(new Date().getD
 
 /* ---------- pantalla Hoy ---------- */
 /* fecha y aviso, debajo del título */
-const cuando=c=>{const f=c.due>hoy()?window.recDia(c.due):'',r=c.o.rem&&c.o.rem>window.recAhora()?window.recChip(c.o.rem,f&&c.o.rem.slice(0,10)===c.due):'';return f||r?`<small class="sm-cu">${f?`<span>${f}</span>`:''}${r}</small>`:''};
+const cuando=c=>{const hr=c.o.hora||c.o.timeBlock||'',hs=/^\d\d:\d\d$/.test(hr)&&!(c.o.rem&&c.o.rem>window.recAhora()&&c.o.rem.slice(11)===hr)?hr:'',f=[c.due>hoy()?window.recDia(c.due):'',hs].filter(Boolean).join(' '),r=c.o.rem&&c.o.rem>window.recAhora()?window.recChip(c.o.rem,c.due>hoy()&&c.o.rem.slice(0,10)===c.due):'';return f||r?`<small class="sm-cu">${f?`<span>${f}</span>`:''}${r}</small>`:''};
+const horaDe=o=>o.hora||o.timeBlock||(o.rem||'').slice(11)||'99';
 const fila=c=>`<div class="card sm-fila"><button class="sm-ok" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Marcar como hecha: ${esc(c.title)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18)}</button><span>${esc(c.title)}${cuando(c)}</span>${window.recBoton(c.k+':'+c.o.id,c.o)}<button class="sm-st ${c.top?'on':''}" data-sm="star" data-ref="${c.k}:${esc(c.o.id)}" aria-pressed="${c.top}" aria-label="Importante">${svg(ESTRELLA,20)}</button></div>`;
 function vista(){
   const todas=cosas(),atr=atrasadas(),ids=new Set(atr.map(c=>c.o.id));
@@ -104,7 +105,7 @@ function vista(){
   h+=`<div class="sm-tit">Lo demás</div>${ver.map(fila).join('')||`<div class="sub sm-vacio">${imp.length?'Nada más por ahora.':'No tenés nada anotado. Buen momento para respirar.'}</div>`}`;
   if(resto.length>7&&!UI.smTodo)h+=`<button class="btn ghost sm" data-sm="todo" style="width:100%">Ver ${resto.length-7} más</button>`;
   /* lo que cae de mañana en adelante: antes quedaba guardado pero no se veía */
-  const viene=todas.filter(c=>!c.luego&&!c.top&&c.due>hoy()).sort((a,b)=>(a.due+(a.o.rem||'').slice(10)).localeCompare(b.due+(b.o.rem||'').slice(10))),verV=UI.smViene?viene:viene.slice(0,5);
+  const viene=todas.filter(c=>!c.luego&&!c.top&&c.due>hoy()).sort((a,b)=>(a.due+horaDe(a.o)).localeCompare(b.due+horaDe(b.o))),verV=UI.smViene?viene:viene.slice(0,5);
   if(viene.length)h+=`<div class="sm-tit" id="smViene">Lo que viene <span>${viene.length}</span></div>${verV.map(fila).join('')}`+(viene.length>5?`<button class="btn ghost sm" data-sm="viene" style="width:100%">${UI.smViene?'Ver menos':'Ver '+(viene.length-5)+' más'}</button>`:'');
   if(habitos.length)h+=`<div class="sm-tit">Hábitos</div><div class="sm-habs">${habitos.map(x=>`<button class="sm-hab ${hecho_h(x)?'on':''}" data-act="hb.tog" data-id="${esc(x.id)}|${hoy()}" aria-pressed="${hecho_h(x)}">${hecho_h(x)?svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16):''}${esc(x.name)}</button>`).join('')}</div>`;
   if(despues.length)h+=`<details class="card sm-luego" ${UI.smLuego?'open':''}><summary>Algún día <span class="sub">${despues.length}</span></summary>${despues.map(c=>`<div class="row sp" style="gap:8px;margin-top:10px"><span style="min-width:0">${esc(c.title)}</span><button class="btn ghost sm" data-sm="hoy" data-ref="${c.k}:${esc(c.o.id)}">Traer a hoy</button></div>`).join('')}</details>`;
@@ -132,8 +133,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id!=='smForm')return;e.preventDefault();
   const v=document.getElementById('smIn').value.trim();if(!v)return;
   /* si escribió una fecha, una hora o «recordame», se entiende igual que por voz */
-  const L=parseLocal(v),it=L.length===1&&['tarea','menor'].includes(L[0].kind)&&(L[0].rec||L[0].due>hoy())?L[0]:null,rem=it&&it.rec?capRem(it.due,it.time):'';
-  S.minor=S.minor||[];const nid=uid();S.minor.unshift({id:nid,title:it?it.title:v,done:false,due:rem?rem.slice(0,10):it?it.due:hoy(),min:5,...(rem?{rem}:{})});if(it)toast('Anotado para '+window.recDia(rem?rem.slice(0,10):it.due).toLowerCase()+(rem?' a las '+rem.slice(11):''));if(rem)window.recActivar(nid);borrada=null;save();render();
+  const L=parseLocal(v),it=L.length===1&&['tarea','menor'].includes(L[0].kind)&&(L[0].rec||L[0].time||L[0].due>hoy())?L[0]:null,rem=it&&it.rec?capRem(it.due,it.time):'',dia=rem?rem.slice(0,10):it?(it.time?capRem(it.due,it.time).slice(0,10):it.due):hoy(),hora=it&&it.time||'';
+  S.minor=S.minor||[];const nid=uid();S.minor.unshift({id:nid,title:it?it.title:v,done:false,due:dia,min:5,...(rem?{rem}:{}),...(hora?{hora}:{})});if(it)toast('Anotado para '+window.recDia(dia).toLowerCase()+(rem||hora?' a las '+(hora||rem.slice(11)):''));if(rem)window.recActivar(nid);borrada=null;save();render();
   document.getElementById('smIn').focus();
 });
 document.addEventListener('toggle',e=>{const mm=e.target.dataset&&e.target.dataset.mm;if(mm){if(e.target.open)UI.modoAbierto=mm;else if(UI.modoAbierto===mm)UI.modoAbierto=''}},true);
