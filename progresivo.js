@@ -59,6 +59,7 @@ function vista(){
   const p=P(),s=NIV[p.niv+1],d=vaDia();
   let o=`<div class="card grid hero"><div class="row sp wrap"><div><h2 style="font-size:24px">Buen rumbo${nom?', '+esc(nom):' hoy'}</h2><div class="sub">${esc(fecha.charAt(0).toUpperCase()+fecha.slice(1))}</div></div><button class="btn" id="addTaskBtn">+ Nueva tarea</button></div></div>`;
   if(typeof esPro!=='function'||esPro())o+=window.finAvisos?finAvisos():'';
+  o+=crmHoy();
   o+=`<div class="card grid" id="pgLista"><div class="row sp"><b>Tus tareas de hoy</b>${hechas.length?`<span class="sub">${hechas.length} ${hechas.length===1?'hecha':'hechas'}</span>`:''}</div><div class="grid" style="gap:7px">${hoyL.concat(hechas).map(([x,k])=>fila(x,k)).join('')||'<div class="sub">Todavía no hay nada anotado para hoy.</div>'}</div>
     ${viene.length?`<details class="pg-v" ${UI.pgV?'open':''}><summary>Lo que viene <span class="sub">${viene.length}</span></summary><div class="grid" style="gap:7px;margin-top:8px">${viene.map(([x,k])=>fila(x,k)).join('')}</div></details>`:''}</div>`;
   const b={top3:abre(2),timeblock:abre(3),inbox:S.inbox.length>0,habits:false};
@@ -202,7 +203,7 @@ document.addEventListener('click',e=>{
   /* pasar del modo sencillo al profundo desde Ajustes es pedir más */
   if(e.target.closest('.aj [data-modo=profunda]')&&P()&&P().guia){P().niv=P().visto=FIN;P().on=false;guardar()}
 },true);
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pg-v'))UI.pgV=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pg-v'))UI[e.target.dataset.hechas!=null?'hechasV':'pgV']=e.target.open},true);
 /* ---------- lo que maneja el administrador (la tarjeta la arma planes.js) ---------- */
 const DIA_T=['','Solo título y día. Aldo ofrece agregar la primera tarea.','Se abren la importancia, la energía y el Top 3.','Se abren la hora, los avisos y el día por horas.','Ya están todas las funciones; agregar una tarea sigue más simple.','Igual que el día 4.','Igual que el día 4.','Todo completo, con «Más opciones» al agregar.'];
 const pintaDia=d=>`--bc:#ff6a3d;--bp:${(d-1)/6}`;

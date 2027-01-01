@@ -73,6 +73,24 @@ function sacar(c){
   c=comoMenor(c);const arr=lista(c),i=arr.indexOf(c.o);if(i<0)return;
   borrada={k:c.k,o:c.o,i};arr.splice(i,1);
 }
+/* tocar lo anotado: corregir el texto, el día o la hora, o borrarlo */
+function editar(c){
+  const ref=c.k+':'+c.o.id,o=c.o,hr=c.k==='t'?o.timeBlock||'':o.hora||'',hora=/^\d\d:\d\d$/.test(hr)?hr:'';
+  openModal(`<form class="grid" id="smEd" style="gap:12px"><div class="row sp"><h3>Cambiar</h3><button type="button" class="ibtn" onclick="closeModal()" aria-label="Cerrar">✕</button></div>
+    <label class="grid" style="gap:4px"><span class="sub">¿Qué tenés que hacer?</span><input id="smEdT" maxlength="140" value="${esc(c.title)}"></label>
+    <div class="g2" style="grid-template-columns:1fr 1fr"><label class="grid" style="gap:4px"><span class="sub">Día</span><input type="date" id="smEdD" value="${esc(c.luego?'':c.due)}"></label><label class="grid" style="gap:4px"><span class="sub">Hora (opcional)</span><input type="time" id="smEdH" value="${hora}"></label></div>
+    <button class="btn">Guardar</button><div class="row sp"><button type="button" class="btn ghost sm" id="smEdB" style="color:#d9371b">Borrar</button><button type="button" class="btn ghost sm" id="smEdO">Ya la hice</button></div></form>`);
+  const q=x=>document.getElementById(x);
+  q('smEdB').onclick=()=>{const x=buscar(ref);closeModal();if(x){sacar(x);save();render();document.querySelector('.sm-aviso')?.scrollIntoView({block:'center'})}};
+  q('smEdO').onclick=()=>{closeModal();hecho(ref)};
+  q('smEd').onsubmit=e=>{e.preventDefault();const t=q('smEdT').value.trim(),d=q('smEdD').value,h=q('smEdH').value;if(!t)return toast('Escribí qué tenés que hacer');
+    let x=buscar(ref);if(!x)return closeModal();x=comoMenor(x);const o=x.o,antes=(o.due||'')+'T'+hora;o.title=t;
+    if(d){o.due=d;delete o.luego}else if(!o.luego)o.due=h?hoy():'';
+    if(x.k==='t'){o.timeBlock=h;o.updatedAt=hoy()}else if(h)o.hora=h;else delete o.hora;
+    /* el aviso acompaña al cambio: si era a la hora de la cosa, sigue siéndolo; si no, conserva su hora */
+    if(o.rem&&o.due&&antes!==(o.due+'T'+h)){const r=o.due+'T'+(o.rem===antes&&h||o.rem.slice(11));if(r>window.recAhora())o.rem=r;else delete o.rem}
+    save();closeModal();render();if(o.rem&&window.recActivar)window.recActivar(o.id);toast('Guardado')};
+}
 const atrasadas=()=>cosas().filter(c=>!c.luego&&c.due&&c.due<hoy());
 
 /* ---------- hábitos de hoy ---------- */
@@ -83,7 +101,7 @@ const toca=h=>!h.paused&&(h.freq!=='dias'||(h.days||[]).includes(new Date().getD
 /* fecha y aviso, debajo del título */
 const cuando=c=>{const hr=c.o.hora||c.o.timeBlock||'',hs=/^\d\d:\d\d$/.test(hr)&&!(c.o.rem&&c.o.rem>window.recAhora()&&c.o.rem.slice(11)===hr)?hr:'',f=[c.due>hoy()?window.recDia(c.due):'',hs].filter(Boolean).join(' '),r=c.o.rem&&c.o.rem>window.recAhora()?window.recChip(c.o.rem,c.due>hoy()&&c.o.rem.slice(0,10)===c.due):'';return f||r?`<small class="sm-cu">${f?`<span>${f}</span>`:''}${r}</small>`:''};
 const horaDe=o=>o.hora||o.timeBlock||(o.rem||'').slice(11)||'99';
-const fila=c=>`<div class="card sm-fila"><button class="sm-ok" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Marcar como hecha: ${esc(c.title)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18)}</button><span>${esc(c.title)}${cuando(c)}</span>${window.recBoton(c.k+':'+c.o.id,c.o)}<button class="sm-st ${c.top?'on':''}" data-sm="star" data-ref="${c.k}:${esc(c.o.id)}" aria-pressed="${c.top}" aria-label="Importante">${svg(ESTRELLA,20)}</button></div>`;
+const fila=c=>`<div class="card sm-fila"><button class="sm-ok" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Marcar como hecha: ${esc(c.title)}">${svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',18)}</button><span><button type="button" class="sm-tx" data-sm="editar" data-ref="${c.k}:${esc(c.o.id)}" aria-label="Cambiar o borrar: ${esc(c.title)}">${esc(c.title)}${cuando(c)}</button></span>${window.recBoton(c.k+':'+c.o.id,c.o)}<button class="sm-st ${c.top?'on':''}" data-sm="star" data-ref="${c.k}:${esc(c.o.id)}" aria-pressed="${c.top}" aria-label="Importante">${svg(ESTRELLA,20)}</button></div>`;
 function vista(){
   const todas=cosas(),atr=atrasadas(),ids=new Set(atr.map(c=>c.o.id));
   const paraHoy=todas.filter(c=>!c.luego&&!ids.has(c.o.id)&&(!c.due||c.due<=hoy()||c.top));
@@ -98,7 +116,8 @@ function vista(){
   if(atr.length){
     const c=atr[0];
     h+=`<div class="card grid sm-aldo"><div><b>${atr.length===1?'Te quedó una cosa de antes':'Te quedaron '+atr.length+' cosas de antes'}</b><div class="sub">Sin apuro. ¿Qué hacemos con esta?</div></div><div class="sm-cual">${esc(c.title)}</div>
-      <div class="sm-4">${[['hoy','Para hoy'],['man','Mañana'],['luego','Algún día'],['sacar','Se va']].map(([a,t])=>`<button class="btn ghost sm" data-sm="${a}" data-ref="${c.k}:${esc(c.o.id)}">${t}</button>`).join('')}</div>
+      <button class="btn" data-sm="ok" data-ref="${c.k}:${esc(c.o.id)}">Ya la hice</button>
+      <div class="sm-4">${[['hoy','Para hoy'],['man','Mañana'],['luego','Algún día'],['sacar','Borrar']].map(([a,t])=>`<button class="btn ghost sm" data-sm="${a}" data-ref="${c.k}:${esc(c.o.id)}">${t}</button>`).join('')}</div>
       ${atr.length>2?'<button class="btn alt sm" data-sm="cero">Empezar de nuevo</button><div class="sub" style="text-align:center">Guarda todo lo atrasado en «Algún día». No se borra nada.</div>':''}</div>`;
   }
   h+=`<div class="sm-tit">Lo importante de hoy <span>${imp.length}/3</span></div>${imp.map(fila).join('')||'<div class="sub sm-vacio">Tocá la estrella de hasta tres cosas.</div>'}`;
@@ -108,7 +127,9 @@ function vista(){
   const viene=todas.filter(c=>!c.luego&&!c.top&&c.due>hoy()).sort((a,b)=>(a.due+horaDe(a.o)).localeCompare(b.due+horaDe(b.o))),verV=UI.smViene?viene:viene.slice(0,5);
   if(viene.length)h+=`<div class="sm-tit" id="smViene">Lo que viene <span>${viene.length}</span></div>${verV.map(fila).join('')}`+(viene.length>5?`<button class="btn ghost sm" data-sm="viene" style="width:100%">${UI.smViene?'Ver menos':'Ver '+(viene.length-5)+' más'}</button>`:'');
   if(habitos.length)h+=`<div class="sm-tit">Hábitos</div><div class="sm-habs">${habitos.map(x=>`<button class="sm-hab ${hecho_h(x)?'on':''}" data-act="hb.tog" data-id="${esc(x.id)}|${hoy()}" aria-pressed="${hecho_h(x)}">${hecho_h(x)?svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>',16):''}${esc(x.name)}</button>`).join('')}</div>`;
-  if(despues.length)h+=`<details class="card sm-luego" ${UI.smLuego?'open':''}><summary>Algún día <span class="sub">${despues.length}</span></summary>${despues.map(c=>`<div class="row sp" style="gap:8px;margin-top:10px"><span style="min-width:0">${esc(c.title)}</span><button class="btn ghost sm" data-sm="hoy" data-ref="${c.k}:${esc(c.o.id)}">Traer a hoy</button></div>`).join('')}</details>`;
+  if(despues.length)h+=`<details class="card sm-luego" ${UI.smLuego?'open':''}><summary>Algún día <span class="sub">${despues.length}</span></summary>${despues.map(c=>`<div class="row sp" style="gap:8px;margin-top:10px"><button type="button" class="sm-tx" data-sm="editar" data-ref="${c.k}:${esc(c.o.id)}">${esc(c.title)}</button><button class="btn ghost sm" data-sm="hoy" data-ref="${c.k}:${esc(c.o.id)}">Traer a hoy</button></div>`).join('')}</details>`;
+  const hechas=[...(S.minor||[]).filter(m=>m.done&&m.doneAt===hoy()).map(o=>['m',o]),...(S.tasks||[]).filter(t=>t.status==='done'&&t.doneAt===hoy()).map(o=>['t',o])];
+  if(hechas.length)h+=`<details class="card sm-hechas" ${UI.hechasV?'open':''}><summary>Hechas hoy <span class="sub">${hechas.length}</span></summary>${hechas.map(([k,o])=>`<div class="row sp" style="gap:8px;margin-top:10px"><span class="done-t" style="min-width:0;overflow-wrap:anywhere">${esc(o.title)}</span><button class="btn ghost sm" data-sm="volver" data-ref="${k}:${esc(o.id)}" aria-label="Volver a pendientes: ${esc(o.title)}">No la hice</button></div>`).join('')}</details>`;
   return `<div class="smp">${h}</div>`+(window.rumboLegal?window.rumboLegal():'');
 }
 const _vt=vToday;vToday=function(){return sencillo()?vista():_vt()};
@@ -121,7 +142,9 @@ document.addEventListener('click',e=>{
   if(a==='ok')return hecho(ref);
   if(a==='deshacer'){if(borrada){const k=borrada.k,arr=k==='t'?S.tasks:k==='m'?S.minor:S.inbox;arr.splice(borrada.i,0,borrada.o);borrada=null;save();render()}return}
   if(a==='cero'){atrasadas().forEach(c=>mover(c,'luego'));save();toast('Listo. Empezás de cero.');return render()}
+  if(a==='volver'){const [k,id]=[ref[0],ref.slice(2)],o=byId(k==='t'?S.tasks:S.minor,id);if(o){if(k==='t')return setTaskStatus(id,'todo');o.done=false;delete o.doneAt;save();render()}return}
   let c=buscar(ref);if(!c)return;
+  if(a==='editar')return editar(c);
   if(a==='star'){
     if(!c.top&&cosas().filter(x=>x.top&&!x.luego).length>=3)return toast('Elegí hasta tres. Sacá una estrella primero.');
     c=comoMenor(c);c.o[c.k==='t'?'top3':'star']=!c.top;
@@ -138,7 +161,7 @@ document.addEventListener('submit',e=>{
   document.getElementById('smIn').focus();
 });
 document.addEventListener('toggle',e=>{const mm=e.target.dataset&&e.target.dataset.mm;if(mm){if(e.target.open)UI.modoAbierto=mm;else if(UI.modoAbierto===mm)UI.modoAbierto=''}},true);
-document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('sm-luego'))UI.smLuego=e.target.open},true);
+document.addEventListener('toggle',e=>{const k=e.target.classList;if(k&&k.contains('sm-luego'))UI.smLuego=e.target.open;if(k&&k.contains('sm-hechas'))UI.hechasV=e.target.open},true);
 
 /* ---------- menú, ajustes y clase del cuerpo ---------- */
 const _go=go;go=function(r){if(sencillo()&&!RUTAS.includes(r))r='today';return _go(r)};
