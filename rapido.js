@@ -43,7 +43,7 @@ function guardarTexto(tipo,t){
   if(tipo==='tarea'&&parseLocal(t).length!==1)it.title=cap1(t);
   const made=capAdd([it]),id=made[0][1];if(it.rec&&window.recActivar)recActivar(id);render();
   const des=['Deshacer',()=>{capUndo(made);toast('Listo, no se anotó')}];
-  barra(tipo==='idea'?'Idea guardada en tu Inbox':'Tarea anotada para '+(byId(S.tasks,id).due===T()?'hoy':dl(byId(S.tasks,id).due)),
+  barra(tipo==='idea'?'Guardada en Ideas sueltas':'Tarea anotada para '+(byId(S.tasks,id).due===T()?'hoy':dl(byId(S.tasks,id).due)),
     tipo==='idea'?[des]:[['Detallar',()=>openTaskModal(byId(S.tasks,id))],des]);
 }
 function abrir(tipo){

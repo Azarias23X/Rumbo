@@ -203,7 +203,7 @@ async function analizar({texto='',archivos=[],titulo=''}){
       if(!r){ia=false;reglas=true;r=conReglas(Z[i]);await W(120)}L.push(...r)}
     paso('Agregando a Rumbo…',97,99);await W(350);if(!sigue())return;
     const{R,ya}=preparar(L);
-    if(!R.length)return aviso(ya?'Ya lo tenías anotado':'No encontré nada para hacer',ya?'Lo que dice ese texto ya está en Rumbo.':'Si querés, lo guardo como una nota en tu Inbox.',ya?[['Entendido',cerrar]]:[['Guardar como nota',()=>{const n=[{tipo:'nota',titulo:cap1((titulo||t.split('\n')[0]).slice(0,90)),detalle:t.slice(0,3000)}],m=sumar(n);render();listo(n,m.made,'',[])}],['No guardar',cerrar]]);
+    if(!R.length)return aviso(ya?'Ya lo tenías anotado':'No encontré nada para hacer',ya?'Lo que dice ese texto ya está en Rumbo.':'Si querés, lo guardo en Ideas sueltas.',ya?[['Entendido',cerrar]]:[['Guardar como nota',()=>{const n=[{tipo:'nota',titulo:cap1((titulo||t.split('\n')[0]).slice(0,90)),detalle:t.slice(0,3000)}],m=sumar(n);render();listo(n,m.made,'',[])}],['No guardar',cerrar]]);
     const{made,av}=sumar(R);render();
     listo(R,made,av,[entero>MAX&&'Era muy largo: leí la primera parte. Compartí el resto por separado.',ya&&(ya===1?'Una ya la tenías anotada.':ya+' ya las tenías anotadas.'),reglas&&'Lo leí sin la IA, así que revisá que esté todo bien.'].filter(Boolean));
   }catch(e){if(!sigue())return;if(!(e instanceof Aviso))console.warn('compartir',e);aviso('No se pudo leer',e instanceof Aviso?e.message:'Algo falló. Probá de nuevo o pegá el texto.',[['Pegar el texto',()=>elegir()],['Cerrar',cerrar]])}
@@ -212,7 +212,7 @@ async function analizar({texto='',archivos=[],titulo=''}){
 function enlace(titulo,url){
   const g=/^https?:\/\/(?:docs|drive)\.google\.com/.test(url),n=[{tipo:'nota',titulo:cap1((titulo&&titulo!==url?titulo:'Enlace').slice(0,120)),detalle:url.slice(0,1500)}];
   const guardar=()=>{const m=sumar(n);render();listo(n,m.made,'',[])};
-  aviso(g?'Llegó solo el enlace':'Llegó un enlace',g?'Desde un enlace no puedo leer el documento. En Google Docs elegí «Compartir y exportar», «Enviar una copia» y PDF o Word, y ahí Rumbo.':'Lo puedo guardar en tu Inbox para verlo después.',[['Guardar el enlace',guardar],['Cerrar',cerrar]])}
+  aviso(g?'Llegó solo el enlace':'Llegó un enlace',g?'Desde un enlace no puedo leer el documento. En Google Docs elegí «Compartir y exportar», «Enviar una copia» y PDF o Word, y ahí Rumbo.':'Lo puedo guardar en Ideas sueltas para verlo después.',[['Guardar el enlace',guardar],['Cerrar',cerrar]])}
 function recibir(d){
   const url=(d.url||'').trim(),t=(d.texto||'').trim(),A=(d.archivos||[]).filter(f=>f&&f.size),solo=/^https?:\/\/\S+$/;
   if(!A.length&&(solo.test(t)||(!t&&solo.test(url))))return enlace(d.titulo,solo.test(t)?t:url);
