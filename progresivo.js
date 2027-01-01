@@ -4,7 +4,11 @@
    · «No»: queda todo como está y le muestra lo principal.
    S.settings.prog = {on, desde, base, n, niv, visto, guia} · S.settings.progPreg = 'si' | 'no' */
 (()=>{
-const P=()=>S.settings.prog,activo=()=>!!(P()&&P().on),simple=()=>S.settings.modo==='simple';
+/* prueba del administrador: reemplaza su progreso solo en este equipo, sin tocar el verdadero. {dia, ...prog} · dia 0 = apagado */
+const PK='rumbo_prog_prueba';let prueba=null;try{prueba=JSON.parse(localStorage.getItem(PK))}catch(e){}
+const enPrueba=()=>prueba&&(!window.rumboPlan||window.rumboPlan.admin)?prueba:null;
+const guardar=()=>{if(enPrueba())try{localStorage.setItem(PK,JSON.stringify(prueba))}catch(e){}save()};
+const P=()=>enPrueba()||S.settings.prog,activo=()=>!!(P()&&P().on),simple=()=>S.settings.modo==='simple';
 const ej=x=>/^Ejemplo:/.test(x.title||x.name||''),mias=()=>[...(S.tasks||[]),...(S.minor||[])].filter(x=>!ej(x)).length;
 /* d: día desde que empezó · n: tareas anotadas que lo adelantan · t: qué se abre · a: cómo lo cuenta Aldo */
 const NIV=[
@@ -16,19 +20,19 @@ const NIV=[
   {d:7,t:'todas las opciones al agregar una tarea',a:'¡Una semana juntos! Se abrió lo último.'}
 ];
 const FIN=NIV.length-1,TODO=4;   /* TODO: desde acá la pantalla Hoy ya es la completa */
-const vaDia=()=>Math.round((new Date(day()+'T12:00')-new Date(P().desde+'T12:00'))/864e5)+1;
+const vaDia=()=>enPrueba()?.dia||Math.round((new Date(day()+'T12:00')-new Date(P().desde+'T12:00'))/864e5)+1;
 const nivel=()=>activo()?P().niv:FIN,abre=k=>nivel()>=k;
 /* las opciones todavía cerradas: solo cuentan en el modo profundo, el sencillo ya es mínimo */
 const falta=k=>activo()&&!simple()&&!abre(k);
 
 function iniciar(todo){
-  if(P()&&P().on)return;
+  if(enPrueba()||P()&&P().on)return;
   /* los ejemplos sobran: la primera tarea la agrega la persona */
   ['tasks','minor','habits'].forEach(k=>S[k]=(S[k]||[]).filter(x=>!ej(x)));
   S.settings.prog={on:true,desde:day(),base:mias(),n:0,niv:todo?FIN:0,visto:todo?FIN:0,guia:false};
-  libre=0;save();
+  libre=0;guardar();
 }
-function verTodo(){const p=P();if(!p)return;p.niv=p.visto=FIN;p.on=!p.guia;save();render()}
+function verTodo(){const p=P();if(!p)return;p.niv=p.visto=FIN;p.on=!p.guia;guardar();render()}
 function contar(){
   if(!activo())return;const p=P(),c=mias()-p.base;let cambio=false;
   if(c>p.n){p.n=c;cambio=true}
@@ -37,7 +41,7 @@ function contar(){
     /* le agarró la mano: se adelanta una función, cuando ya vio la anterior y sumó al menos 3 tareas más */
     const s=NIV[p.niv+1];if(s&&s.n&&p.n>=s.n&&p.visto===p.niv&&p.n-(p.nv||0)>=3){p.niv++;p.nv=p.n;p.antes=true;cambio=true}}
   if(p.guia&&p.niv===FIN&&p.visto===FIN){p.on=false;cambio=true}
-  if(cambio)save();
+  if(cambio)guardar();
 }
 
 /* ---------- pantalla Hoy ---------- */
@@ -136,7 +140,7 @@ const NUEVO={
 const conBoton=L=>L.map((p,i)=>p.espera?p:{b:i===L.length-1?'Entendido':'Siguiente',...p});
 function novedad(){
   const p=P(),K=[];for(let k=p.visto+1;k<=p.niv;k++)K.push(k);if(UI.route!=='today')go('today');
-  const fin=()=>{const q=P();if(q){q.visto=K[K.length-1];q.nv=q.n;save();contar()}if(sinVentana())render()};
+  const fin=()=>{const q=P();if(q){q.visto=K[K.length-1];q.nv=q.n;guardar();contar()}if(sinVentana())render()};
   /* si faltó varios días, se lo cuenta de una vez en lugar de un recorrido largo */
   if(K.length>2)return charla('Se abrieron cosas nuevas',['Ya podés usar '+K.map(k=>NIV[k].t).join('; ')+'.','Las vas a encontrar en Hoy y al agregar una tarea.'],[['Genial',fin]]);
   const h=K.flatMap(k=>NUEVO[k].h||[]),v=K.flatMap(k=>NUEVO[k].v||[]);
@@ -164,7 +168,7 @@ const recorrido=()=>conBoton([
   {el:()=>$1('#quickBtn'),opc:1,t:'Este botón es para anotar al vuelo: un gasto, una venta, una idea o una tarea.'},
   {el:()=>$1('#tutBtn'),opc:1,t:'Y acá tenés un video corto que explica la pantalla en la que estás.'}]);
 function dejarAsi(){
-  S.settings.progPreg='no';save();
+  S.settings.progPreg='no';guardar();
   const despues=()=>{if(!mias())iniciar(true);render()};   /* si todavía no anotó nada, Aldo le ofrece la primera tarea */
   charla('Genial, queda todo como está',['Igual te muestro lo principal, es cortito. Si más adelante querés ir de a poco, lo activás en Datos y Ajustes.'],[['Mostrame',()=>marcar(recorrido(),despues)],['No hace falta',despues]],despues);
 }
@@ -194,14 +198,35 @@ setInterval(globo,1000);
 const _r=render;render=function(){contar();_r();if(!toca()){const g=document.getElementById('pgAldo');if(g){g.remove();document.body.classList.remove('con-pg')}}};
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-pg=todo]')){verTodo();return toast('Listo. Ya ves todo Rumbo.')}
-  const b=e.target.closest('[data-pgon]');if(b){if(activo()){verTodo();if(P())P().on=false;save();render();toast('Ya ves todo Rumbo')}else activar();return}
+  const b=e.target.closest('[data-pgon]');if(b){if(activo()){verTodo();if(P())P().on=false;guardar();render();toast('Ya ves todo Rumbo')}else activar();return}
   /* pasar del modo sencillo al profundo desde Ajustes es pedir más */
-  if(e.target.closest('.aj [data-modo=profunda]')&&P()&&P().guia){P().niv=P().visto=FIN;P().on=false;save()}
+  if(e.target.closest('.aj [data-modo=profunda]')&&P()&&P().guia){P().niv=P().visto=FIN;P().on=false;guardar()}
 },true);
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('pg-v'))UI.pgV=e.target.open},true);
-const _vs=vSettings;vSettings=function(){return (simple()?'':`<div class="card row sp" style="margin-bottom:14px;gap:10px"><div><b>Empezar de a poco</b><div class="sub">${activo()?'Vas viendo las opciones de a una, un poco más cada día.':'Ves solo lo básico y cada día se abre algo más. En una semana está todo. No borra nada.'}</div></div><button class="btn ghost sm" data-pgon>${activo()?'Ver todo':'Activar'}</button></div>`)+_vs()};
+/* ---------- lo que maneja el administrador (la tarjeta la arma planes.js) ---------- */
+const DIA_T=['','Solo título y día. Aldo ofrece agregar la primera tarea.','Se abren la importancia, la energía y el Top 3.','Se abren la hora, los avisos y el día por horas.','Ya están todas las funciones; agregar una tarea sigue más simple.','Igual que el día 4.','Igual que el día 4.','Todo completo, con «Más opciones» al agregar.'];
+const pintaDia=d=>`--bc:#ff6a3d;--bp:${(d-1)/6}`;
+function probar(dia){
+  cortar();const g=document.getElementById('pgAldo');if(g)g.remove();document.body.classList.remove('con-pg');
+  if(dia===null){prueba=null;try{localStorage.removeItem(PK)}catch(e){}}
+  else{let niv=0;while(dia&&niv<FIN&&NIV[niv+1].d<=dia)niv++;let visto=niv;while(visto&&NIV[visto].d===dia)visto--;   /* lo de ese día queda como novedad, para que Aldo lo muestre */
+    prueba={dia,on:dia>0,desde:day(),base:mias(),n:0,nv:0,niv,visto,guia:dia>1}}
+  libre=0;luego=false;guardar();render();
+}
+function admin(){
+  const p=enPrueba(),on=p?p.dia>0:activo(),d=on?Math.min(7,Math.max(1,vaDia())):1;
+  return `<div class="card-in grid" style="gap:8px" id="pgAdm"><label class="fl ck"><input type="checkbox" id="pgAdmOn" ${on?'checked':''} ${simple()?'disabled':''}> Modo progresivo activado para mí</label>
+    ${simple()?'<div class="sub">Estás en el modo sencillo, que ya muestra lo mínimo. Pasá al profundo para probarlo.</div>':`${on?`<div class="bar3" id="pgAdmB" style="${pintaDia(d)}"><b>Día <span>${d}</span> de 7</b><input type="range" id="pgAdmD" min="1" max="7" step="1" value="${d}" aria-label="Día del progreso" aria-valuetext="Día ${d}"><div class="sub">${DIA_T[d]}</div></div><button class="btn sm" data-pgver style="justify-self:start">Ver cómo queda Hoy</button>`:''}
+    <div class="sub">${p?'Estás probando: se queda en lo que elegís y vale solo en este equipo. Tu progreso real y los demás usuarios no cambian.':'Solo para vos y en este equipo. No cambia nada a los demás usuarios.'}</div>${p?'<button class="caphelp" data-pgreal style="justify-self:start">Dejar de probar</button>':''}`}</div>`;
+}
+document.addEventListener('input',e=>{if(e.target.id!=='pgAdmD')return;const d=+e.target.value,b=e.target.closest('.bar3');b.style.cssText=pintaDia(d);b.querySelector('b span').textContent=d;b.querySelector('.sub').textContent=DIA_T[d];e.target.setAttribute('aria-valuetext','Día '+d)});
+document.addEventListener('change',e=>{const i=e.target.id;if(i!=='pgAdmD'&&i!=='pgAdmOn')return;
+  if(i==='pgAdmD')probar(+e.target.value);else probar(e.target.checked?1:0);
+  const f=document.getElementById(i);if(f)f.focus({preventScroll:true})});
+document.addEventListener('click',e=>{if(e.target.closest('[data-pgreal]')){probar(null);toast('Volviste a tu progreso real')}else if(e.target.closest('[data-pgver]')){if(!enPrueba())probar(Math.min(7,Math.max(1,vaDia())));go('today')}});
+const _vs=vSettings;vSettings=function(){return (simple()||enPrueba()?'':`<div class="card row sp" style="margin-bottom:14px;gap:10px"><div><b>Empezar de a poco</b><div class="sub">${activo()?'Vas viendo las opciones de a una, un poco más cada día.':'Ves solo lo básico y cada día se abre algo más. En una semana está todo. No borra nada.'}</div></div><button class="btn ghost sm" data-pgon>${activo()?'Ver todo':'Activar'}</button></div>`)+_vs()};
 /* las demás ventanas automáticas (check-in, tareas menores, cierre del mes) esperan a la pregunta y a que se abra todo */
-window.rumboProg={iniciar,falta,activo,contar,espera:()=>pregunta()||falta(TODO)};
+window.rumboProg={admin,iniciar,falta,activo,contar,espera:()=>pregunta()||falta(TODO)||!!enPrueba()&&UI.route==='settings'};
 
 const st=document.createElement('style');st.textContent=`.pg-no{display:none!important}.pg{gap:14px}.pg-v summary{cursor:pointer;font-weight:800;min-height:32px}
 .pg-al{position:fixed;z-index:57;right:12px;bottom:calc(154px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-end;gap:6px;max-width:250px;animation:pgin .45s cubic-bezier(.2,1.3,.4,1)}
