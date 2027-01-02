@@ -2,18 +2,27 @@
 # Muestras: python gemini.py muestras carpeta Voz1 Voz2 ...
 import os, sys, json, base64, time, wave, urllib.request, urllib.error
 
-MODELO = os.environ.get('TTS_MODEL', 'gemini-3.1-flash-tts-preview')
+MODELO = os.environ.get('TTS_MODEL', 'gemini-3.8-flash-tts')
+
+def audio(o):                               # busca el audio en la respuesta, esté donde esté
+    if isinstance(o, dict):
+        if isinstance(o.get('data'), str) and len(o['data']) > 5000: return o
+        o = list(o.values())
+    for x in (o if isinstance(o, list) else []):
+        try: return audio(x)
+        except KeyError: pass
+    raise KeyError('audio')
 
 def tts(texto, voz, estilo, out):
-    body = {'contents': [{'parts': [{'text': "### DIRECTOR'S NOTES\n" + estilo + '\n\n### TRANSCRIPT\n' + texto}]}],
-            'generationConfig': {'responseModalities': ['AUDIO'],
-                                 'speechConfig': {'voiceConfig': {'prebuiltVoiceConfig': {'voiceName': voz}}}}}
-    req = urllib.request.Request(f'https://generativelanguage.googleapis.com/v1beta/models/{MODELO}:generateContent',
-                                 json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-goog-api-key': os.environ['GEMINI_API_KEY']})
+    # en los modelos 3.8 el texto se lee tal cual: el estilo va aparte, en speech_metadata (si va en el texto, lo lee en voz alta)
+    body = {'model': MODELO, 'input': [{'type': 'text', 'text': texto, 'annotations': [{'type': 'speech_metadata', 'style': estilo}]}],
+            'response_format': {'type': 'audio'}, 'generation_config': {'speech_config': [{'voice': voz}]}}
+    req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/interactions', json.dumps(body).encode(),
+                                 {'Content-Type': 'application/json', 'x-goog-api-key': os.environ['GEMINI_API_KEY']})
     for intento in range(5):
         try:
             r = json.load(urllib.request.urlopen(req, timeout=180))
-            p = r['candidates'][0]['content']['parts'][0]['inlineData']
+            p = audio(r)
             break
         except urllib.error.HTTPError as e:
             todo = e.read().decode(); msg = todo[:600]
@@ -22,8 +31,8 @@ def tts(texto, voz, estilo, out):
                 print('reintento', e.code, msg[:200]); time.sleep(30); continue
             raise SystemExit(f'{e.code}: {msg}')
         except (KeyError, IndexError):
-            if intento == 4: raise SystemExit('respuesta sin audio: ' + json.dumps(r)[:600])
-    data, mime = base64.b64decode(p['data']), p['mimeType']
+            if intento >= int(os.environ.get('SIN_AUDIO', 1)) - 1: raise SystemExit('respuesta sin audio: ' + json.dumps(r)[:600])
+    data, mime = base64.b64decode(p['data']), p.get('mime_type') or p.get('mimeType') or ''
     if data[:4] == b'RIFF':
         open(out, 'wb').write(data)
     else:                                   # PCM de 16 bits
