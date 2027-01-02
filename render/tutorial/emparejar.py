@@ -1,9 +1,9 @@
-# Empareja la voz: lleva todas las frases a un mismo tono, volumen y color, sin cambiar lo que dice ni los tiempos.
+# Empareja la voz ENTRE videos: corre cada grabación entera al mismo tono y color de base. No toca la entonación ni el énfasis de cada frase.
 # Uso: python emparejar.py carpeta_base salida video…   → salida/video/f00.wav… y cortes.json
 import sys, os, json, numpy as np, soundfile as sf, parselmouth
 from parselmouth.praat import call
 from scipy.signal import firwin2, fftconvolve
-TONO, QUEDA, RANGO = 166, .22, .85        # tono de Aldo en Hz; cuánto de la diferencia se conserva; cuánto sube y baja al hablar
+TONO = 166        # tono de base de Aldo, en Hz
 BANDAS = np.array([120, 200, 350, 600, 1000, 1700, 2800, 4500, 7000, 10000])
 def tono(x, r):
     f = parselmouth.Sound(x, r).to_pitch_ac(pitch_floor=70, pitch_ceiling=400).selected_array['frequency']; f = f[f > 0]
@@ -22,16 +22,18 @@ def cargar(base, v):
             x, r = W[w]; p += [x[max(0, int((a - .04) * r)):int((b + .1) * r)], np.zeros(int(.22 * r))]
         out.append(np.concatenate(p[:-1]))
     return out, r
-def parejo(x, r, ref):
-    m = tono(x, r); st = 12 * np.log2(m / TONO) if m else 0
-    if m:
-        s = parselmouth.Sound(x, r); y = call(s, 'Change gender', 70, 400, 1.0, TONO * 2 ** (st * QUEDA / 12), RANGO, 1.0).values[0]
-    else: y = x
-    d = np.clip((ref - color(y, r)) * .7, -6, 6)                                   # color: se acerca al de referencia, con tope
-    h = firwin2(513, np.r_[0, BANDAS, r / 2] / (r / 2), 10 ** (np.r_[d[0], d, d[-1]] / 20)); y = fftconvolve(y, h, 'same')
-    y *= .11 / volumen(y, r); pico = np.abs(y).max()
-    if pico > .95: y = np.tanh(y / pico * 1.3) / np.tanh(1.3) * .95
-    return y, st
+def parejo(X, r, ref):
+    """Mismo corrimiento de tono, color y volumen para todas las frases de una grabación."""
+    st = 12 * np.log2(np.median([m for m in (tono(x, r) for x in X) if m]) / TONO); Y = []
+    for x in X:
+        m = tono(x, r)
+        Y.append(call(parselmouth.Sound(x, r), 'Change gender', 70, 400, 1.0, m * 2 ** (-st / 12), 1.0, 1.0).values[0] if m and abs(st) > .3 else x)
+    d = np.clip((ref - np.median([color(y, r) for y in Y], 0)) * .8, -6, 6)
+    h = firwin2(513, np.r_[0, BANDAS, r / 2] / (r / 2), 10 ** (np.r_[d[0], d, d[-1]] / 20)); g = .11 / np.median([volumen(y, r) for y in Y]); S = []
+    for y in Y:
+        y = fftconvolve(y, h, 'same') * g; pico = np.abs(y).max()
+        S.append(np.tanh(y / pico * 1.3) / np.tanh(1.3) * .95 if pico > .95 else y)
+    return S, st
 if __name__ == '__main__':
     base, sal, vids = sys.argv[1], sys.argv[2], sys.argv[3:]
     fref = f'{base}/color_ref.json'
@@ -40,8 +42,7 @@ if __name__ == '__main__':
         json.dump(list(np.median(C, 0)), open(fref, 'w'))
     ref = np.array(json.load(open(fref)))
     for v in vids:
-        X, r = cargar(base, v); os.makedirs(f'{sal}/{v}', exist_ok=True); C = []; fuertes = []
-        for i, x in enumerate(X):
-            y, st = parejo(x, r, ref); f = os.path.abspath(f'{sal}/{v}/f{i:02}.wav'); sf.write(f, y, r); C.append([[f, .04, round(len(y) / r - .1, 3)]])
-            if abs(st) > 5: fuertes.append((i, round(st, 1)))
-        json.dump(C, open(f'{sal}/{v}/cortes.json', 'w')); print(v, len(X), 'frases; corrección grande en', fuertes)
+        X, r = cargar(base, v); os.makedirs(f'{sal}/{v}', exist_ok=True); C = []; Y, st = parejo(X, r, ref)
+        for i, y in enumerate(Y):
+            f = os.path.abspath(f'{sal}/{v}/f{i:02}.wav'); sf.write(f, y, r); C.append([[f, .04, round(len(y) / r - .1, 3)]])
+        json.dump(C, open(f'{sal}/{v}/cortes.json', 'w')); print(v, len(X), 'frases; corrimiento', round(-st, 1), 'semitonos')
