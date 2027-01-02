@@ -18,7 +18,7 @@ json.dump({'titulo': G['titulo'], 'escenas': [{'id': e['id'], 'frases': [[f['d']
 def api(partes, extra=None):
     body = {'contents': [{'parts': partes}], **(extra or {})}
     for k in range(8):
-        q = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent',
+        q = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/gemini-3.1-flash-lite:generateContent',
                                    json.dumps(body).encode(), {'Content-Type': 'application/json', 'x-goog-api-key': os.environ['GEMINI_API_KEY']})
         try:
             return json.load(urllib.request.urlopen(q, timeout=240))['candidates'][0]['content']['parts'][0]['text'].strip()

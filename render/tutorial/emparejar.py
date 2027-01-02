@@ -3,7 +3,7 @@
 import sys, os, json, numpy as np, soundfile as sf, parselmouth
 from parselmouth.praat import call
 from scipy.signal import firwin2, fftconvolve
-TONO = 166        # tono de base de Aldo, en Hz
+TONO = 154        # tono de base de Aldo, en Hz
 BANDAS = np.array([120, 200, 350, 600, 1000, 1700, 2800, 4500, 7000, 10000])
 def tono(x, r):
     f = parselmouth.Sound(x, r).to_pitch_ac(pitch_floor=70, pitch_ceiling=400).selected_array['frequency']; f = f[f > 0]

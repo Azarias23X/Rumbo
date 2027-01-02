@@ -1,6 +1,6 @@
 # Arma la narración y los tiempos. Uso: python voz.py guion.json cortes.json|carpeta_modelo salida
 # Con un .json usa audios ya generados (p. ej. con gemini.py): por cada frase, una lista de [archivo, desde, hasta].
-import sys, json, glob, numpy as np, soundfile as sf
+import sys, re, json, glob, numpy as np, soundfile as sf
 guion, model, out = sys.argv[1:4]
 g = json.load(open(guion, encoding='utf-8'))
 FPS, t, audio, escenas, rate = 24, 0.0, [], [], None
@@ -10,7 +10,7 @@ def recortar(tramos):
     out = []
     for wav, a, b in tramos:
         x, r = sf.read(wav, dtype='float32')
-        x = x / max(1e-6, np.abs(x).max()) * 0.9
+        if not re.search(r'/f\d\d\.wav$', wav): x = x / max(1e-6, np.abs(x).max()) * 0.9   # las de emparejar.py ya vienen parejas
         y = x[max(0, int((a - .04) * r)):int((b + .1) * r)].copy()
         k = r // 100; y[:k] *= np.linspace(0, 1, k); y[-k:] *= np.linspace(1, 0, k)
         paso, quieto, keep = r // 100, 0, []
