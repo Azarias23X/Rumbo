@@ -29,6 +29,7 @@ body{width:720px;height:1280px;overflow:hidden;font-family:'Plus Jakarta Sans',I
 #aldo{transform-origin:50% 100%;z-index:4}#cap{z-index:5}#cap em{font-style:normal;opacity:.28}
 #chip{position:absolute;left:40px;top:1000px;background:#6b4115;color:#ffe29a;font-weight:800;font-size:20px;border-radius:30px;padding:5px 18px;z-index:6}
 .conf{position:absolute;width:12px;height:20px;border-radius:3px;z-index:7}
+.box .ico{color:#d9368f}
 </style></head><body>
 <div id="bg"></div>
 <div id="top"><span id="tit"></span><small>Tutorial Rumbo</small></div><div id="prog"><i></i></div>
@@ -36,6 +37,7 @@ body{width:720px;height:1280px;overflow:hidden;font-family:'Plus Jakarta Sans',I
 <svg id="cursor" viewBox="0 0 24 24"><path d="M9 2a2 2 0 0 1 2 2v7l6 1.3c1.3.3 2.2 1.5 2 2.8l-.9 5.4A2 2 0 0 1 16 22H10a2 2 0 0 1-1.6-.8L4 15.5c-.7-1 .5-2.3 1.6-1.6L7 15V4a2 2 0 0 1 2-2z" fill="#fff" stroke="#2b1d12" stroke-width="1.4"/></svg>
 </div></div></div>
 <div id="card"></div><div id="aldo"></div><div id="chip">ALDO</div><div id="cap"><span></span></div><div id="flash"></div><div id="fx"></div><div id="cred"></div>
+<script src="/render/tutorial/iconos.js"></script>
 <script>
 const $=s=>document.querySelector(s),clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v)},mix=(a,b,p)=>a+(b-a)*p;
 const back=v=>{v=clamp(v);const c=1.9;return 1+(c+1)*(v-1)**3+c*(v-1)**2};     // rebote suave
@@ -125,7 +127,7 @@ window.frame=t=>{now=t;
   const esCard=!!CARD[e.id],entra=back((t-e.t0)/.55),sale=i<T.escenas.length-1?ease((t-(e.t1-.22))/.22):0,prevCard=i>0&&!!CARD[T.escenas[i-1].id];
   const card=$('#card'),ph=$('#phone');
   card.style.display=esCard?'flex':'none';ph.style.display=esCard?'none':'block';
-  if(esCard){card.innerHTML=CARD[e.id]();card.style.transform=`translateX(${-sale*760}px)`;card.style.opacity=1-sale*.4}
+  if(esCard){card.innerHTML=conIconos(CARD[e.id]());card.style.transform=`translateX(${-sale*760}px)`;card.style.opacity=1-sale*.4}
   else{pantalla(e,f,q);
     const giro=prevCard?(1-entra):0,flota=Math.sin(t*1.3)*5;
     ph.style.transform=`perspective(1400px) translate(${-sale*760}px,${giro*700+flota}px) rotateY(${giro*-22+Math.sin(t*.7)*1.6}deg) rotateZ(${giro*6}deg)`}
