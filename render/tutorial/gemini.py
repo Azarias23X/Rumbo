@@ -16,7 +16,8 @@ def tts(texto, voz, estilo, out):
             p = r['candidates'][0]['content']['parts'][0]['inlineData']
             break
         except urllib.error.HTTPError as e:
-            msg = e.read().decode()[:600]
+            todo = e.read().decode(); msg = todo[:600]
+            if 'PerDay' in todo: raise SystemExit('CUPO DEL DIA AGOTADO ' + todo[-900:])
             if e.code in (429, 500, 503) and intento < 4:
                 print('reintento', e.code, msg[:200]); time.sleep(30); continue
             raise SystemExit(f'{e.code}: {msg}')
